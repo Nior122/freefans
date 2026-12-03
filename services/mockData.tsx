@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useMemo, useState, useEf
 import { Advert, CmsProfileRecord, Profile, User, UserRole, Image, MediaType } from '../types';
 import { DEFAULT_MEDIA_LOCKER_URL, getPublicCmsContent, mergePublicProfiles, resolveMediaLockerUrl } from './cms';
 import anaimiyaData from './anaimiyaData.json';
-import ruriData from './ruriData.json';
 import nicolebunData from './nicolebunData.json';
 import fanslyData from './fanslyData.json';
 import mankoprincessData from './mankoprincessData.json';
@@ -177,10 +176,6 @@ const MOCK_IMAGES: Image[] = BELLE_FULL_DATA.map((item, index) => {
   };
 });
 
-const RURI_IMAGES: Image[] = (ruriData as any[]).map((item) => ({
-  ...item,
-  mediaType: item.mediaType as MediaType
-}));
 
 const MANKO_IMAGES: Image[] = (mankoprincessData as any[]).map((item) => ({
   ...item,
@@ -10542,26 +10537,6 @@ const PROFILES: Profile[] = [
     isVerified: true,
     isVisible: true,
     pricePerMonth: 4.99
-  },
-  {
-    id: 'ruri',
-    name: "銉儶馃拵",
-    handle: '@ruri_diamond',
-    bio: "Diamond Beauty Creator | Premium Japanese Content | Sparkling like a diamond, bringing you exclusive premium content with Japanese elegance and beauty.",
-    avatarUrl: '/media/ruri/profile.jpg',
-    heroUrl: '/media/ruri/cover.jpg',
-    tags: ["premium", "japanese", "elegant", "exclusive", "beauty"],
-    category: "Premium",
-    images: RURI_IMAGES,
-    stats: {
-      posts: RURI_IMAGES.length,
-      likes: 12800,
-      views: 67300,
-      followers: 2890
-    },
-    isVerified: true,
-    isVisible: true,
-    pricePerMonth: 29.99
   },
   {
     id: 'bishoujomom',

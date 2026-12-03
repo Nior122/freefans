@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-03T06:33:51.556Z",
+  "generatedAt": "2026-12-03T06:54:19.258Z",
   "profiles": [
     {
       "id": "anaimiya",
@@ -45,10 +45,6 @@
     {
       "id": "profile-3",
       "name": "Pixel Vixen"
-    },
-    {
-      "id": "ruri",
-      "name": "ruri"
     },
     {
       "id": "bishoujomom",
@@ -137,6 +133,10 @@
     {
       "id": "lopesariana",
       "name": "lopesariana"
+    },
+    {
+      "id": "ruri",
+      "name": "銉儶馃拵"
     },
     {
       "id": "sophieraiin",
