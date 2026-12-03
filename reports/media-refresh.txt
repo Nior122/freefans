@@ -188,9 +188,15 @@
   api o=300: 50 posts, +3 images (total 30)
   api o=350: 50 posts, +4 images (total 34)
   api o=400: 50 posts, +0 images (total 34)
-  api page produced no new images; stopping
-  html o=0: 0 thumbnails, +0 new (total 34)
-[coomer-media] xxapple: kept existing 34 (crawl produced 34)
+  api o=450: 50 posts, +2 images (total 36)
+  api o=500: 50 posts, +2 images (total 38)
+  api o=550: 50 posts, +20 images (total 58)
+  api o=600: 50 posts, +39 images (total 97)
+  api o=650: 50 posts, +24 images (total 121)
+  api o=700: 15 posts, +13 images (total 134)
+  html o=0: 0 thumbnails, +0 new (total 134)
+[coomer-media] xxapple: stats.posts -> 715
+[coomer-media] xxapple: 34 -> 134
 [coomer-media] yuahentai_1: has 200 media, crawling up to 200
   api o=0: 50 posts, +114 images (total 114)
   api o=50: 50 posts, +123 images (total 237)
@@ -219,6 +225,7 @@
 [coomer-media] ywzzz: has 200 media, crawling up to 200
   api o=0: 50 posts, +880 images (total 880)
 [coomer-media] ywzzz: kept existing 200 (crawl produced 200)
+[coomer-media] Updated services/mockData.tsx post counts
 [coomer-media] WARNING 40 placeholder reference(s) remain; those profiles got fewer than 2 images from the source and were left unchanged.
 
 [coomer-media] Summary
@@ -257,10 +264,10 @@
   starryfawnn: 200 -> 200 (unchanged) (api posts: 100)
   violetmyers: 200 -> 200 (unchanged) (api posts: 50)
   vixenp: 200 -> 200 (unchanged) (api posts: 200)
-  xxapple: 34 -> 34 (unchanged) (api posts: 450)  <-- under 200
+  xxapple: 34 -> 134 (api posts: 715)  <-- under 200
   yuahentai_1: 200 -> 200 (unchanged) (api posts: 100)
   yunatamago_zz: 200 -> 200 (unchanged) (api posts: 186)
   yuumeilyn: 200 -> 200 (unchanged) (api posts: 650)
   ywzzz: 200 -> 200 (unchanged) (api posts: 50)
   under 200: xxapple
-  total media: 7834
+  total media: 7934

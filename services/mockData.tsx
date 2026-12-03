@@ -5562,8 +5562,8 @@ const PROFILES: Profile[] = [
     name: 'Anaimiya',
     handle: '@anaimiya',
     bio: 'Your new addiction 🔥 | 1,125+ posts of exclusive, unfiltered content | Soft curves, dangerous energy 😈 | Unlock the real me — subscribe and let\'s get personal 💋✨',
-    avatarUrl: 'https://img.coomer.st/thumbnail/data/7d/b2/7db2fa92afed8a580a05f4778e134a2fb5b7af59c4a52a2bc82bfe1d28928f41.jpg',
-    heroUrl: 'https://img.coomer.st/thumbnail/data/23/f8/23f8126d7b31c7a77431c4a6fcfb5a5f3b5fb22b847fda5fab57991d6bec59ff.jpg',
+    avatarUrl: 'https://img.coomer.st/thumbnail/data/41/de/41de4713bfd580a92d1861f218d1b44109dae86da63f80a5cfffe3946842f843.jpg',
+    heroUrl: 'https://img.coomer.st/thumbnail/data/3b/ad/3badc33a76d5fb0b26b02b8e13e1e9492af273aefd8af7b618d7fdd06d24a279.jpg',
     tags: [
       'onlyfans',
       'premium',
@@ -12480,7 +12480,7 @@ const PROFILES: Profile[] = [
     category: 'Premium',
     images: xxappleData as Image[],
     stats: {
-      posts: 450,
+      posts: 715,
       likes: 17415,
       views: 0,
       followers: 0,
