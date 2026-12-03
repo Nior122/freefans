@@ -1,9 +1,9 @@
 name: Refresh profile media
 
 # Tops up the bundled media arrays in services/<id>Data.json from the public
-# source listing, then commits the result back to the branch that triggered it.
-# Runs only when services/.coomer-targets.json changes (or when dispatched
-# manually), so normal pushes never scrape anything.
+# source listing, then commits the result (plus a crawl report) back to the
+# branch that triggered it. Runs only when services/.coomer-targets.json
+# changes, or when dispatched manually, so normal pushes never scrape anything.
 
 on:
   push:
@@ -39,15 +39,20 @@ jobs:
         with:
           node-version: "22"
 
+      # The crawl talks to an external host, so a transient failure must not
+      # fail the workflow or discard the report.
       - name: Crawl public listings
+        continue-on-error: true
         run: |
           LIMIT="${{ github.event.inputs.limit || 200 }}"
           IDS="${{ github.event.inputs.ids }}"
+          mkdir -p reports
           if [ -n "$IDS" ]; then
-            node scripts/fetch-coomer-media.mjs --limit "$LIMIT" --ids "$IDS"
+            node scripts/fetch-coomer-media.mjs --limit "$LIMIT" --ids "$IDS" 2>&1 | tee reports/media-refresh.txt
           else
-            node scripts/fetch-coomer-media.mjs --limit "$LIMIT"
+            node scripts/fetch-coomer-media.mjs --limit "$LIMIT" 2>&1 | tee reports/media-refresh.txt
           fi
+          exit ${PIPESTATUS[0]}
 
       - name: Validate the refreshed data
         run: node --test tests/coomer-media.test.mjs
@@ -56,10 +61,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add services
+          git add services reports
           if git diff --cached --quiet; then
             echo "No media changes to commit"
             exit 0
           fi
           git commit -m "Refresh profile media from public listing"
           git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Fail when the crawl reported no usable media
+        run: |
+          if [ ! -f reports/media-refresh.txt ]; then
+            echo "Crawl produced no report"; exit 0
+          fi
+          if grep -q "total media: 0" reports/media-refresh.txt; then
+            echo "Crawl found no media at all"; exit 1
+          fi
+          echo "Crawl report:"; cat reports/media-refresh.txt

@@ -33,7 +33,7 @@ const IMAGE_HOST = 'https://img.coomer.st';
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 const PAGE_SIZE = 50;
 const DEFAULT_LIMIT = 200;
-const MAX_PAGES = 40;
+const MAX_PAGES = 60;
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -162,6 +162,8 @@ export async function fetchArtistEntries({
 }) {
   const entries = [];
   const seen = new Set();
+  const stats = { apiPosts: 0, apiCalled: false };
+  const seenPosts = new Set();
   const push = (entry) => {
     const key = entry.path.split('?')[0];
     if (seen.has(key)) return;
@@ -174,19 +176,28 @@ export async function fetchArtistEntries({
       const offset = page * PAGE_SIZE;
       const url = `${host}/api/v1/${service}/user/${encodeURIComponent(id)}/posts?o=${offset}`;
       const posts = await fetchJson(url, fetchImpl);
+      stats.apiCalled = true;
       const postCount = Array.isArray(posts) ? posts.length : 0;
+      if (postCount > 0) stats.apiPosts = Math.max(stats.apiPosts || 0, offset + postCount);
+      if (!Array.isArray(posts) || !posts.length) break;
+
+      // Detect an API that ignores `o` and keeps replaying the same page.
+      const ids = posts.map((post) => (post && (post.id || post.post_id)) || JSON.stringify(post).slice(0, 64));
+      const fresh = ids.filter((identity) => !seenPosts.has(identity));
+      if (!fresh.length) {
+        log(`  api o=${offset}: page repeated itself; stopping`);
+        break;
+      }
+      fresh.forEach((identity) => seenPosts.add(identity));
+
       const batch = postsToEntries(posts);
       const before = entries.length;
       batch.forEach(push);
       log(`  api o=${offset}: ${postCount} posts, +${entries.length - before} images (total ${entries.length})`);
-      // Stop on the last page, or when the API ignores the offset and repeats itself.
-      // A page may legitimately contain fewer images than posts (video-only posts,
-      // multi-file posts), so never key termination off the image count.
+      // A page may legitimately add zero images (video-only or text-only posts)
+      // while later pages still contain some, so termination follows the post
+      // page size and offset progress only.
       if (postCount < PAGE_SIZE) break;
-      if (entries.length === before) {
-        log('  api page produced no new images; stopping');
-        break;
-      }
     }
   } catch (error) {
     log(`  api failed (${error.message}); falling back to HTML listing`);
@@ -209,7 +220,73 @@ export async function fetchArtistEntries({
     }
   }
 
-  return entries.slice(0, limit);
+  return {
+    entries: entries.slice(0, limit),
+    stats: { apiCalled: stats.apiCalled, apiPosts: stats.apiPosts || 0 },
+  };
+}
+
+/**
+ * Point a bundled profile's avatar/hero at its first two real images. Used when
+ * a profile was seeded before its media was crawled, so no placeholder URL can
+ * survive into the catalogue.
+ */
+export function updateProfileImages(mockDataSource, id, images) {
+  const urls = (Array.isArray(images) ? images : []).filter(
+    (url) => typeof url === 'string' && /^https:\/\//.test(url) && !/placeholder/i.test(url),
+  );
+  if (!urls.length) return { source: mockDataSource, changed: false };
+  const avatarUrl = urls[0];
+  const heroUrl = urls[1] || urls[0];
+
+  const start = mockDataSource.indexOf('const PROFILES: Profile[] = [');
+  if (start === -1) return { source: mockDataSource, changed: false };
+  const block = mockDataSource.slice(start);
+  const idIndex = block.indexOf(`    id: '${id}',`);
+  if (idIndex === -1) return { source: mockDataSource, changed: false };
+  const nextId = block.indexOf("\n    id: '", idIndex + 1);
+  const profileEnd = nextId === -1 ? block.length : nextId;
+  // Only this profile's slice may be edited; searching the whole file would
+  // rewrite the first placeholder in the file instead of this profile's.
+  let head = block.slice(idIndex, profileEnd);
+  const original = head;
+
+  head = head.replace(/(    avatarUrl: ')([^']*)(')/, `$1${avatarUrl}$3`);
+  head = head.replace(/(    heroUrl: ')([^']*)(')/, `$1${heroUrl}$3`);
+  if (head === original) return { source: mockDataSource, changed: false };
+  return {
+    source: `${mockDataSource.slice(0, start)}${block.slice(0, idIndex)}${head}${block.slice(profileEnd)}`,
+    changed: true,
+  };
+}
+
+/**
+ * Rewrite a bundled profile's `stats.posts` so the page shows the real number
+ * of public posts rather than a stale guess. Only numbers from the API are
+ * used; nothing is invented.
+ */
+export function updateProfilePostCount(mockDataSource, id, posts) {
+  if (!Number.isFinite(posts) || posts <= 0) return { source: mockDataSource, changed: false };
+  const start = mockDataSource.indexOf('const PROFILES: Profile[] = [');
+  if (start === -1) return { source: mockDataSource, changed: false };
+  const block = mockDataSource.slice(start);
+  const idIndex = block.indexOf(`    id: '${id}',`);
+  if (idIndex === -1) return { source: mockDataSource, changed: false };
+  const nextId = block.indexOf("\n    id: '", idIndex + 1);
+  const profileEnd = nextId === -1 ? block.length : nextId;
+  const statsIndex = block.indexOf('      posts: ', idIndex);
+  const statsEnd = block.indexOf('      likes: ', idIndex);
+  if (statsIndex > profileEnd) return { source: mockDataSource, changed: false };
+  if (statsIndex === -1 || (statsEnd !== -1 && statsEnd < statsIndex)) {
+    return { source: mockDataSource, changed: false };
+  }
+  const lineEnd = block.indexOf('\n', statsIndex);
+  const current = block.slice(statsIndex, lineEnd);
+  const replacement = `      posts: ${Math.round(posts)},`;
+  if (current.trim() === replacement.trim()) return { source: mockDataSource, changed: false };
+  const absolute = start + statsIndex;
+  const updated = `${mockDataSource.slice(0, absolute)}${replacement}${mockDataSource.slice(absolute + current.length)}`;
+  return { source: updated, changed: true };
 }
 
 /* --------------------------------------------------------------------- main */
@@ -248,33 +325,79 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   const summary = [];
+  const mockDataFile = path.join(ROOT, 'services', 'mockData.tsx');
+  let mockData = fs.existsSync(mockDataFile) ? fs.readFileSync(mockDataFile, 'utf8') : '';
+  let mockDataChanged = false;
+
   for (const id of ids) {
     const file = path.join(SERVICES_DIR, `${id}Data.json`);
     const existing = readExisting(file);
     console.log(`[coomer-media] ${id}: has ${existing.length} media, crawling up to ${limit}`);
     let entries = [];
+    let stats = { apiCalled: false, apiPosts: 0 };
     try {
-      entries = await fetchArtistEntries({ id, limit, log: (line) => console.log(line) });
+      const result = await fetchArtistEntries({ id, limit, log: (line) => console.log(line) });
+      entries = result.entries;
+      stats = result.stats;
     } catch (error) {
       console.log(`[coomer-media] ${id}: crawl error ${error.message}`);
     }
+
+    // Real public post total, written only when the API actually answered.
+    if (stats.apiCalled && stats.apiPosts > 0) {
+      const updated = updateProfilePostCount(mockData, id, stats.apiPosts);
+      if (updated.changed) {
+        mockData = updated.source;
+        mockDataChanged = true;
+        console.log(`[coomer-media] ${id}: stats.posts -> ${stats.apiPosts}`);
+      }
+    }
+
     const items = buildMediaItems(id, entries, limit);
+
+    // Avatar/hero must never stay on a placeholder, even when the media array
+    // itself is already at the limit and therefore not rewritten.
+    if (!dryRun && items.length) {
+      const withImages = updateProfileImages(mockData, id, items.map((item) => item.url));
+      if (withImages.changed) {
+        mockData = withImages.source;
+        mockDataChanged = true;
+      }
+    }
+
     if (items.length <= existing.length) {
       console.log(`[coomer-media] ${id}: kept existing ${existing.length} (crawl produced ${items.length})`);
-      summary.push({ id, before: existing.length, after: existing.length, written: false });
+      summary.push({ id, before: existing.length, after: existing.length, written: false, apiPosts: stats.apiPosts });
       continue;
     }
     if (!dryRun) {
       fs.writeFileSync(file, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
     }
     console.log(`[coomer-media] ${id}: ${existing.length} -> ${items.length}${dryRun ? ' (dry run)' : ''}`);
-    summary.push({ id, before: existing.length, after: items.length, written: !dryRun });
+    summary.push({ id, before: existing.length, after: items.length, written: !dryRun, apiPosts: stats.apiPosts });
+  }
+
+  if (mockDataChanged && !dryRun && mockData) {
+    fs.writeFileSync(mockDataFile, mockData, 'utf8');
+    console.log('[coomer-media] Updated services/mockData.tsx post counts');
+  }
+
+  const leftover = mockData ? (mockData.match(/placeholder\.jpg/gi) || []).length : 0;
+  if (leftover) {
+    console.warn(
+      `[coomer-media] WARNING ${leftover} placeholder reference(s) remain; ` +
+      'those profiles got fewer than 2 images from the source and were left unchanged.',
+    );
   }
 
   console.log('\n[coomer-media] Summary');
   for (const row of summary) {
-    console.log(`  ${row.id}: ${row.before} -> ${row.after}${row.written ? '' : ' (unchanged)'}`);
+    const posts = row.apiPosts ? ` (api posts: ${row.apiPosts})` : '';
+    const thin = row.after < 200 ? '  <-- under 200' : '';
+    console.log(`  ${row.id}: ${row.before} -> ${row.after}${row.written ? '' : ' (unchanged)'}${posts}${thin}`);
   }
+  const thin = summary.filter((row) => row.after < DEFAULT_LIMIT).map((row) => row.id);
+  if (thin.length) console.log(`  under ${DEFAULT_LIMIT}: ${thin.join(', ')}`);
   const total = summary.reduce((sum, row) => sum + row.after, 0);
   console.log(`  total media: ${total}`);
   return 0;
