@@ -178,7 +178,7 @@
   api o=100: 50 posts, +50 images (total 152)
   api o=150: 50 posts, +53 images (total 205)
 [coomer-media] vixenp: kept existing 200 (crawl produced 200)
-[coomer-media] xxapple: has 34 media, crawling up to 200
+[coomer-media] xxapple: has 134 media, crawling up to 200
   api o=0: 50 posts, +6 images (total 6)
   api o=50: 50 posts, +2 images (total 8)
   api o=100: 50 posts, +4 images (total 12)
@@ -195,8 +195,7 @@
   api o=650: 50 posts, +24 images (total 121)
   api o=700: 15 posts, +13 images (total 134)
   html o=0: 0 thumbnails, +0 new (total 134)
-[coomer-media] xxapple: stats.posts -> 715
-[coomer-media] xxapple: 34 -> 134
+[coomer-media] xxapple: kept existing 134 (crawl produced 134)
 [coomer-media] yuahentai_1: has 200 media, crawling up to 200
   api o=0: 50 posts, +114 images (total 114)
   api o=50: 50 posts, +123 images (total 237)
@@ -264,7 +263,7 @@
   starryfawnn: 200 -> 200 (unchanged) (api posts: 100)
   violetmyers: 200 -> 200 (unchanged) (api posts: 50)
   vixenp: 200 -> 200 (unchanged) (api posts: 200)
-  xxapple: 34 -> 134 (api posts: 715)  <-- under 200
+  xxapple: 134 -> 134 (unchanged) (api posts: 715)  <-- under 200
   yuahentai_1: 200 -> 200 (unchanged) (api posts: 100)
   yunatamago_zz: 200 -> 200 (unchanged) (api posts: 186)
   yuumeilyn: 200 -> 200 (unchanged) (api posts: 650)
