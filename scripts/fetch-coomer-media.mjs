@@ -246,13 +246,18 @@ export function updateProfileImages(mockDataSource, id, images) {
   if (idIndex === -1) return { source: mockDataSource, changed: false };
   const nextId = block.indexOf("\n    id: '", idIndex + 1);
   const profileEnd = nextId === -1 ? block.length : nextId;
-  let head = block.slice(0, profileEnd);
+  // Only this profile's slice may be edited; searching the whole file would
+  // rewrite the first placeholder in the file instead of this profile's.
+  let head = block.slice(idIndex, profileEnd);
   const original = head;
 
   head = head.replace(/(    avatarUrl: ')([^']*)(')/, `$1${avatarUrl}$3`);
   head = head.replace(/(    heroUrl: ')([^']*)(')/, `$1${heroUrl}$3`);
   if (head === original) return { source: mockDataSource, changed: false };
-  return { source: `${mockDataSource.slice(0, start)}${head}${block.slice(profileEnd)}`, changed: true };
+  return {
+    source: `${mockDataSource.slice(0, start)}${block.slice(0, idIndex)}${head}${block.slice(profileEnd)}`,
+    changed: true,
+  };
 }
 
 /**
@@ -267,8 +272,11 @@ export function updateProfilePostCount(mockDataSource, id, posts) {
   const block = mockDataSource.slice(start);
   const idIndex = block.indexOf(`    id: '${id}',`);
   if (idIndex === -1) return { source: mockDataSource, changed: false };
+  const nextId = block.indexOf("\n    id: '", idIndex + 1);
+  const profileEnd = nextId === -1 ? block.length : nextId;
   const statsIndex = block.indexOf('      posts: ', idIndex);
   const statsEnd = block.indexOf('      likes: ', idIndex);
+  if (statsIndex > profileEnd) return { source: mockDataSource, changed: false };
   if (statsIndex === -1 || (statsEnd !== -1 && statsEnd < statsIndex)) {
     return { source: mockDataSource, changed: false };
   }

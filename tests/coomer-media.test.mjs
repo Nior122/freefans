@@ -276,3 +276,41 @@ test('avatar/hero repair is independent of the media array being rewritten', () 
   assert.doesNotMatch(repaired.source, /placeholder\.jpg/);
   assert.match(repaired.source, /avatarUrl: 'https:\/\/img\.coomer\.st\/thumbnail\/data\/aa\/bb\/real\.jpg'/);
 });
+
+test('editing one profile never rewrites an earlier profile with a placeholder', () => {
+  // Regression: the whole-file slice was searched, so the crawl repaired the
+  // first placeholder in mockData.tsx (an earlier batch-2 profile) instead of
+  // the profile being crawled.
+  const source = [
+    'const PROFILES: Profile[] = [',
+    '  {',
+    "    id: 'first',",
+    "    avatarUrl: 'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    "    heroUrl: 'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    '    stats: {',
+    '      posts: 1,',
+    '      likes: 2,',
+    '    },',
+    '  },',
+    '  {',
+    "    id: 'second',",
+    "    avatarUrl: 'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    "    heroUrl: 'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    '    stats: {',
+    '      posts: 3,',
+    '      likes: 4,',
+    '    },',
+    '  },',
+    '];',
+  ].join('\n');
+  const url = 'https://img.coomer.st/thumbnail/data/aa/bb/real.jpg';
+  const { source: out } = updateProfileImages(source, 'second', [url]);
+  const first = out.slice(0, out.indexOf("id: 'second'"));
+  const second = out.slice(out.indexOf("id: 'second'"));
+  assert.match(first, /placeholder\.jpg/, 'earlier profile must be untouched');
+  assert.doesNotMatch(second, /placeholder\.jpg/, 'target profile must be repaired');
+
+  const { source: posted } = updateProfilePostCount(source, 'second', 99);
+  assert.match(posted, /posts: 1,/);
+  assert.match(posted, /posts: 99,/);
+});
