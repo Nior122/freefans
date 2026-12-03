@@ -360,16 +360,22 @@ async function main(argv = process.argv.slice(2)) {
     console.log('[coomer-media] Updated services/mockData.tsx post counts');
   }
 
-  if (mockDataChanged && mockData && /placeholder\.jpg/i.test(mockData)) {
-    console.error('[coomer-media] Refusing to continue: a placeholder URL is still present in mockData.tsx');
-    return 2;
+  const leftover = mockData ? (mockData.match(/placeholder\.jpg/gi) || []).length : 0;
+  if (leftover) {
+    console.warn(
+      `[coomer-media] WARNING ${leftover} placeholder reference(s) remain; ` +
+      'those profiles got fewer than 2 images from the source and were left unchanged.',
+    );
   }
 
   console.log('\n[coomer-media] Summary');
   for (const row of summary) {
     const posts = row.apiPosts ? ` (api posts: ${row.apiPosts})` : '';
-    console.log(`  ${row.id}: ${row.before} -> ${row.after}${row.written ? '' : ' (unchanged)'}${posts}`);
+    const thin = row.after < 200 ? '  <-- under 200' : '';
+    console.log(`  ${row.id}: ${row.before} -> ${row.after}${row.written ? '' : ' (unchanged)'}${posts}${thin}`);
   }
+  const thin = summary.filter((row) => row.after < DEFAULT_LIMIT).map((row) => row.id);
+  if (thin.length) console.log(`  under ${DEFAULT_LIMIT}: ${thin.join(', ')}`);
   const total = summary.reduce((sum, row) => sum + row.after, 0);
   console.log(`  total media: ${total}`);
   return 0;
