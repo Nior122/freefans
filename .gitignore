@@ -28,4 +28,3 @@ dist-ssr
 .wrangler/
 .dev.vars
 .dev.vars.*
-reports/
