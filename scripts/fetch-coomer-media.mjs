@@ -162,6 +162,7 @@ export async function fetchArtistEntries({
 }) {
   const entries = [];
   const seen = new Set();
+  const stats = { apiPosts: 0, apiCalled: false };
   const push = (entry) => {
     const key = entry.path.split('?')[0];
     if (seen.has(key)) return;
@@ -174,7 +175,9 @@ export async function fetchArtistEntries({
       const offset = page * PAGE_SIZE;
       const url = `${host}/api/v1/${service}/user/${encodeURIComponent(id)}/posts?o=${offset}`;
       const posts = await fetchJson(url, fetchImpl);
+      stats.apiCalled = true;
       const postCount = Array.isArray(posts) ? posts.length : 0;
+      if (postCount > 0) stats.apiPosts = Math.max(stats.apiPosts || 0, offset + postCount);
       const batch = postsToEntries(posts);
       const before = entries.length;
       batch.forEach(push);
@@ -209,7 +212,65 @@ export async function fetchArtistEntries({
     }
   }
 
-  return entries.slice(0, limit);
+  return {
+    entries: entries.slice(0, limit),
+    stats: { apiCalled: stats.apiCalled, apiPosts: stats.apiPosts || 0 },
+  };
+}
+
+/**
+ * Point a bundled profile's avatar/hero at its first two real images. Used when
+ * a profile was seeded before its media was crawled, so no placeholder URL can
+ * survive into the catalogue.
+ */
+export function updateProfileImages(mockDataSource, id, images) {
+  const urls = (Array.isArray(images) ? images : []).filter(
+    (url) => typeof url === 'string' && /^https:\/\//.test(url) && !/placeholder/i.test(url),
+  );
+  if (!urls.length) return { source: mockDataSource, changed: false };
+  const avatarUrl = urls[0];
+  const heroUrl = urls[1] || urls[0];
+
+  const start = mockDataSource.indexOf('const PROFILES: Profile[] = [');
+  if (start === -1) return { source: mockDataSource, changed: false };
+  const block = mockDataSource.slice(start);
+  const idIndex = block.indexOf(`    id: '${id}',`);
+  if (idIndex === -1) return { source: mockDataSource, changed: false };
+  const nextId = block.indexOf("\n    id: '", idIndex + 1);
+  const profileEnd = nextId === -1 ? block.length : nextId;
+  let head = block.slice(0, profileEnd);
+  const original = head;
+
+  head = head.replace(/(    avatarUrl: ')([^']*)(')/, `$1${avatarUrl}$3`);
+  head = head.replace(/(    heroUrl: ')([^']*)(')/, `$1${heroUrl}$3`);
+  if (head === original) return { source: mockDataSource, changed: false };
+  return { source: `${mockDataSource.slice(0, start)}${head}${block.slice(profileEnd)}`, changed: true };
+}
+
+/**
+ * Rewrite a bundled profile's `stats.posts` so the page shows the real number
+ * of public posts rather than a stale guess. Only numbers from the API are
+ * used; nothing is invented.
+ */
+export function updateProfilePostCount(mockDataSource, id, posts) {
+  if (!Number.isFinite(posts) || posts <= 0) return { source: mockDataSource, changed: false };
+  const start = mockDataSource.indexOf('const PROFILES: Profile[] = [');
+  if (start === -1) return { source: mockDataSource, changed: false };
+  const block = mockDataSource.slice(start);
+  const idIndex = block.indexOf(`    id: '${id}',`);
+  if (idIndex === -1) return { source: mockDataSource, changed: false };
+  const statsIndex = block.indexOf('      posts: ', idIndex);
+  const statsEnd = block.indexOf('      likes: ', idIndex);
+  if (statsIndex === -1 || (statsEnd !== -1 && statsEnd < statsIndex)) {
+    return { source: mockDataSource, changed: false };
+  }
+  const lineEnd = block.indexOf('\n', statsIndex);
+  const current = block.slice(statsIndex, lineEnd);
+  const replacement = `      posts: ${Math.round(posts)},`;
+  if (current.trim() === replacement.trim()) return { source: mockDataSource, changed: false };
+  const absolute = start + statsIndex;
+  const updated = `${mockDataSource.slice(0, absolute)}${replacement}${mockDataSource.slice(absolute + current.length)}`;
+  return { source: updated, changed: true };
 }
 
 /* --------------------------------------------------------------------- main */
@@ -248,32 +309,66 @@ async function main(argv = process.argv.slice(2)) {
   }
 
   const summary = [];
+  const mockDataFile = path.join(ROOT, 'services', 'mockData.tsx');
+  let mockData = fs.existsSync(mockDataFile) ? fs.readFileSync(mockDataFile, 'utf8') : '';
+  let mockDataChanged = false;
+
   for (const id of ids) {
     const file = path.join(SERVICES_DIR, `${id}Data.json`);
     const existing = readExisting(file);
     console.log(`[coomer-media] ${id}: has ${existing.length} media, crawling up to ${limit}`);
     let entries = [];
+    let stats = { apiCalled: false, apiPosts: 0 };
     try {
-      entries = await fetchArtistEntries({ id, limit, log: (line) => console.log(line) });
+      const result = await fetchArtistEntries({ id, limit, log: (line) => console.log(line) });
+      entries = result.entries;
+      stats = result.stats;
     } catch (error) {
       console.log(`[coomer-media] ${id}: crawl error ${error.message}`);
     }
+
+    // Real public post total, written only when the API actually answered.
+    if (stats.apiCalled && stats.apiPosts > 0) {
+      const updated = updateProfilePostCount(mockData, id, stats.apiPosts);
+      if (updated.changed) {
+        mockData = updated.source;
+        mockDataChanged = true;
+        console.log(`[coomer-media] ${id}: stats.posts -> ${stats.apiPosts}`);
+      }
+    }
+
     const items = buildMediaItems(id, entries, limit);
     if (items.length <= existing.length) {
       console.log(`[coomer-media] ${id}: kept existing ${existing.length} (crawl produced ${items.length})`);
-      summary.push({ id, before: existing.length, after: existing.length, written: false });
+      summary.push({ id, before: existing.length, after: existing.length, written: false, apiPosts: stats.apiPosts });
       continue;
     }
     if (!dryRun) {
       fs.writeFileSync(file, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
+      const withImages = updateProfileImages(mockData, id, items.map((item) => item.url));
+      if (withImages.changed) {
+        mockData = withImages.source;
+        mockDataChanged = true;
+      }
     }
     console.log(`[coomer-media] ${id}: ${existing.length} -> ${items.length}${dryRun ? ' (dry run)' : ''}`);
-    summary.push({ id, before: existing.length, after: items.length, written: !dryRun });
+    summary.push({ id, before: existing.length, after: items.length, written: !dryRun, apiPosts: stats.apiPosts });
+  }
+
+  if (mockDataChanged && !dryRun && mockData) {
+    fs.writeFileSync(mockDataFile, mockData, 'utf8');
+    console.log('[coomer-media] Updated services/mockData.tsx post counts');
+  }
+
+  if (mockDataChanged && mockData && /placeholder\.jpg/i.test(mockData)) {
+    console.error('[coomer-media] Refusing to continue: a placeholder URL is still present in mockData.tsx');
+    return 2;
   }
 
   console.log('\n[coomer-media] Summary');
   for (const row of summary) {
-    console.log(`  ${row.id}: ${row.before} -> ${row.after}${row.written ? '' : ' (unchanged)'}`);
+    const posts = row.apiPosts ? ` (api posts: ${row.apiPosts})` : '';
+    console.log(`  ${row.id}: ${row.before} -> ${row.after}${row.written ? '' : ' (unchanged)'}${posts}`);
   }
   const total = summary.reduce((sum, row) => sum + row.after, 0);
   console.log(`  total media: ${total}`);

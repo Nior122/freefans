@@ -6,6 +6,8 @@ import {
   extractHtmlThumbnails,
   fetchArtistEntries,
   isImagePath,
+  updateProfileImages,
+  updateProfilePostCount,
   mediaUrls,
   postsToEntries,
   toCaption,
@@ -94,8 +96,10 @@ test('API crawl stops at the limit and ignores videos', async () => {
     const body = pages[offset] || [];
     return { ok: true, status: 200, json: async () => body, text: async () => '' };
   };
-  const entries = await fetchArtistEntries({ id: 'demo', limit: 2, fetchImpl });
+  const { entries, stats } = await fetchArtistEntries({ id: 'demo', limit: 2, fetchImpl });
   assert.equal(entries.length, 2);
+  assert.equal(stats.apiCalled, true);
+  assert.equal(stats.apiPosts, 2);
   assert.equal(calls.length, 1);
   assert.match(calls[0], /\/api\/v1\/onlyfans\/user\/demo\/posts\?o=0$/);
 });
@@ -110,9 +114,10 @@ test('API failure falls back to the HTML listing', async () => {
       json: async () => ({}),
     };
   };
-  const entries = await fetchArtistEntries({ id: 'demo', limit: 10, fetchImpl });
+  const { entries, stats } = await fetchArtistEntries({ id: 'demo', limit: 10, fetchImpl });
   assert.equal(entries.length, 1);
   assert.equal(entries[0].path, `/aa/bb/${HASH_A}.jpg`);
+  assert.equal(stats.apiCalled, false);
 });
 
 test('API crawl continues past pages with fewer images than posts', async () => {
@@ -134,7 +139,82 @@ test('API crawl continues past pages with fewer images than posts', async () => 
     const body = offset === 0 ? page0 : offset === 50 ? page1 : [];
     return { ok: true, status: 200, json: async () => body, text: async () => '' };
   };
-  const entries = await fetchArtistEntries({ id: 'demo', limit: 55, fetchImpl });
+  const { entries, stats } = await fetchArtistEntries({ id: 'demo', limit: 55, fetchImpl });
   assert.deepEqual(offsets, [0, 50]);
   assert.equal(entries.length, 55);
+  assert.equal(stats.apiPosts, 100);
+});
+
+test('profile post counts are refreshed only for the matching profile', () => {
+  const source = [
+    'const PROFILES: Profile[] = [',
+    '  {',
+    "    id: 'alpha',",
+    '    stats: {',
+    '      posts: 14,',
+    '      likes: 100,',
+    '      views: 0,',
+    '      followers: 0,',
+    '    },',
+    '  },',
+    '  {',
+    "    id: 'beta',",
+    '    stats: {',
+    '      posts: 200,',
+    '      likes: 200,',
+    '      views: 0,',
+    '      followers: 0,',
+    '    },',
+    '  },',
+    '];',
+  ].join('\n');
+
+  const changed = updateProfilePostCount(source, 'alpha', 4821);
+  assert.equal(changed.changed, true);
+  assert.match(changed.source, /id: 'alpha',[\s\S]*?posts: 4821,/);
+  assert.match(changed.source, /id: 'beta',[\s\S]*?posts: 200,/);
+
+  const noop = updateProfilePostCount(source, 'alpha', 14);
+  assert.equal(noop.changed, false);
+  assert.equal(noop.source, source);
+
+  const missing = updateProfilePostCount(source, 'missing', 100);
+  assert.equal(missing.changed, false);
+  assert.equal(missing.source, source);
+
+  const invalid = updateProfilePostCount(source, 'alpha', 0);
+  assert.equal(invalid.changed, false);
+});
+
+test('avatar and hero are pointed at real images, never a placeholder', () => {
+  const source = [
+    'const PROFILES: Profile[] = [',
+    '  {',
+    "    id: 'alpha',",
+    '    avatarUrl: ' + "'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    '    heroUrl: ' + "'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    '  },',
+    '  {',
+    "    id: 'beta',",
+    '    avatarUrl: ' + "'https://img.coomer.st/keep.jpg',",
+    '    heroUrl: ' + "'https://img.coomer.st/keep.jpg',",
+    '  },',
+    '];',
+  ].join('\n');
+  const real = [
+    'https://img.coomer.st/thumbnail/data/aa/bb/one.jpg',
+    'https://img.coomer.st/thumbnail/data/cc/dd/two.jpg',
+  ];
+  const updated = updateProfileImages(source, 'alpha', real);
+  assert.equal(updated.changed, true);
+  assert.match(updated.source, new RegExp(`avatarUrl: '${real[0]}'`));
+  assert.match(updated.source, new RegExp(`heroUrl: '${real[1]}'`));
+  assert.match(updated.source, /id: 'beta'[\s\S]*?avatarUrl: 'https:\/\/img\.coomer\.st\/keep\.jpg'/);
+
+  const onlyOne = updateProfileImages(source, 'alpha', [real[0]]);
+  assert.match(onlyOne.source, new RegExp(`heroUrl: '${real[0]}'`));
+
+  const noReal = updateProfileImages(source, 'alpha', []);
+  assert.equal(noReal.changed, false);
+  assert.equal(updateProfileImages(source, 'missing', real).changed, false);
 });
