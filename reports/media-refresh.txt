@@ -224,7 +224,6 @@
 [coomer-media] ywzzz: has 200 media, crawling up to 200
   api o=0: 50 posts, +880 images (total 880)
 [coomer-media] ywzzz: kept existing 200 (crawl produced 200)
-[coomer-media] Updated services/mockData.tsx post counts
 
 [coomer-media] Summary
   anriokita_real: 200 -> 200 (unchanged) (api posts: 100)
