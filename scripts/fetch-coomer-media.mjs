@@ -346,6 +346,17 @@ async function main(argv = process.argv.slice(2)) {
     }
 
     const items = buildMediaItems(id, entries, limit);
+
+    // Avatar/hero must never stay on a placeholder, even when the media array
+    // itself is already at the limit and therefore not rewritten.
+    if (!dryRun && items.length) {
+      const withImages = updateProfileImages(mockData, id, items.map((item) => item.url));
+      if (withImages.changed) {
+        mockData = withImages.source;
+        mockDataChanged = true;
+      }
+    }
+
     if (items.length <= existing.length) {
       console.log(`[coomer-media] ${id}: kept existing ${existing.length} (crawl produced ${items.length})`);
       summary.push({ id, before: existing.length, after: existing.length, written: false, apiPosts: stats.apiPosts });
@@ -353,11 +364,6 @@ async function main(argv = process.argv.slice(2)) {
     }
     if (!dryRun) {
       fs.writeFileSync(file, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
-      const withImages = updateProfileImages(mockData, id, items.map((item) => item.url));
-      if (withImages.changed) {
-        mockData = withImages.source;
-        mockDataChanged = true;
-      }
     }
     console.log(`[coomer-media] ${id}: ${existing.length} -> ${items.length}${dryRun ? ' (dry run)' : ''}`);
     summary.push({ id, before: existing.length, after: items.length, written: !dryRun, apiPosts: stats.apiPosts });

@@ -257,3 +257,22 @@ test('a repeated page ends the crawl instead of looping forever', async () => {
   assert.ok(calls <= 3, `expected at most 3 requests, got ${calls}`);
   assert.equal(entries.length, 1);
 });
+
+test('avatar/hero repair is independent of the media array being rewritten', () => {
+  // Regression: profiles already at the limit never had their media file
+  // rewritten, so their placeholder avatar/hero survived the crawl.
+  const source = [
+    'const PROFILES: Profile[] = [',
+    '  {',
+    "    id: 'seeded',",
+    '    avatarUrl: ' + "'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    '    heroUrl: ' + "'https://img.coomer.st/thumbnail/data/00/00/placeholder.jpg',",
+    '  },',
+    '];',
+  ].join('\n');
+  const media = [{ url: 'https://img.coomer.st/thumbnail/data/aa/bb/real.jpg' }].map((item) => item.url);
+  const repaired = updateProfileImages(source, 'seeded', media);
+  assert.equal(repaired.changed, true);
+  assert.doesNotMatch(repaired.source, /placeholder\.jpg/);
+  assert.match(repaired.source, /avatarUrl: 'https:\/\/img\.coomer\.st\/thumbnail\/data\/aa\/bb\/real\.jpg'/);
+});
