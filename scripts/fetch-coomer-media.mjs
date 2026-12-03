@@ -33,7 +33,7 @@ const IMAGE_HOST = 'https://img.coomer.st';
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 const PAGE_SIZE = 50;
 const DEFAULT_LIMIT = 200;
-const MAX_PAGES = 40;
+const MAX_PAGES = 60;
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -163,6 +163,7 @@ export async function fetchArtistEntries({
   const entries = [];
   const seen = new Set();
   const stats = { apiPosts: 0, apiCalled: false };
+  const seenPosts = new Set();
   const push = (entry) => {
     const key = entry.path.split('?')[0];
     if (seen.has(key)) return;
@@ -178,18 +179,25 @@ export async function fetchArtistEntries({
       stats.apiCalled = true;
       const postCount = Array.isArray(posts) ? posts.length : 0;
       if (postCount > 0) stats.apiPosts = Math.max(stats.apiPosts || 0, offset + postCount);
+      if (!Array.isArray(posts) || !posts.length) break;
+
+      // Detect an API that ignores `o` and keeps replaying the same page.
+      const ids = posts.map((post) => (post && (post.id || post.post_id)) || JSON.stringify(post).slice(0, 64));
+      const fresh = ids.filter((identity) => !seenPosts.has(identity));
+      if (!fresh.length) {
+        log(`  api o=${offset}: page repeated itself; stopping`);
+        break;
+      }
+      fresh.forEach((identity) => seenPosts.add(identity));
+
       const batch = postsToEntries(posts);
       const before = entries.length;
       batch.forEach(push);
       log(`  api o=${offset}: ${postCount} posts, +${entries.length - before} images (total ${entries.length})`);
-      // Stop on the last page, or when the API ignores the offset and repeats itself.
-      // A page may legitimately contain fewer images than posts (video-only posts,
-      // multi-file posts), so never key termination off the image count.
+      // A page may legitimately add zero images (video-only or text-only posts)
+      // while later pages still contain some, so termination follows the post
+      // page size and offset progress only.
       if (postCount < PAGE_SIZE) break;
-      if (entries.length === before) {
-        log('  api page produced no new images; stopping');
-        break;
-      }
     }
   } catch (error) {
     log(`  api failed (${error.message}); falling back to HTML listing`);

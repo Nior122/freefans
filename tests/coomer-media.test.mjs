@@ -218,3 +218,42 @@ test('avatar and hero are pointed at real images, never a placeholder', () => {
   assert.equal(noReal.changed, false);
   assert.equal(updateProfileImages(source, 'missing', real).changed, false);
 });
+
+test('empty-image pages keep crawling until the listing is exhausted', async () => {
+  // A creator whose posts are almost all videos: several pages add no images,
+  // but later pages do. The crawl must not stop early.
+  const makePage = (offset, images) => Array.from({ length: 50 }, (_, index) => ({
+    id: `${offset}-${index}`,
+    file: index < images ? { path: `/${'e'.repeat(60)}${String(offset + index).padStart(4, '0')}.jpg` } : { path: `/${HASH_B}.mp4` },
+    attachments: [],
+  }));
+  const pages = { 0: makePage(0, 0), 50: makePage(50, 0), 100: makePage(100, 200) };
+  const offsets = [];
+  const fetchImpl = async (url) => {
+    const offset = Number(new URL(url).searchParams.get('o'));
+    offsets.push(offset);
+    return { ok: true, status: 200, json: async () => pages[offset] || [], text: async () => '' };
+  };
+  const { entries } = await fetchArtistEntries({ id: 'demo', limit: 200, fetchImpl });
+  // The API pages are walked in order; a trailing HTML-fallback request (0) is
+  // expected because the profile ended up under the limit.
+  assert.deepEqual(offsets.slice(0, 4), [0, 50, 100, 150]);
+  assert.equal(entries.length, 50);
+});
+
+test('a repeated page ends the crawl instead of looping forever', async () => {
+  const page = Array.from({ length: 50 }, (_, index) => ({
+    id: `same-${index}`,
+    file: { path: `/${HASH_A}.jpg` },
+    attachments: [],
+  }));
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return { ok: true, status: 200, json: async () => page, text: async () => '' };
+  };
+  const { entries } = await fetchArtistEntries({ id: 'demo', limit: 200, fetchImpl });
+  // Two API pages (the second repeats), then at most one HTML fallback.
+  assert.ok(calls <= 3, `expected at most 3 requests, got ${calls}`);
+  assert.equal(entries.length, 1);
+});
