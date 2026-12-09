@@ -1,650 +1,658 @@
 {
-  "generatedAt": "2026-12-09T07:01:58.613Z",
+  "generatedAt": "2026-12-09T07:12:49.240Z",
+  "diagnostics": {
+    "errorKinds": {
+      "parse-failed": 128
+    },
+    "resolvedCount": 0,
+    "unresolvedCount": 0,
+    "note": "Failures are summarised in diagnostics.errorKinds; \"parse-failed\"/\"blocked\" mean the source could not be read, not that the creators are absent."
+  },
   "source": "https://coomer.st/artists",
   "note": "Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to \"manual\" to freeze a hand-corrected entry.",
   "links": {},
-  "unresolved": [
+  "unresolved": [],
+  "errors": [
     {
       "id": "anaimiya",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "rosebeck",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "fansly_star",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "nicolebun",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "urbabydollxo",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "mankoprincess",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "redheadwinter",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "queen_tahshaar",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "profile-1",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "profile-2",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "profile-3",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bishoujomom",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bustyebonyslxt",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "chocolatebutterfly22",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ebonyivory105",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "chocolate-kitti",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "cutie-lily",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "demon-mika",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "yourebonybae",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "eboniespublicness",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ebony_mystique",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "emanuela.ebony",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ebonyashley_",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ebonygirlfriend",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "emma_ruby",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "graciebon1",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "me1adinha",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "hannahowo",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "janiefit",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "kittyxkum",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "yinyleon_only1",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "abecker_cos",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lopesariana",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ruri",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "sophieraiin",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bambidoe",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "sexyflowerwater",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "momokun",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "angelawhite",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "isla-moon",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lilydaisyphillips",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "midoribug",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "tentaclebimbo",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "naomiiichannel",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "hot4lexi",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "jessicanigrivip",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "annaplusone",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "alekssecret",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "effycutiexx",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bunnycritter",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "louisakhovanski",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "vladislava_661",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "kassiopeia1",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "sooyensu",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "thelittlejuicer",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "demoraavarice",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "loveangelicaxvip",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "leahgoeswilde",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "dolliebear",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "catkitty21",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "haileyrosexxx",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "foreplay",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "whoahannahjo",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "catgirl",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "emilylynne",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lunaaoki",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "paigesteelexxx",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lizyhsan",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "zartprickelnd",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "stephoshiri",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "whiptrax",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "mikomihokina",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "delightfulhug",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "hot404found",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "prosexx",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "miss_dxxx",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lovebyelenita",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "emmafiore",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "belledelphine",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "sweetiefox",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bigtittygothegg",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "imsadspice",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "sierralisabeth",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "yellz00",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "evaelfie",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "hongkongdoll",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "hime_tsu",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "mayvisalycevip",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "hidorirose",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lakeblackett",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lilmochidoll",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "cassie0pia",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "yunatamago_zz",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "skyexxxsummers",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "yuumeilyn",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "jennalynnmeowri",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "nicoleponyxo",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "kianavi",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "miniloonaa",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "norafawn",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "starryfawnn",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "vixenp",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "imogenlucie",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "daintywilder",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "princessiggy",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "projektbutt",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "miamalkova",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "lovingeli1",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "xxapple",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ceoofgothicc",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "harpermadi_",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "raileytv",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "namigonewild",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "laararose",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "creamyspot",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "violetmyers",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "niquidoll",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "yuahentai_1",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "octokuro_model",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "maimynyan",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "ywzzz",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "anriokita_real",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "cutefruit18",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "mollyredwolf",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bubblebratz",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "squishubunny",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "bonn1e7hebunny",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     },
     {
       "id": "shiftymine",
-      "reason": "not-found",
-      "candidates": []
+      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
+      "kind": "parse-failed"
     }
   ],
-  "errors": [],
   "manual": []
 }
