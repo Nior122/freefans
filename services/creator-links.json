@@ -1,658 +1,657 @@
 {
-  "generatedAt": "2026-12-09T07:12:49.240Z",
+  "generatedAt": "2026-12-09T07:24:58.938Z",
   "diagnostics": {
-    "errorKinds": {
-      "parse-failed": 128
-    },
-    "resolvedCount": 0,
-    "unresolvedCount": 0,
-    "note": "Failures are summarised in diagnostics.errorKinds; \"parse-failed\"/\"blocked\" mean the source could not be read, not that the creators are absent."
+    "errorKinds": {},
+    "resolvedCount": 114,
+    "unresolvedCount": 14,
+    "note": "All searches completed and were parsed."
   },
-  "source": "https://coomer.st/artists",
-  "note": "Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to \"manual\" to freeze a hand-corrected entry.",
-  "links": {},
-  "unresolved": [],
-  "errors": [
-    {
-      "id": "anaimiya",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+  "source": "https://coomer.st/api/v1",
+  "note": "Derived from the service coomer answers a post listing for. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to \"manual\" to freeze a hand-corrected entry.",
+  "links": {
+    "anaimiya": {
+      "url": "https://onlyfans.com/anaimiya",
+      "service": "onlyfans",
+      "handle": "anaimiya"
     },
-    {
-      "id": "rosebeck",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+    "rosebeck": {
+      "url": "https://onlyfans.com/rosebeck",
+      "service": "onlyfans",
+      "handle": "rosebeck"
     },
+    "nicolebun": {
+      "url": "https://onlyfans.com/nicolebun",
+      "service": "onlyfans",
+      "handle": "nicolebun"
+    },
+    "urbabydollxo": {
+      "url": "https://onlyfans.com/urbabydollxo",
+      "service": "onlyfans",
+      "handle": "urbabydollxo"
+    },
+    "mankoprincess": {
+      "url": "https://onlyfans.com/mankoprincess",
+      "service": "onlyfans",
+      "handle": "mankoprincess"
+    },
+    "redheadwinter": {
+      "url": "https://onlyfans.com/redheadwinter",
+      "service": "onlyfans",
+      "handle": "redheadwinter"
+    },
+    "queen_tahshaar": {
+      "url": "https://onlyfans.com/queen_tahshaar",
+      "service": "onlyfans",
+      "handle": "queen_tahshaar"
+    },
+    "bishoujomom": {
+      "url": "https://onlyfans.com/bishoujomom",
+      "service": "onlyfans",
+      "handle": "bishoujomom"
+    },
+    "bustyebonyslxt": {
+      "url": "https://onlyfans.com/bustyebonyslxt",
+      "service": "onlyfans",
+      "handle": "bustyebonyslxt"
+    },
+    "chocolatebutterfly22": {
+      "url": "https://onlyfans.com/chocolatebutterfly22",
+      "service": "onlyfans",
+      "handle": "chocolatebutterfly22"
+    },
+    "ebonyivory105": {
+      "url": "https://onlyfans.com/ebonyivory105",
+      "service": "onlyfans",
+      "handle": "ebonyivory105"
+    },
+    "chocolate-kitti": {
+      "url": "https://onlyfans.com/chocolate-kitti",
+      "service": "onlyfans",
+      "handle": "chocolate-kitti"
+    },
+    "yourebonybae": {
+      "url": "https://onlyfans.com/yourebonybae",
+      "service": "onlyfans",
+      "handle": "yourebonybae"
+    },
+    "ebony_mystique": {
+      "url": "https://onlyfans.com/ebony_mystique",
+      "service": "onlyfans",
+      "handle": "ebony_mystique"
+    },
+    "emanuela.ebony": {
+      "url": "https://onlyfans.com/emanuela.ebony",
+      "service": "onlyfans",
+      "handle": "emanuela.ebony"
+    },
+    "ebonyashley_": {
+      "url": "https://onlyfans.com/ebonyashley_",
+      "service": "onlyfans",
+      "handle": "ebonyashley_"
+    },
+    "ebonygirlfriend": {
+      "url": "https://onlyfans.com/ebonygirlfriend",
+      "service": "onlyfans",
+      "handle": "ebonygirlfriend"
+    },
+    "emma_ruby": {
+      "url": "https://onlyfans.com/emma_ruby",
+      "service": "onlyfans",
+      "handle": "emma_ruby"
+    },
+    "graciebon1": {
+      "url": "https://onlyfans.com/graciebon1",
+      "service": "onlyfans",
+      "handle": "graciebon1"
+    },
+    "me1adinha": {
+      "url": "https://onlyfans.com/me1adinha",
+      "service": "onlyfans",
+      "handle": "me1adinha"
+    },
+    "hannahowo": {
+      "url": "https://onlyfans.com/hannahowo",
+      "service": "onlyfans",
+      "handle": "hannahowo"
+    },
+    "janiefit": {
+      "url": "https://onlyfans.com/janiefit",
+      "service": "onlyfans",
+      "handle": "janiefit"
+    },
+    "kittyxkum": {
+      "url": "https://onlyfans.com/kittyxkum",
+      "service": "onlyfans",
+      "handle": "kittyxkum"
+    },
+    "abecker_cos": {
+      "url": "https://onlyfans.com/abecker_cos",
+      "service": "onlyfans",
+      "handle": "abecker_cos"
+    },
+    "lopesariana": {
+      "url": "https://onlyfans.com/lopesariana",
+      "service": "onlyfans",
+      "handle": "lopesariana"
+    },
+    "sophieraiin": {
+      "url": "https://onlyfans.com/sophieraiin",
+      "service": "onlyfans",
+      "handle": "sophieraiin"
+    },
+    "bambidoe": {
+      "url": "https://onlyfans.com/bambidoe",
+      "service": "onlyfans",
+      "handle": "bambidoe"
+    },
+    "momokun": {
+      "url": "https://onlyfans.com/momokun",
+      "service": "onlyfans",
+      "handle": "momokun"
+    },
+    "angelawhite": {
+      "url": "https://onlyfans.com/angelawhite",
+      "service": "onlyfans",
+      "handle": "angelawhite"
+    },
+    "isla-moon": {
+      "url": "https://onlyfans.com/isla-moon",
+      "service": "onlyfans",
+      "handle": "isla-moon"
+    },
+    "lilydaisyphillips": {
+      "url": "https://onlyfans.com/lilydaisyphillips",
+      "service": "onlyfans",
+      "handle": "lilydaisyphillips"
+    },
+    "midoribug": {
+      "url": "https://onlyfans.com/midoribug",
+      "service": "onlyfans",
+      "handle": "midoribug"
+    },
+    "tentaclebimbo": {
+      "url": "https://onlyfans.com/tentaclebimbo",
+      "service": "onlyfans",
+      "handle": "tentaclebimbo"
+    },
+    "naomiiichannel": {
+      "url": "https://onlyfans.com/naomiiichannel",
+      "service": "onlyfans",
+      "handle": "naomiiichannel"
+    },
+    "hot4lexi": {
+      "url": "https://onlyfans.com/hot4lexi",
+      "service": "onlyfans",
+      "handle": "hot4lexi"
+    },
+    "jessicanigrivip": {
+      "url": "https://onlyfans.com/jessicanigrivip",
+      "service": "onlyfans",
+      "handle": "jessicanigrivip"
+    },
+    "annaplusone": {
+      "url": "https://onlyfans.com/annaplusone",
+      "service": "onlyfans",
+      "handle": "annaplusone"
+    },
+    "alekssecret": {
+      "url": "https://onlyfans.com/alekssecret",
+      "service": "onlyfans",
+      "handle": "alekssecret"
+    },
+    "effycutiexx": {
+      "url": "https://onlyfans.com/effycutiexx",
+      "service": "onlyfans",
+      "handle": "effycutiexx"
+    },
+    "bunnycritter": {
+      "url": "https://onlyfans.com/bunnycritter",
+      "service": "onlyfans",
+      "handle": "bunnycritter"
+    },
+    "louisakhovanski": {
+      "url": "https://onlyfans.com/louisakhovanski",
+      "service": "onlyfans",
+      "handle": "louisakhovanski"
+    },
+    "vladislava_661": {
+      "url": "https://onlyfans.com/vladislava_661",
+      "service": "onlyfans",
+      "handle": "vladislava_661"
+    },
+    "thelittlejuicer": {
+      "url": "https://onlyfans.com/thelittlejuicer",
+      "service": "onlyfans",
+      "handle": "thelittlejuicer"
+    },
+    "demoraavarice": {
+      "url": "https://onlyfans.com/demoraavarice",
+      "service": "onlyfans",
+      "handle": "demoraavarice"
+    },
+    "loveangelicaxvip": {
+      "url": "https://onlyfans.com/loveangelicaxvip",
+      "service": "onlyfans",
+      "handle": "loveangelicaxvip"
+    },
+    "leahgoeswilde": {
+      "url": "https://onlyfans.com/leahgoeswilde",
+      "service": "onlyfans",
+      "handle": "leahgoeswilde"
+    },
+    "catkitty21": {
+      "url": "https://onlyfans.com/catkitty21",
+      "service": "onlyfans",
+      "handle": "catkitty21"
+    },
+    "haileyrosexxx": {
+      "url": "https://onlyfans.com/haileyrosexxx",
+      "service": "onlyfans",
+      "handle": "haileyrosexxx"
+    },
+    "foreplay": {
+      "url": "https://onlyfans.com/foreplay",
+      "service": "onlyfans",
+      "handle": "foreplay"
+    },
+    "whoahannahjo": {
+      "url": "https://onlyfans.com/whoahannahjo",
+      "service": "onlyfans",
+      "handle": "whoahannahjo"
+    },
+    "catgirl": {
+      "url": "https://onlyfans.com/catgirl",
+      "service": "onlyfans",
+      "handle": "catgirl"
+    },
+    "emilylynne": {
+      "url": "https://onlyfans.com/emilylynne",
+      "service": "onlyfans",
+      "handle": "emilylynne"
+    },
+    "lunaaoki": {
+      "url": "https://onlyfans.com/lunaaoki",
+      "service": "onlyfans",
+      "handle": "lunaaoki"
+    },
+    "paigesteelexxx": {
+      "url": "https://onlyfans.com/paigesteelexxx",
+      "service": "onlyfans",
+      "handle": "paigesteelexxx"
+    },
+    "lizyhsan": {
+      "url": "https://onlyfans.com/lizyhsan",
+      "service": "onlyfans",
+      "handle": "lizyhsan"
+    },
+    "zartprickelnd": {
+      "url": "https://onlyfans.com/zartprickelnd",
+      "service": "onlyfans",
+      "handle": "zartprickelnd"
+    },
+    "stephoshiri": {
+      "url": "https://onlyfans.com/stephoshiri",
+      "service": "onlyfans",
+      "handle": "stephoshiri"
+    },
+    "whiptrax": {
+      "url": "https://onlyfans.com/whiptrax",
+      "service": "onlyfans",
+      "handle": "whiptrax"
+    },
+    "mikomihokina": {
+      "url": "https://onlyfans.com/mikomihokina",
+      "service": "onlyfans",
+      "handle": "mikomihokina"
+    },
+    "delightfulhug": {
+      "url": "https://onlyfans.com/delightfulhug",
+      "service": "onlyfans",
+      "handle": "delightfulhug"
+    },
+    "hot404found": {
+      "url": "https://onlyfans.com/hot404found",
+      "service": "onlyfans",
+      "handle": "hot404found"
+    },
+    "prosexx": {
+      "url": "https://onlyfans.com/prosexx",
+      "service": "onlyfans",
+      "handle": "prosexx"
+    },
+    "miss_dxxx": {
+      "url": "https://onlyfans.com/miss_dxxx",
+      "service": "onlyfans",
+      "handle": "miss_dxxx"
+    },
+    "lovebyelenita": {
+      "url": "https://onlyfans.com/lovebyelenita",
+      "service": "onlyfans",
+      "handle": "lovebyelenita"
+    },
+    "emmafiore": {
+      "url": "https://onlyfans.com/emmafiore",
+      "service": "onlyfans",
+      "handle": "emmafiore"
+    },
+    "belledelphine": {
+      "url": "https://onlyfans.com/belledelphine",
+      "service": "onlyfans",
+      "handle": "belledelphine"
+    },
+    "bigtittygothegg": {
+      "url": "https://onlyfans.com/bigtittygothegg",
+      "service": "onlyfans",
+      "handle": "bigtittygothegg"
+    },
+    "imsadspice": {
+      "url": "https://onlyfans.com/imsadspice",
+      "service": "onlyfans",
+      "handle": "imsadspice"
+    },
+    "sierralisabeth": {
+      "url": "https://onlyfans.com/sierralisabeth",
+      "service": "onlyfans",
+      "handle": "sierralisabeth"
+    },
+    "yellz00": {
+      "url": "https://onlyfans.com/yellz00",
+      "service": "onlyfans",
+      "handle": "yellz00"
+    },
+    "evaelfie": {
+      "url": "https://onlyfans.com/evaelfie",
+      "service": "onlyfans",
+      "handle": "evaelfie"
+    },
+    "hongkongdoll": {
+      "url": "https://onlyfans.com/hongkongdoll",
+      "service": "onlyfans",
+      "handle": "hongkongdoll"
+    },
+    "hime_tsu": {
+      "url": "https://onlyfans.com/hime_tsu",
+      "service": "onlyfans",
+      "handle": "hime_tsu"
+    },
+    "mayvisalycevip": {
+      "url": "https://onlyfans.com/mayvisalycevip",
+      "service": "onlyfans",
+      "handle": "mayvisalycevip"
+    },
+    "hidorirose": {
+      "url": "https://onlyfans.com/hidorirose",
+      "service": "onlyfans",
+      "handle": "hidorirose"
+    },
+    "lakeblackett": {
+      "url": "https://onlyfans.com/lakeblackett",
+      "service": "onlyfans",
+      "handle": "lakeblackett"
+    },
+    "lilmochidoll": {
+      "url": "https://onlyfans.com/lilmochidoll",
+      "service": "onlyfans",
+      "handle": "lilmochidoll"
+    },
+    "cassie0pia": {
+      "url": "https://onlyfans.com/cassie0pia",
+      "service": "onlyfans",
+      "handle": "cassie0pia"
+    },
+    "yunatamago_zz": {
+      "url": "https://onlyfans.com/yunatamago_zz",
+      "service": "onlyfans",
+      "handle": "yunatamago_zz"
+    },
+    "skyexxxsummers": {
+      "url": "https://onlyfans.com/skyexxxsummers",
+      "service": "onlyfans",
+      "handle": "skyexxxsummers"
+    },
+    "yuumeilyn": {
+      "url": "https://onlyfans.com/yuumeilyn",
+      "service": "onlyfans",
+      "handle": "yuumeilyn"
+    },
+    "jennalynnmeowri": {
+      "url": "https://onlyfans.com/jennalynnmeowri",
+      "service": "onlyfans",
+      "handle": "jennalynnmeowri"
+    },
+    "nicoleponyxo": {
+      "url": "https://onlyfans.com/nicoleponyxo",
+      "service": "onlyfans",
+      "handle": "nicoleponyxo"
+    },
+    "kianavi": {
+      "url": "https://onlyfans.com/kianavi",
+      "service": "onlyfans",
+      "handle": "kianavi"
+    },
+    "miniloonaa": {
+      "url": "https://onlyfans.com/miniloonaa",
+      "service": "onlyfans",
+      "handle": "miniloonaa"
+    },
+    "norafawn": {
+      "url": "https://onlyfans.com/norafawn",
+      "service": "onlyfans",
+      "handle": "norafawn"
+    },
+    "starryfawnn": {
+      "url": "https://onlyfans.com/starryfawnn",
+      "service": "onlyfans",
+      "handle": "starryfawnn"
+    },
+    "vixenp": {
+      "url": "https://onlyfans.com/vixenp",
+      "service": "onlyfans",
+      "handle": "vixenp"
+    },
+    "imogenlucie": {
+      "url": "https://onlyfans.com/imogenlucie",
+      "service": "onlyfans",
+      "handle": "imogenlucie"
+    },
+    "daintywilder": {
+      "url": "https://onlyfans.com/daintywilder",
+      "service": "onlyfans",
+      "handle": "daintywilder"
+    },
+    "princessiggy": {
+      "url": "https://onlyfans.com/princessiggy",
+      "service": "onlyfans",
+      "handle": "princessiggy"
+    },
+    "projektbutt": {
+      "url": "https://onlyfans.com/projektbutt",
+      "service": "onlyfans",
+      "handle": "projektbutt"
+    },
+    "miamalkova": {
+      "url": "https://onlyfans.com/miamalkova",
+      "service": "onlyfans",
+      "handle": "miamalkova"
+    },
+    "lovingeli1": {
+      "url": "https://onlyfans.com/lovingeli1",
+      "service": "onlyfans",
+      "handle": "lovingeli1"
+    },
+    "xxapple": {
+      "url": "https://onlyfans.com/xxapple",
+      "service": "onlyfans",
+      "handle": "xxapple"
+    },
+    "ceoofgothicc": {
+      "url": "https://onlyfans.com/ceoofgothicc",
+      "service": "onlyfans",
+      "handle": "ceoofgothicc"
+    },
+    "harpermadi_": {
+      "url": "https://onlyfans.com/harpermadi_",
+      "service": "onlyfans",
+      "handle": "harpermadi_"
+    },
+    "raileytv": {
+      "url": "https://onlyfans.com/raileytv",
+      "service": "onlyfans",
+      "handle": "raileytv"
+    },
+    "namigonewild": {
+      "url": "https://onlyfans.com/namigonewild",
+      "service": "onlyfans",
+      "handle": "namigonewild"
+    },
+    "laararose": {
+      "url": "https://onlyfans.com/laararose",
+      "service": "onlyfans",
+      "handle": "laararose"
+    },
+    "creamyspot": {
+      "url": "https://onlyfans.com/creamyspot",
+      "service": "onlyfans",
+      "handle": "creamyspot"
+    },
+    "violetmyers": {
+      "url": "https://onlyfans.com/violetmyers",
+      "service": "onlyfans",
+      "handle": "violetmyers"
+    },
+    "niquidoll": {
+      "url": "https://onlyfans.com/niquidoll",
+      "service": "onlyfans",
+      "handle": "niquidoll"
+    },
+    "yuahentai_1": {
+      "url": "https://onlyfans.com/yuahentai_1",
+      "service": "onlyfans",
+      "handle": "yuahentai_1"
+    },
+    "octokuro_model": {
+      "url": "https://onlyfans.com/octokuro_model",
+      "service": "onlyfans",
+      "handle": "octokuro_model"
+    },
+    "maimynyan": {
+      "url": "https://onlyfans.com/maimynyan",
+      "service": "onlyfans",
+      "handle": "maimynyan"
+    },
+    "ywzzz": {
+      "url": "https://onlyfans.com/ywzzz",
+      "service": "onlyfans",
+      "handle": "ywzzz"
+    },
+    "anriokita_real": {
+      "url": "https://onlyfans.com/anriokita_real",
+      "service": "onlyfans",
+      "handle": "anriokita_real"
+    },
+    "cutefruit18": {
+      "url": "https://onlyfans.com/cutefruit18",
+      "service": "onlyfans",
+      "handle": "cutefruit18"
+    },
+    "mollyredwolf": {
+      "url": "https://onlyfans.com/mollyredwolf",
+      "service": "onlyfans",
+      "handle": "mollyredwolf"
+    },
+    "bubblebratz": {
+      "url": "https://onlyfans.com/bubblebratz",
+      "service": "onlyfans",
+      "handle": "bubblebratz"
+    },
+    "squishubunny": {
+      "url": "https://onlyfans.com/squishubunny",
+      "service": "onlyfans",
+      "handle": "squishubunny"
+    },
+    "bonn1e7hebunny": {
+      "url": "https://onlyfans.com/bonn1e7hebunny",
+      "service": "onlyfans",
+      "handle": "bonn1e7hebunny"
+    },
+    "shiftymine": {
+      "url": "https://onlyfans.com/shiftymine",
+      "service": "onlyfans",
+      "handle": "shiftymine"
+    }
+  },
+  "unresolved": [
     {
       "id": "fansly_star",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "nicolebun",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "urbabydollxo",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "mankoprincess",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "redheadwinter",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "queen_tahshaar",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "profile-1",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "profile-2",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "profile-3",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bishoujomom",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bustyebonyslxt",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "chocolatebutterfly22",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "ebonyivory105",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "chocolate-kitti",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "cutie-lily",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "demon-mika",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "yourebonybae",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "eboniespublicness",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "ebony_mystique",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "emanuela.ebony",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "ebonyashley_",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "ebonygirlfriend",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "emma_ruby",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "graciebon1",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "me1adinha",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "hannahowo",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "janiefit",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "kittyxkum",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "yinyleon_only1",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "abecker_cos",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lopesariana",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "ruri",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "sophieraiin",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bambidoe",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "sexyflowerwater",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "momokun",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "angelawhite",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "isla-moon",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lilydaisyphillips",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "midoribug",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "tentaclebimbo",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "naomiiichannel",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "hot4lexi",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "jessicanigrivip",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "annaplusone",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "alekssecret",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "effycutiexx",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bunnycritter",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "louisakhovanski",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "vladislava_661",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "kassiopeia1",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "sooyensu",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "thelittlejuicer",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "demoraavarice",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "loveangelicaxvip",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "leahgoeswilde",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "dolliebear",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "catkitty21",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "haileyrosexxx",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "foreplay",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "whoahannahjo",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "catgirl",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "emilylynne",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lunaaoki",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "paigesteelexxx",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lizyhsan",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "zartprickelnd",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "stephoshiri",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "whiptrax",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "mikomihokina",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "delightfulhug",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "hot404found",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "prosexx",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "miss_dxxx",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lovebyelenita",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "emmafiore",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "belledelphine",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     },
     {
       "id": "sweetiefox",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bigtittygothegg",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "imsadspice",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "sierralisabeth",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "yellz00",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "evaelfie",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "hongkongdoll",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "hime_tsu",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "mayvisalycevip",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "hidorirose",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lakeblackett",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lilmochidoll",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "cassie0pia",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "yunatamago_zz",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "skyexxxsummers",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "yuumeilyn",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "jennalynnmeowri",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "nicoleponyxo",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "kianavi",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "miniloonaa",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "norafawn",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "starryfawnn",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "vixenp",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "imogenlucie",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "daintywilder",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "princessiggy",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "projektbutt",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "miamalkova",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "lovingeli1",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "xxapple",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "ceoofgothicc",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "harpermadi_",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "raileytv",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "namigonewild",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "laararose",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "creamyspot",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "violetmyers",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "niquidoll",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "yuahentai_1",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "octokuro_model",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "maimynyan",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "ywzzz",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "anriokita_real",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "cutefruit18",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "mollyredwolf",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bubblebratz",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "squishubunny",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "bonn1e7hebunny",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
-    },
-    {
-      "id": "shiftymine",
-      "message": "coomer page parsed to zero creators (1980 bytes) — markup changed?",
-      "kind": "parse-failed"
+      "reason": "handle-mismatch",
+      "candidates": []
     }
   ],
+  "errors": [],
   "manual": []
 }
