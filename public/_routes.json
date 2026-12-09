@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/profile/*",
+    "/contact-catalogue.json",
+    "/sitemap.xml"
+  ],
+  "exclude": []
+}

@@ -106,6 +106,37 @@ requires a small adapter that runs the existing `functions/` handlers on top of
 `env.ASSETS`, so `/admin` and the other Pages Functions keep working. That is a
 separate, reviewable change — do not deploy a static-only Worker in the meantime.
 
+## Reference configuration (working old-account project)
+
+Settings → **Variables and secrets**:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| Text | `ADMIN_USERNAME` | the admin login name |
+| Secret | `ADMIN_PASSWORD` | the new password |
+| Secret | `ADMIN_SESSION_SECRET` | 32+ random characters |
+| Text | `NODE_VERSION` | `22` |
+| Text | `SITE_URL` | `https://fansleak.pages.dev` |
+
+Settings → **Bindings**:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| D1 database | `SITE_DB` | `fansleak-site-cms` |
+
+Settings → **Build**:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Build output | `dist` |
+| Root directory | *(empty)* |
+| Production branch | `fan` |
+| Build comments | Enabled |
+| Build cache | Disabled |
+
+Settings → **Runtime**: placement *Default*, compatibility date `2026-10-22`.
+
 ## Step 2 — Environment variables and secrets (Pages)
 
 Pages project → **Settings → Variables and Secrets → Production**.
@@ -113,7 +144,7 @@ Pages project → **Settings → Variables and Secrets → Production**.
 | Name | Type | Required | Value |
 | --- | --- | --- | --- |
 | `SITE_URL` | Text | Yes | `https://fansleak.pages.dev`, or the custom domain if you have moved it. |
-| `ADMIN_USERNAME` | Secret | Yes | New website-admin username. |
+| `ADMIN_USERNAME` | **Text** (not Secret) | Yes | Admin username. Plain text is fine and easier to correct later — it is a login name, not a credential. |
 | `ADMIN_PASSWORD` | Secret | Yes (unless hashing) | New strong admin password. |
 | `ADMIN_SESSION_SECRET` | Secret | Yes | 32+ random characters. |
 | `VITE_CONTACT_BOT_URL` | Text | Only if the bot moved too | e.g. `https://fansleak-contact-bot.<new-subdomain>.workers.dev` |
@@ -122,7 +153,24 @@ Pages project → **Settings → Variables and Secrets → Production**.
 | `SCRAPER_MAX_ITEMS` / `SCRAPER_MAX_PAGES` / `SCRAPER_USER_AGENT` | Text | No | Scraper tuning; defaults are fine. |
 
 `VITE_*` values are compiled into the JavaScript at build time, so changing one
-requires a **new deployment**, not just a restart.
+requires a **new deployment**, not just a restart. `NODE_VERSION` (`22`) is also
+optional but recommended, so the build does not drift to a newer Node major.
+
+**Each environment is separate.** A variable added to *Production* does nothing
+for a *Preview* deployment. A preview will report
+`{"ok":true,"databaseConfigured":false,"authConfigured":false}` even when
+Production is fully configured — that is expected, not a bug.
+
+**Verify the environment after saving.** The health endpoint tells you which
+environment the current host belongs to:
+
+```bash
+curl https://fansleak.pages.dev/api/health
+# fully configured: {"ok":true,"databaseConfigured":true,"authConfigured":true}
+```
+
+If it still reports `false` after adding everything, the deployment that host
+points at is a **preview** deployment, not Production.
 
 Never commit any of these values to Git, and never paste secrets into an issue
 or chat.
