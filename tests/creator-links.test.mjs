@@ -5,7 +5,7 @@ import {
   creatorSubscribeUrl,
   isSafeCreatorUrl,
 } from '../services/creatorLinks.ts';
-import { chooseMatch, exitCodeForRun, normalizeHandle, parseArtistResults } from '../scripts/resolve-creator-links.mjs';
+import { chooseMatch, classifyResponse, exitCodeForRun, normalizeHandle, parseArtistResults } from '../scripts/resolve-creator-links.mjs';
 
 // The Subscribe button must never send a visitor to a guessed or unsafe URL:
 // a wrong link points at a stranger's page, and the fallback is the Telegram bot.
@@ -94,4 +94,25 @@ test('a run where every request failed is an error, not an empty map', () => {
   assert.equal(exitCodeForRun(128, 70), 3, 'majority failure');
   assert.equal(exitCodeForRun(128, 5), 0, 'a few genuine misses is normal');
   assert.equal(exitCodeForRun(0, 0), 0, 'nothing to do');
+});
+
+// The first scheduled run reported "128 not found, 0 errors" and exited green,
+// which is what a blocked or changed source looks like from the outside. These
+// tests pin the distinction between "creator absent" and "we could not look".
+test('a blocked or challenged response is not mistaken for "no such creator"', () => {
+  assert.equal(classifyResponse(403, ''), 'blocked');
+  assert.equal(classifyResponse(429, 'slow down'), 'blocked');
+  assert.equal(classifyResponse(200, 'Just a moment... checking your browser'), 'blocked');
+  assert.equal(classifyResponse(200, '<html>Attention Required! | Cloudflare</html>'), 'blocked');
+  assert.equal(classifyResponse(200, 'hello'), 'unexpected-page');
+  assert.equal(classifyResponse(500, 'coomer.st error'), 'bad-status');
+  assert.equal(classifyResponse(200, 'coomer.st artists results'), 'ok');
+});
+
+test('a run that parses nothing is a failure, not a quiet week', () => {
+  // Exit 2 already covers "every request threw". This covers the other shape:
+  // requests succeed, markup yields nothing, so every profile looks not-found.
+  assert.equal(exitCodeForRun(128, 128, [{ kind: 'parse-failed' }]), 2);
+  assert.equal(exitCodeForRun(128, 3, [{ kind: 'parse-failed' }, { kind: 'error' }]), 4, 'some parse failures is still a markup regression');
+  assert.equal(exitCodeForRun(128, 3, [{ kind: 'error' }]), 0, 'a few genuine network errors is survivable');
 });
