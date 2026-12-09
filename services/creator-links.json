@@ -1,8 +1,650 @@
 {
-  "generatedAt": null,
+  "generatedAt": "2026-12-09T07:01:58.613Z",
   "source": "https://coomer.st/artists",
-  "note": "Populated by `npm run resolve-creator-links`. Empty until that runs with network access; every profile then keeps the Telegram fallback.",
+  "note": "Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to \"manual\" to freeze a hand-corrected entry.",
   "links": {},
-  "unresolved": [],
-  "errors": []
+  "unresolved": [
+    {
+      "id": "anaimiya",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "rosebeck",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "fansly_star",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "nicolebun",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "urbabydollxo",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "mankoprincess",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "redheadwinter",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "queen_tahshaar",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "profile-1",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "profile-2",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "profile-3",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bishoujomom",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bustyebonyslxt",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "chocolatebutterfly22",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ebonyivory105",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "chocolate-kitti",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "cutie-lily",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "demon-mika",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "yourebonybae",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "eboniespublicness",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ebony_mystique",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "emanuela.ebony",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ebonyashley_",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ebonygirlfriend",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "emma_ruby",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "graciebon1",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "me1adinha",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "hannahowo",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "janiefit",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "kittyxkum",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "yinyleon_only1",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "abecker_cos",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lopesariana",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ruri",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "sophieraiin",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bambidoe",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "sexyflowerwater",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "momokun",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "angelawhite",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "isla-moon",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lilydaisyphillips",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "midoribug",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "tentaclebimbo",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "naomiiichannel",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "hot4lexi",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "jessicanigrivip",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "annaplusone",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "alekssecret",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "effycutiexx",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bunnycritter",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "louisakhovanski",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "vladislava_661",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "kassiopeia1",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "sooyensu",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "thelittlejuicer",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "demoraavarice",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "loveangelicaxvip",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "leahgoeswilde",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "dolliebear",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "catkitty21",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "haileyrosexxx",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "foreplay",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "whoahannahjo",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "catgirl",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "emilylynne",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lunaaoki",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "paigesteelexxx",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lizyhsan",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "zartprickelnd",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "stephoshiri",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "whiptrax",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "mikomihokina",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "delightfulhug",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "hot404found",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "prosexx",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "miss_dxxx",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lovebyelenita",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "emmafiore",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "belledelphine",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "sweetiefox",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bigtittygothegg",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "imsadspice",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "sierralisabeth",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "yellz00",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "evaelfie",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "hongkongdoll",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "hime_tsu",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "mayvisalycevip",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "hidorirose",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lakeblackett",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lilmochidoll",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "cassie0pia",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "yunatamago_zz",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "skyexxxsummers",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "yuumeilyn",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "jennalynnmeowri",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "nicoleponyxo",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "kianavi",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "miniloonaa",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "norafawn",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "starryfawnn",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "vixenp",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "imogenlucie",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "daintywilder",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "princessiggy",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "projektbutt",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "miamalkova",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "lovingeli1",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "xxapple",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ceoofgothicc",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "harpermadi_",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "raileytv",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "namigonewild",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "laararose",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "creamyspot",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "violetmyers",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "niquidoll",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "yuahentai_1",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "octokuro_model",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "maimynyan",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "ywzzz",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "anriokita_real",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "cutefruit18",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "mollyredwolf",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bubblebratz",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "squishubunny",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "bonn1e7hebunny",
+      "reason": "not-found",
+      "candidates": []
+    },
+    {
+      "id": "shiftymine",
+      "reason": "not-found",
+      "candidates": []
+    }
+  ],
+  "errors": [],
+  "manual": []
 }
