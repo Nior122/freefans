@@ -90,20 +90,56 @@ export function chooseMatch(profileId, results) {
   return { record: null, reason: results.length ? 'ambiguous' : 'not-found' };
 }
 
+const BLOCK_PATTERNS = [
+  /just a moment/i, /cf-browser-verification/i, /cf-challenge/i, /captcha/i,
+  /access denied/i, /forbidden/i, /attention required/i, /enable javascript/i,
+  /too many requests/i, /rate limit/i,
+];
+
+/** Classify a coomer response. 'blocked' must never be reported as "not found". */
+export function classifyResponse(status, body) {
+  const text = String(body || '');
+  if (status === 403 || status === 429) return 'blocked';
+  if (BLOCK_PATTERNS.some((re) => re.test(text))) return 'blocked';
+  if (status < 200 || status >= 300) return 'bad-status';
+  // A genuine search page always carries the site chrome; an error/consent page does not.
+  if (!/coomer\.st/i.test(text)) return 'unexpected-page';
+  return 'ok';
+}
+
 async function searchArtists(handle, fetchImpl = fetch) {
   const url = `${DEFAULT_HOST}/artists?q=${encodeURIComponent(handle)}`;
   const response = await fetchImpl(url, {
     headers: { 'user-agent': process.env.COOMER_USER_AGENT || 'Mozilla/5.0 (compatible; FansLeakCms/1.0)' },
     signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`coomer search failed (${response.status})`);
-  return parseArtistResults(await response.text());
+  const body = await response.text();
+  const kind = classifyResponse(response.status, body);
+  if (kind !== 'ok') {
+    const error = new Error(`coomer ${kind} (HTTP ${response.status}, ${body.length} bytes)`);
+    error.kind = kind;
+    throw error;
+  }
+  const results = parseArtistResults(body);
+  // A search page with no results says so explicitly. Anything else with zero
+  // parsed creators means the markup changed or the page was degraded — that is
+  // a failure, not a creator who is absent.
+  if (!results.length && !/No creators found for your query/i.test(body)) {
+    const error = new Error(`coomer page parsed to zero creators (${body.length} bytes) — markup changed?`);
+    error.kind = 'parse-failed';
+    throw error;
+  }
+  return results;
 }
 
 /** Exit code policy for a run, so CI can tell an outage from genuine misses. */
-export function exitCodeForRun(total, failed) {
+export function exitCodeForRun(total, failed, failures = []) {
   if (total > 0 && failed === total) return 2;
   if (total > 0 && failed > total * 0.5) return 3;
+  // Every profile coming back "not found" with zero successful searches is the
+  // signature of a broken parser, not of 128 creators leaving coomer at once.
+  const kinds = new Set((failures || []).map((f) => f.kind).filter(Boolean));
+  if (total > 0 && kinds.has('parse-failed')) return 4;
   return 0;
 }
 
@@ -171,7 +207,7 @@ async function main(argv = process.argv.slice(2)) {
         }
       }
     } catch (error) {
-      errors.push({ id, message: String(error.message || error) });
+      errors.push({ id, message: String(error.message || error), kind: error.kind || 'error' });
     }
     if (index < ids.length - 1) await new Promise((r) => setTimeout(r, REQUEST_DELAY_MS));
   }
@@ -184,8 +220,17 @@ async function main(argv = process.argv.slice(2)) {
     resolved[id] = record;
   }
 
+  const kinds = errors.reduce((acc, e) => { acc[e.kind || 'error'] = (acc[e.kind || 'error'] || 0) + 1; return acc; }, {});
   const payload = {
     generatedAt: new Date().toISOString(),
+    diagnostics: {
+      errorKinds: kinds,
+      resolvedCount: Object.keys(resolved).length,
+      unresolvedCount: unresolved.length,
+      note: Object.keys(kinds).length
+        ? 'Failures are summarised in diagnostics.errorKinds; "parse-failed"/"blocked" mean the source could not be read, not that the creators are absent.'
+        : 'All searches completed and were parsed.',
+    },
     source: 'https://coomer.st/artists',
     note: 'Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to "manual" to freeze a hand-corrected entry.',
     links: resolved,
@@ -208,11 +253,13 @@ async function main(argv = process.argv.slice(2)) {
   }
   // Report distinct outcomes so CI can tell "coomer unreachable" from
   // "coomer answered and some profiles genuinely are not there".
-  const code = exitCodeForRun(ids.length, errors.length);
+  const code = exitCodeForRun(ids.length, errors.length, errors);
   if (code === 2) {
     console.error(`[resolve-creator-links] every request failed (${errors.length}/${ids.length}); the source is unreachable or blocking this network.`);
   } else if (code === 3) {
     console.error(`[resolve-creator-links] most requests failed (${errors.length}/${ids.length}); refusing to write a mostly-empty map.`);
+  } else if (code === 4) {
+    console.error('[resolve-creator-links] coomer responded but its markup did not parse; the site changed. Do not trust the map.');
   }
   return code;
 }
