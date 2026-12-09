@@ -1,0 +1,8 @@
+{
+  "generatedAt": null,
+  "source": "https://coomer.st/artists",
+  "note": "Populated by `npm run resolve-creator-links`. Empty until that runs with network access; every profile then keeps the Telegram fallback.",
+  "links": {},
+  "unresolved": [],
+  "errors": []
+}

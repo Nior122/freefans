@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  buildCreatorUrl,
+  creatorSubscribeUrl,
+  isSafeCreatorUrl,
+} from '../services/creatorLinks.ts';
+import { chooseMatch, normalizeHandle, parseArtistResults } from '../scripts/resolve-creator-links.mjs';
+
+// The Subscribe button must never send a visitor to a guessed or unsafe URL:
+// a wrong link points at a stranger's page, and the fallback is the Telegram bot.
+
+test('coomer service + handle maps to the public platform URL', () => {
+  assert.equal(buildCreatorUrl('onlyfans', 'belledelphine'), 'https://onlyfans.com/belledelphine');
+  assert.equal(buildCreatorUrl('onlyfans', 'sweetiefox_of'), 'https://onlyfans.com/sweetiefox_of');
+  assert.equal(buildCreatorUrl('fansly', 'CalistaMelissa'), 'https://fansly.com/CalistaMelissa');
+  assert.equal(buildCreatorUrl('candfans', 'someone'), 'https://candfans.jp/someone');
+});
+
+test('unsafe or unbindable handles produce no URL', () => {
+  assert.equal(buildCreatorUrl('onlyfans', ''), null);
+  assert.equal(buildCreatorUrl('onlyfans', 'javascript:alert(1)'), null);
+  assert.equal(buildCreatorUrl('onlyfans', 'a/b'), null);
+  assert.equal(buildCreatorUrl('unknownservice', 'someone'), null);
+  // Fansly pages are username-based; a numeric coomer id has no public equivalent.
+  assert.equal(buildCreatorUrl('fansly', '458617977609138176'), null);
+});
+
+test('isSafeCreatorUrl only accepts https creator platforms', () => {
+  assert.equal(isSafeCreatorUrl('https://onlyfans.com/x'), true);
+  assert.equal(isSafeCreatorUrl('https://www.onlyfans.com/x'), true);
+  assert.equal(isSafeCreatorUrl('https://fansly.com/x'), true);
+  assert.equal(isSafeCreatorUrl('http://onlyfans.com/x'), false, 'http is rejected');
+  assert.equal(isSafeCreatorUrl('https://evil.example/onlyfans.com'), false);
+  assert.equal(isSafeCreatorUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeCreatorUrl(''), false);
+});
+
+test('Subscribe uses the resolved link, else the Telegram fallback', () => {
+  const links = { belledelphine: { url: 'https://onlyfans.com/belledelphine', service: 'onlyfans', handle: 'belledelphine' } };
+  const tg = 'https://t.me/KasiQueenbot?start=contact_belledelphine';
+  assert.equal(creatorSubscribeUrl('belledelphine', links, tg), 'https://onlyfans.com/belledelphine');
+  assert.equal(creatorSubscribeUrl('unknown', links, tg), tg);
+  assert.equal(creatorSubscribeUrl('unknown', null, tg), tg);
+  // A tampered/unsafe entry must not be used.
+  assert.equal(creatorSubscribeUrl('bad', { bad: { url: 'javascript:alert(1)', service: 'onlyfans', handle: 'x' } }, tg), tg);
+});
+
+test('parseArtistResults reads the escaped handle form and dedupes', () => {
+  const html = `
+    [x](https://coomer.st/onlyfans/user/sweetiefox\\_of)  **71104** favorites
+    [x](https://coomer.st/onlyfans/user/sweetiefox\\_of_free)  **2057** favorites
+    [x](https://coomer.st/fansly/user/CalistaMelissa) **12526** favorites
+  `;
+  const results = parseArtistResults(html);
+  const handles = results.map((r) => r.handle);
+  assert.ok(handles.includes('sweetiefox_of'));
+  assert.ok(handles.includes('sweetiefox_of_free'));
+  assert.ok(handles.includes('CalistaMelissa'));
+  assert.equal(results.length, new Set(handles).size, 'deduplicated');
+  assert.equal(normalizeHandle('sweetiefox\\_of'), 'sweetiefox_of');
+});
+
+test('chooseMatch prefers an exact handle and refuses to guess', () => {
+  const results = [
+    { service: 'fansly', handle: 'CalistaMelissa', favourites: 12526 },
+    { service: 'onlyfans', handle: 'freecalistamelissa', favourites: 976 },
+  ];
+  assert.equal(chooseMatch('fansly_star', results).record, null, 'no match for the wrong id');
+  assert.equal(chooseMatch('fansly_star', results).reason, 'ambiguous');
+
+  const exact = chooseMatch('CalistaMelissa', results);
+  assert.equal(exact.record.handle, 'CalistaMelissa');
+
+  // Same handle on two platforms: OnlyFans wins, the other is kept for review.
+  const both = [
+    { service: 'fansly', handle: 'same', favourites: 10 },
+    { service: 'onlyfans', handle: 'same', favourites: 5 },
+  ];
+  const picked = chooseMatch('same', both);
+  assert.equal(picked.record.service, 'onlyfans');
+  assert.equal(picked.reason, 'exact-multi');
+  assert.deepEqual(picked.alternatives.map((a) => a.service), ['fansly']);
+
+  const single = chooseMatch('renamed_creator', [{ service: 'onlyfans', handle: 'new_handle', favourites: 1 }]);
+  assert.equal(single.reason, 'single');
+  assert.equal(chooseMatch('nothing', []).reason, 'not-found');
+});

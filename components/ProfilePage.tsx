@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { useMockData } from '../services/mockData';
 import { profileSubscribeUrl } from '../services/profileLinks';
+import { creatorSubscribeUrl, type CreatorLinkMap } from '../services/creatorLinks';
+import creatorLinks from '../services/creator-links.json';
 import { Lightbox } from './Lightbox';
 import { AdvertSlot } from './AdvertSlot';
 import { MediaType, Profile } from '../types';
@@ -46,7 +48,16 @@ export const ProfilePage = () => {
 const ProfilePageContent = ({ profile }: { profile: Profile }) => {
   const navigate = useNavigate();
   const { user, toggleFavorite, isFavorite, mediaLockerUrl } = useMockData();
-  const subscribeUrl = profileSubscribeUrl(profile.id, import.meta.env.VITE_TELEGRAM_BOT_USERNAME);
+  // Subscribe goes to the creator's own platform page (resolved from coomer);
+  // profiles without a resolved link keep the Telegram bot, which is also what
+  // the Get videos button inside the gallery uses.
+  const telegramUrl = profileSubscribeUrl(profile.id, import.meta.env.VITE_TELEGRAM_BOT_USERNAME);
+  const subscribeUrl = creatorSubscribeUrl(
+    profile.id,
+    (creatorLinks as { links?: CreatorLinkMap }).links,
+    telegramUrl,
+  );
+  const subscribeIsCreatorSite = subscribeUrl !== telegramUrl;
   const [activeTab, setActiveTab] = useState<'all' | 'image' | 'video' | 'tags'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -428,8 +439,12 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
             href={subscribeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Subscribe to ${profile.name} on Telegram`}
-            title={`Continue with ${profile.name} on Telegram`}
+            aria-label={subscribeIsCreatorSite
+              ? `Open ${profile.name}'s creator page`
+              : `Subscribe to ${profile.name} on Telegram`}
+            title={subscribeIsCreatorSite
+              ? `Open ${profile.name}'s creator page`
+              : `Continue with ${profile.name} on Telegram`}
             className="flex-1 bg-red-700 hover:bg-red-600 text-white py-3 rounded-full font-bold text-base shadow-lg shadow-red-900/40 flex items-center justify-center transition-colors"
           >
             Subscribe
