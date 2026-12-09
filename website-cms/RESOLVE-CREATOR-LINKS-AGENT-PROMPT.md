@@ -1,5 +1,16 @@
 # Agent hand-off: fill in the creator links
 
+> **You probably do not need this document any more.** A GitHub Actions workflow
+> now does the job on GitHub's network:
+> `.github/workflows/resolve-creator-links.yml` → Actions → **Resolve creator links**
+> → *Run workflow*. It runs weekly on its own and commits
+> `services/creator-links.json` + `reports/creator-links.txt`.
+>
+> Keep this prompt for the case where the workflow cannot be used (for example the
+> repository's Actions are restricted), or for a one-off re-check with a specific
+> list of ids.
+
+
 Paste the block below into an agent that has network access and your Cloudflare
 API access. It is written to be executed, not interpreted — every command is exact
 and every acceptance check is verifiable.

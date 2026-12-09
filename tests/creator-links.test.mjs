@@ -5,7 +5,7 @@ import {
   creatorSubscribeUrl,
   isSafeCreatorUrl,
 } from '../services/creatorLinks.ts';
-import { chooseMatch, normalizeHandle, parseArtistResults } from '../scripts/resolve-creator-links.mjs';
+import { chooseMatch, exitCodeForRun, normalizeHandle, parseArtistResults } from '../scripts/resolve-creator-links.mjs';
 
 // The Subscribe button must never send a visitor to a guessed or unsafe URL:
 // a wrong link points at a stranger's page, and the fallback is the Telegram bot.
@@ -85,4 +85,13 @@ test('chooseMatch prefers an exact handle and refuses to guess', () => {
   const single = chooseMatch('renamed_creator', [{ service: 'onlyfans', handle: 'new_handle', favourites: 1 }]);
   assert.equal(single.reason, 'single');
   assert.equal(chooseMatch('nothing', []).reason, 'not-found');
+});
+
+test('a run where every request failed is an error, not an empty map', () => {
+  // coomer unreachable must not silently write {"links":{}} and revert the site.
+  assert.equal(exitCodeForRun(128, 128), 2, 'total failure');
+  assert.equal(exitCodeForRun(10, 10), 2, 'total failure, small input');
+  assert.equal(exitCodeForRun(128, 70), 3, 'majority failure');
+  assert.equal(exitCodeForRun(128, 5), 0, 'a few genuine misses is normal');
+  assert.equal(exitCodeForRun(0, 0), 0, 'nothing to do');
 });

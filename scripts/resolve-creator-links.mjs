@@ -100,6 +100,25 @@ async function searchArtists(handle, fetchImpl = fetch) {
   return parseArtistResults(await response.text());
 }
 
+/** Exit code policy for a run, so CI can tell an outage from genuine misses. */
+export function exitCodeForRun(total, failed) {
+  if (total > 0 && failed === total) return 2;
+  if (total > 0 && failed > total * 0.5) return 3;
+  return 0;
+}
+
+function readPrevious() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
+    return {
+      links: parsed && typeof parsed.links === 'object' && parsed.links ? parsed.links : {},
+      manual: Array.isArray(parsed && parsed.manual) ? parsed.manual.map(String) : [],
+    };
+  } catch {
+    return { links: {}, manual: [] };
+  }
+}
+
 function readProfileIds() {
   const source = fs.readFileSync(MOCK_DATA, 'utf8');
   return [...source.matchAll(/\n {4}id: '([^']+)',/g)].map((m) => m[1]);
@@ -117,11 +136,22 @@ async function main(argv = process.argv.slice(2)) {
     : readProfileIds();
   if (limit) ids = ids.slice(0, limit);
 
+  // Hand corrections must survive a re-run: an owner may fix a wrong match in
+  // services/creator-links.json, and a scheduled job must not silently undo it.
+  const previous = readPrevious();
+  const manual = new Set(previous.manual || []);
+  const manualLocked = new Set(previous.links ? Object.keys(previous.links).filter((id) => manual.has(id)) : []);
+
   const resolved = {};
   const unresolved = [];
   const errors = [];
 
   for (const [index, id] of ids.entries()) {
+    if (manualLocked.has(id)) {
+      // Keep the owner's choice verbatim; do not re-derive it.
+      resolved[id] = previous.links[id];
+      continue;
+    }
     try {
       const results = await searchArtists(id);
       const { record, reason, alternatives } = chooseMatch(id, results);
@@ -146,13 +176,22 @@ async function main(argv = process.argv.slice(2)) {
     if (index < ids.length - 1) await new Promise((r) => setTimeout(r, REQUEST_DELAY_MS));
   }
 
+  // Keep previously resolved links that this run could not re-check (transient
+  // network errors) instead of dropping them and reverting the button to Telegram.
+  for (const [id, record] of Object.entries(previous.links || {})) {
+    if (resolved[id] || manualLocked.has(id)) continue;
+    if (!errors.some((e) => e.id === id)) continue;
+    resolved[id] = record;
+  }
+
   const payload = {
     generatedAt: new Date().toISOString(),
     source: 'https://coomer.st/artists',
-    note: 'Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback.',
+    note: 'Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to "manual" to freeze a hand-corrected entry.',
     links: resolved,
     unresolved,
     errors,
+    manual: [...manual].sort(),
   };
 
   if (!dryRun) {
@@ -167,7 +206,15 @@ async function main(argv = process.argv.slice(2)) {
     for (const item of errors) console.log(`${item.id}: ERROR ${item.message}`);
     console.log(`\nresolved ${Object.keys(resolved).length}, unresolved ${unresolved.length}, errors ${errors.length}${dryRun ? ' (dry run)' : ` -> ${path.relative(ROOT, OUT_FILE)}`}`);
   }
-  return errors.length === ids.length && ids.length > 0 ? 1 : 0;
+  // Report distinct outcomes so CI can tell "coomer unreachable" from
+  // "coomer answered and some profiles genuinely are not there".
+  const code = exitCodeForRun(ids.length, errors.length);
+  if (code === 2) {
+    console.error(`[resolve-creator-links] every request failed (${errors.length}/${ids.length}); the source is unreachable or blocking this network.`);
+  } else if (code === 3) {
+    console.error(`[resolve-creator-links] most requests failed (${errors.length}/${ids.length}); refusing to write a mostly-empty map.`);
+  }
+  return code;
 }
 
 if (process.argv[1] && import.meta.url === `file://${path.resolve(process.argv[1])}`) {

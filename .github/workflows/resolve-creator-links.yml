@@ -1,0 +1,84 @@
+name: Resolve creator links
+
+# Fills services/creator-links.json from coomer.st, which powers the Subscribe
+# button on every profile page. Runs on GitHub's network because the resolver
+# needs to reach coomer.st, and that host is blocked from other environments.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Optional comma-separated profile ids (empty = every profile)"
+        required: false
+        type: string
+      dry_run:
+        description: "Print the result without writing services/creator-links.json"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    # Weekly, Mondays 04:17 UTC. Off the hour to avoid the busy window.
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resolve-creator-links
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The resolver talks to an external host; a transient failure must not
+      # overwrite the committed map with an empty one.
+      - name: Resolve creator links
+        id: resolve
+        continue-on-error: true
+        run: |
+          IDS="${{ github.event.inputs.ids }}"
+          DRY="${{ github.event.inputs.dry_run }}"
+          ARGS=""
+          if [ -n "$IDS" ]; then ARGS="--ids $IDS"; fi
+          if [ "$DRY" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          # Exit codes: 0 ok, 2 source unreachable, 3 mostly failed.
+          node scripts/resolve-creator-links.mjs $ARGS 2>&1 | tee reports/creator-links.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Validate the resolver and the produced map
+        run: |
+          npx --yes tsx --test tests/creator-links.test.mjs
+          node --test tests/profile-uniqueness.test.mjs
+
+      - name: Commit the resolved links
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add services/creator-links.json reports/creator-links.txt
+          if git diff --cached --quiet; then
+            echo "No creator-link changes to commit"
+            exit 0
+          fi
+          RESOLVED=$(python3 -c "import json;print(len(json.load(open('services/creator-links.json'))['links']))")
+          git commit -m "Refresh creator links from coomer (${RESOLVED} resolved)"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Fail when the source was unreachable
+        run: |
+          if [ "${{ steps.resolve.outcome }}" != "success" ]; then
+            echo "Resolver did not complete successfully; see reports/creator-links.txt"
+            tail -30 reports/creator-links.txt || true
+            exit 1
+          fi
+          echo "Resolver completed"
+          tail -5 reports/creator-links.txt || true
