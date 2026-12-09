@@ -142,3 +142,34 @@ test('probeApi reads the JSON API and distinguishes 404 from a block', async () 
     (error) => error.kind === 'blocked',
   );
 });
+
+// Some ids genuinely differ from their coomer handle, and Fansly creators are
+// indexed under a numeric coomer id, so the API probe can never find them on its
+// own. Those get hand-checked links frozen in "manual"; the committed map must
+// stay consistent with what the site would serve.
+test('the committed creator map only ships safe, self-consistent links', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const map = JSON.parse(await readFile(new URL('../services/creator-links.json', import.meta.url), 'utf8'));
+
+  for (const [id, record] of Object.entries(map.links)) {
+    assert.ok(isSafeCreatorUrl(record.url), `${id} has an unsafe URL: ${record.url}`);
+    assert.equal(
+      buildCreatorUrl(record.service, record.handle),
+      record.url,
+      `${id} URL does not match its service/handle`,
+    );
+  }
+
+  // A frozen entry must exist in links, otherwise "manual" silently protects nothing.
+  for (const id of map.manual) {
+    assert.ok(map.links[id], `manual entry ${id} has no resolved link; unfreeze it instead`);
+  }
+
+  // No id may be both resolved and reported unresolved.
+  const resolvedIds = new Set(Object.keys(map.links));
+  for (const item of map.unresolved) {
+    assert.ok(!resolvedIds.has(item.id), `${item.id} is both resolved and unresolved`);
+  }
+  assert.equal(map.diagnostics.resolvedCount, Object.keys(map.links).length);
+  assert.equal(map.diagnostics.unresolvedCount, map.unresolved.length);
+});
