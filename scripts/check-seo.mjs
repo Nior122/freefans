@@ -28,17 +28,24 @@ const notes = [];
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
 
 /* 1. Verification tag ------------------------------------------------------ */
-for (const [label, html] of [
-  ['dist/index.html', read(path.join(DIST_DIR, 'index.html'))],
-  ['index.html', read(path.join(process.cwd(), 'index.html'))],
+/**
+ * dist/index.html must carry the token the build resolved (GOOGLE_SITE_VERIFICATION
+ * when set). The source index.html keeps the last known-good token, so it is only
+ * required to have a token at all - otherwise every build with an override would
+ * fail on the file it was deliberately told to override.
+ */
+for (const [label, html, expectedToken] of [
+  ['dist/index.html', read(path.join(DIST_DIR, 'index.html')), VERIFICATION_TOKEN],
+  ['index.html', read(path.join(process.cwd(), 'index.html')), null],
 ]) {
   if (html === null) {
     failures.push(`${label}: file not found`);
     continue;
   }
 
+  const token = expectedToken ?? '[^"\']+';
   const tagPattern = new RegExp(
-    `<meta[^>]+name=["']google-site-verification["'][^>]*content=["']${VERIFICATION_TOKEN}["']`,
+    `<meta[^>]+name=["']google-site-verification["'][^>]*content=["']${token}["']`,
     'i'
   );
 

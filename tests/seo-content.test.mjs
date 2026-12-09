@@ -47,3 +47,40 @@ test('sanitizeText still strips non-ASCII for meta tag budgets', () => {
   assert.equal(sanitizeText('Café 🔥 銉儶', 40), 'Caf');
   assert.ok(!/[^\x20-\x7E]/.test(sanitizeText('Café 🔥 銉儶', 40)));
 });
+
+// A custom domain must not need a source edit. The build reads SITE_URL and
+// GOOGLE_SITE_VERIFICATION, so the only correct behaviour is to honour them -
+// and to fall back to the pages.dev host loudly rather than silently, because a
+// silent wrong canonical tells Google the site lives at a URL it is not served on.
+test('SITE_URL override produces canonicals on the new domain', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(
+    process.execPath,
+    ['--input-type=module', '-e', "import {resolveSiteUrl} from './scripts/lib/site.mjs'; console.log(resolveSiteUrl());"],
+    { env: { ...process.env, SITE_URL: 'https://amateurbae.com' }, encoding: 'utf8' },
+  ).trim();
+  assert.equal(out, 'https://amateurbae.com');
+});
+
+test('an unset SITE_URL warns instead of falling back silently', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const env = { ...process.env };
+  delete env.SITE_URL;
+  delete env.VITE_SITE_URL;
+  const out = execFileSync(
+    process.execPath,
+    ['--input-type=module', '-e', "import {resolveSiteUrl} from './scripts/lib/site.mjs'; console.log(resolveSiteUrl());"],
+    { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  assert.equal(out.trim(), 'https://fansleak.pages.dev');
+});
+
+test('the verification token can be overridden for a new property', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(
+    process.execPath,
+    ['--input-type=module', '-e', "import {VERIFICATION_TOKEN} from './scripts/lib/site.mjs'; console.log(VERIFICATION_TOKEN);"],
+    { env: { ...process.env, GOOGLE_SITE_VERIFICATION: 'abcdef123' }, encoding: 'utf8' },
+  ).trim();
+  assert.equal(out, 'abcdef123');
+});

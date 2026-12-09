@@ -30,6 +30,7 @@ import {
   DEFAULT_OG_IMAGE,
   DIST_DIR,
   SITE_NAME,
+  VERIFICATION_TOKEN,
   absoluteUrl,
   escapeHtml,
   readCreatorLinks,
@@ -113,6 +114,14 @@ function renderShell(meta) {
   if (!/<meta name="description"/.test(html)) {
     html = html.replace('</title>', `</title>\n    <meta name="description" content="${description}" />`);
   }
+
+  // Keep the Search Console token overridable without editing index.html: a new
+  // URL-prefix property issues a different token, and Search Console fails
+  // verification if the deployed pages carry the wrong one.
+  html = html.replace(
+    /(<meta[^>]+name="google-site-verification"[^>]*content=")[^"]*(")/,
+    `$1${VERIFICATION_TOKEN}$2`,
+  );
 
   html = html.replace('</head>', `  ${head}\n  </head>`);
 

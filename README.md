@@ -28,7 +28,8 @@ run Wrangler Pages as described in [`website-cms/README.md`](website-cms/README.
 ## Environment Variables
 | Variable | Purpose |
 | --- | --- |
-| `SITE_URL` | Public base URL (no trailing slash) used to build absolute URLs in `sitemap.xml` / `robots.txt`, set to `https://fansleak.pages.dev`. **Set this in Cloudflare Pages.** |
+| `SITE_URL` | Public base URL (no trailing slash) used to build absolute URLs in `sitemap.xml` / `robots.txt` / every canonical. Set it in Cloudflare Pages. A fallback to `https://fansleak.pages.dev` exists but logs a warning - a wrong value here tells Google the canonical version of the site is a different URL. |
+| `GOOGLE_SITE_VERIFICATION` | Optional. Overrides the Search Console token baked into `index.html`. Only needed for a **URL-prefix** property; a **Domain** property verifies by DNS and needs nothing. |
 | `AI_INTEGRATIONS_GEMINI_API_KEY` | Gemini API key for the bio generator (optional) |
 | `AI_INTEGRATIONS_GEMINI_BASE_URL` | Gemini base URL (optional) |
 | `ADMIN_USERNAME` | Website-admin username secret for `/admin/` (Cloudflare Pages) |
@@ -106,6 +107,11 @@ if the tag is missing from `dist/index.html` or sits outside `<head>`.
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Environment variable | `SITE_URL = https://fansleak.pages.dev` (Production) |
+
+Moving to a custom domain (e.g. `amateurbae.com`) is a sequence, not a single
+setting: see `website-cms/CUSTOM-DOMAIN-CUTOVER.md`. Setting `SITE_URL` before the
+new domain actually serves the site tells Google the canonical version lives at a
+URL that is not live yet.
 | Optional | `NODE_VERSION = 22` |
 | D1 binding | `SITE_DB` → separate `fansleak-site-cms` database (Production) |
 | Admin secrets | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` |
