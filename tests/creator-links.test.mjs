@@ -116,3 +116,29 @@ test('a run that parses nothing is a failure, not a quiet week', () => {
   assert.equal(exitCodeForRun(128, 3, [{ kind: 'parse-failed' }, { kind: 'error' }]), 4, 'some parse failures is still a markup regression');
   assert.equal(exitCodeForRun(128, 3, [{ kind: 'error' }]), 0, 'a few genuine network errors is survivable');
 });
+
+// The HTML search page was blocked from CI (identical 1980-byte responses for all
+// 128 ids) while the media crawler's JSON API kept working from the same runners.
+// probeApi must therefore use the API and must never turn a block into "absent".
+test('probeApi reads the JSON API and distinguishes 404 from a block', async () => {
+  const { probeApi } = await import('../scripts/resolve-creator-links.mjs');
+
+  const ok = await probeApi('onlyfans', 'belledelphine', async () => new Response('[]', { status: 200 }));
+  assert.equal(ok, 'found', 'an empty post array is still an existing creator');
+
+  const missing = await probeApi('onlyfans', 'nobody', async () => new Response('', { status: 404 }));
+  assert.equal(missing, 'absent');
+
+  await assert.rejects(
+    () => probeApi('onlyfans', 'x', async () => new Response('<html>Just a moment...</html>', { status: 200 })),
+    (error) => error.kind === 'blocked',
+  );
+  await assert.rejects(
+    () => probeApi('onlyfans', 'x', async () => new Response('<html>coomer.st</html>', { status: 200 })),
+    (error) => error.kind === 'parse-failed',
+  );
+  await assert.rejects(
+    () => probeApi('onlyfans', 'x', async () => new Response('nope', { status: 403 })),
+    (error) => error.kind === 'blocked',
+  );
+});
