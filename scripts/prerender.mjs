@@ -26,15 +26,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  ADULT_RATING_META,
   DEFAULT_OG_IMAGE,
   DIST_DIR,
   SITE_NAME,
   absoluteUrl,
   escapeHtml,
+  readCreatorLinks,
   readProfiles,
   resolveSiteUrl,
   sanitizeText,
 } from './lib/site.mjs';
+import {
+  hashtagsContent,
+  homeContent,
+  moreContent,
+  notFoundContent,
+  profileContent,
+  searchContent,
+} from './lib/prerendered-content.mjs';
 
 const siteUrl = resolveSiteUrl();
 const shellPath = path.join(DIST_DIR, 'index.html');
@@ -45,6 +55,10 @@ if (!fs.existsSync(shellPath)) {
 }
 
 const shell = fs.readFileSync(shellPath, 'utf8');
+
+// Where the app sends a visitor when no creator page could be confirmed. Kept in
+// step with components/ProfilePage.tsx.
+const TELEGRAM_FALLBACK = 'https://t.me/KasiQueenbot';
 
 function jsonLdScript(data) {
   if (!data) return '';
@@ -80,6 +94,8 @@ function renderShell(meta) {
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
+    // Every page here is adult content; Google asks for the label explicitly.
+    ADULT_RATING_META,
     jsonLdScript(meta.jsonLd),
   ]
     .filter(Boolean)
@@ -98,7 +114,19 @@ function renderShell(meta) {
     html = html.replace('</title>', `</title>\n    <meta name="description" content="${description}" />`);
   }
 
-  return html.replace('</head>', `  ${head}\n  </head>`);
+  html = html.replace('</head>', `  ${head}\n  </head>`);
+
+  // Replace the empty SPA mount point with real, crawlable markup. React takes
+  // over the element on mount, so the static HTML is what a crawler reads and
+  // what a visitor sees before hydration.
+  if (meta.content) {
+    html = html.replace(
+      /<body([^>]*)>\s*<div id="root"><\/div>/,
+      (match, attrs) => `<body${attrs}>\n    <div id="root">${meta.content}</div>`,
+    );
+  }
+
+  return html;
 }
 
 const written = [];
@@ -135,6 +163,22 @@ for (const profile of allProfiles) {
   profiles.push(profile);
 }
 
+const creatorLinks = readCreatorLinks();
+
+/** Group profiles by category for the hashtags page and the related list. */
+const byCategory = new Map();
+for (const profile of profiles) {
+  const category = sanitizeText(profile.category, 40) || 'Other';
+  if (!byCategory.has(category)) byCategory.set(category, []);
+  byCategory.get(category).push(profile);
+}
+
+/** The Subscribe target for a profile: confirmed creator page, else Telegram. */
+function subscribeTarget(profile) {
+  const record = creatorLinks[profile.id];
+  return record && typeof record.url === 'string' ? record.url : TELEGRAM_FALLBACK;
+}
+
 const homeUrl = absoluteUrl(siteUrl, '/');
 const homeDescription =
   'Browse creator profiles, photo galleries and exclusive free previews on FansLeak. ' +
@@ -142,6 +186,7 @@ const homeDescription =
 
 /* Home ------------------------------------------------------------------- */
 writePage('index.html', {
+  content: homeContent({ profiles, siteName: SITE_NAME, totalProfiles: profiles.length }),
   url: homeUrl,
   title: `${SITE_NAME} — Creator Profiles & Exclusive Previews`,
   description: homeDescription,
@@ -211,8 +256,19 @@ const staticPages = [
   },
 ];
 
+const categories = [...byCategory.entries()]
+  .map(([category, list]) => ({ category, profiles: list }))
+  .sort((a, b) => b.profiles.length - a.profiles.length);
+
+const staticContent = {
+  search: searchContent({ profiles, siteName: SITE_NAME }),
+  hashtags: hashtagsContent({ categories, siteName: SITE_NAME, totalProfiles: profiles.length }),
+  more: moreContent({ siteName: SITE_NAME }),
+};
+
 for (const page of staticPages) {
   writePage(`${page.dir}/index.html`, {
+    content: staticContent[page.dir],
     url: absoluteUrl(siteUrl, page.url),
     title: page.title,
     description: page.description,
@@ -223,16 +279,31 @@ for (const page of staticPages) {
 for (const profile of profiles) {
   const profilePath = `/profile/${profile.id}`;
   const url = absoluteUrl(siteUrl, profilePath);
-  const displayName = sanitizeText(profile.name || profile.handle.replace(/^@/, '') || profile.id, 60);
+  // sanitizeText survives for titles: it strips the same mojibake but also keeps
+  // results predictable. It must never fall through to an empty name.
+  const profileLabel =
+    sanitizeText(profile.name, 60) ||
+    sanitizeText(String(profile.handle || '').replace(/^@/, ''), 60) ||
+    sanitizeText(profile.id, 60) ||
+    'Creator';
   const description = buildDescription(
     [profile.bio],
-    `${displayName} on ${SITE_NAME} - creator profile, photo gallery and free previews. ` +
+    `${profileLabel} on ${SITE_NAME} - creator profile, photo gallery and free previews. ` +
       'Browse photos, videos and tags, then open the full gallery.'
   );
 
   writePage(`${profilePath.replace(/^\//, '')}/index.html`, {
+    content: profileContent({
+      profile,
+      siteName: SITE_NAME,
+      subscribeUrl: subscribeTarget(profile),
+      subscribeIsCreator: Boolean(creatorLinks[profile.id] && creatorLinks[profile.id].url),
+      related: (byCategory.get(sanitizeText(profile.category, 40) || 'Other') || [])
+        .filter((other) => other.id !== profile.id)
+        .slice(0, 8),
+    }),
     url,
-    title: `${displayName} — profile & gallery | ${SITE_NAME}`,
+    title: `${profileLabel} — profile & gallery | ${SITE_NAME}`,
     description,
     type: 'profile',
     image: profile.avatarUrl || DEFAULT_OG_IMAGE,
@@ -241,11 +312,11 @@ for (const profile of profiles) {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
         url,
-        name: `${displayName} — profile & gallery`,
+        name: `${profileLabel} — profile & gallery`,
         isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: homeUrl },
         mainEntity: {
           '@type': 'Person',
-          name: displayName,
+          name: profileLabel,
           alternateName: profile.handle,
           description: sanitizeText(profile.bio, 200),
           ...(profile.avatarUrl ? { image: profile.avatarUrl } : {}),
@@ -258,7 +329,7 @@ for (const profile of profiles) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
-          { '@type': 'ListItem', position: 2, name: displayName, item: url },
+          { '@type': 'ListItem', position: 2, name: profileLabel, item: url },
         ],
       },
     ],
@@ -285,6 +356,7 @@ for (const page of [
  * homepage, which Google records as an endless supply of soft 404s.
  */
 writePage('404.html', {
+  content: notFoundContent({ siteName: SITE_NAME }),
   title: `Page not found — ${SITE_NAME}`,
   description: 'This page does not exist on FansLeak.',
   noindex: true,

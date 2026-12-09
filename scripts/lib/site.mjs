@@ -108,6 +108,25 @@ export function readProfiles() {
   return profiles;
 }
 
+/** The resolved Subscribe targets, so prerendered pages can link a creator page. */
+export function readCreatorLinks() {
+  const file = path.join(ROOT, 'services', 'creator-links.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return parsed && typeof parsed.links === 'object' && parsed.links ? parsed.links : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Google requires an explicit adult label on sexually explicit pages, and an
+ * unlabelled page still counts as explicit for SafeSearch purposes. Naming it
+ * correctly keeps the site out of "incorrectly flagged" territory and is the
+ * only self-declaration Google actually acts on.
+ */
+export const ADULT_RATING_META = '<meta name="rating" content="adult" />';
+
 export function escapeXml(value) {
   return value
     .replace(/&/g, '&amp;')
@@ -132,6 +151,29 @@ export function escapeHtml(value) {
  * results, so only printable ASCII survives. Templates used by the scripts
  * themselves are escaped separately and keep their typography.
  */
+/**
+ * Like sanitizeText but keeps the characters that survived a valid UTF-8 decode
+ * of the already-corrected data. Only mojibake (CJK replacement garbage) and
+ * control characters are stripped, so emoji-punctuated bios stay readable
+ * instead of collapsing into space-separated fragments.
+ */
+export function cleanCopy(value, maxLength) {
+  const cleaned = String(value || '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\ufffd]/g, ' ')
+    // Private-use area: icon-font glyphs and undecodable bytes. `ruri` ships as
+    // U+E0A0, which renders as nothing - an invisible <h1>.
+    .replace(/[\ue000-\uf8ff]/g, ' ')
+    .replace(/[\u4e00-\u9fff\u3040-\u30ff]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // A name with no letter or digit is not usable as a heading.
+  if (!/[\p{L}\p{N}]/u.test(cleaned)) return '';
+  if (!maxLength || cleaned.length <= maxLength) return cleaned;
+  const cut = cleaned.slice(0, maxLength - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 40 ? cut.slice(0, lastSpace) : cut).trim().replace(/[\s,;:|.\-]+$/, '')}…`;
+}
+
 export function sanitizeText(value, maxLength) {
   const cleaned = String(value || '')
     .replace(/[\u0000-\u001f\u007f-\u009f\ufffd]/g, ' ')

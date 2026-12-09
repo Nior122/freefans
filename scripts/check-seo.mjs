@@ -131,6 +131,76 @@ if (!sitemap) {
     }
   }
 
+  /**
+   * Crawlable content: a prerendered page must not be an empty SPA shell. Before
+   * this check existed, all 136 routes shipped `<div id="root"></div>` - 46
+   * characters of text, no heading, no links - which gives Google nothing to
+   * rank and makes every URL look identical.
+   */
+  const shellPages = [];
+  const missingHeading = [];
+  const missingLinks = [];
+  const missingRating = [];
+
+  for (const loc of locs) {
+    const routePath = loc.slice(siteUrl.length) || '/';
+    const relative = distFileForPath(routePath);
+    const html = read(path.join(DIST_DIR, relative));
+    if (html === null) continue;
+
+    const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+    const body = bodyMatch ? bodyMatch[1] : '';
+    const text = body
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (/<div id="root">\s*<\/div>/.test(body) || text.length < 250) {
+      shellPages.push(`${relative} (${text.length} chars of text)`);
+      continue;
+    }
+    if (!/<h1[^>]*>[^<]{3,}<\/h1>/.test(body)) {
+      missingHeading.push(relative);
+    }
+    if ((body.match(/<a\s[^>]*href="\//g) || []).length < 3) {
+      missingLinks.push(relative);
+    }
+    if (!/<meta name="rating" content="adult"/.test(html)) {
+      missingRating.push(relative);
+    }
+  }
+
+  if (shellPages.length) {
+    failures.push(
+      `prerender: ${shellPages.length} page(s) have no crawlable content, only the SPA mount point ` +
+        `(e.g. ${shellPages.slice(0, 3).join(', ')}). Google has nothing to rank on a page whose ` +
+        'body is empty.'
+    );
+  }
+  if (missingHeading.length) {
+    failures.push(
+      `prerender: ${missingHeading.length} page(s) have no <h1> (e.g. ${missingHeading.slice(0, 3).join(', ')}).`
+    );
+  }
+  if (missingLinks.length) {
+    failures.push(
+      `prerender: ${missingLinks.length} page(s) have no internal links (e.g. ${missingLinks.slice(0, 3).join(', ')}), ` +
+        'so the crawler cannot walk the site from the HTML.'
+    );
+  }
+  if (missingRating.length) {
+    failures.push(
+      `prerender: ${missingRating.length} page(s) are missing <meta name="rating" content="adult"> ` +
+        `(e.g. ${missingRating.slice(0, 3).join(', ')}). Google requires the explicit label on adult pages.`
+    );
+  }
+  if (!shellPages.length && !missingHeading.length && !missingLinks.length && !missingRating.length) {
+    notes.push(
+      `prerender: ${locs.length} pages have real content, an <h1>, internal links and the adult rating label`,
+    );
+  }
+
   if (missingPages.length) {
     failures.push(
       `prerender: ${missingPages.length} sitemap URL(s) have no HTML file ` +
