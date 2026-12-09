@@ -104,7 +104,7 @@ export function siteCmsConfig(env: SiteCmsEnv) {
 
 export function requireSiteDb(env: SiteCmsEnv): D1DatabaseLike {
   if (!env.SITE_DB) {
-    throw new CmsConfigError('The website CMS database is not configured. Bind a separate Cloudflare D1 database as SITE_DB in Pages.');
+    throw new CmsConfigError('The website CMS database is not available.');
   }
   return env.SITE_DB;
 }
