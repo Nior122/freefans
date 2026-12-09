@@ -120,6 +120,17 @@ and robots.txt. Garbage like that makes Search Console reject or ignore the site
 
 A `vercel.json` with equivalent rewrite config is kept for Vercel preview/test deploys.
 
+**This must be a Pages project, not a Worker.** If the Cloudflare build log contains
+`npx wrangler deploy` or a `Vite ... cannot be automatically configured` error, the
+project was created as a Worker and the admin panel will not work. See
+[`website-cms/MIGRATE-TO-NEW-CLOUDFLARE-ACCOUNT.md`](website-cms/MIGRATE-TO-NEW-CLOUDFLARE-ACCOUNT.md)
+for the full migration runbook, including why a static-assets `wrangler.jsonc` is
+the wrong fix.
+
+Optional build-time variables: `VITE_CONTACT_BOT_URL` (contact-bot worker base URL;
+defaults to the original host) and `VITE_TELEGRAM_BOT_USERNAME` (Subscribe links).
+Both are compiled into the bundle, so changing one needs a new deployment.
+
 ## Crawling on Cloudflare Pages
 
 The code side allows crawling: `robots.txt` is `Allow: /`, the sitemap and every route

@@ -32,6 +32,7 @@ export interface Env {
   PAYMENT_PROVIDER?: string;
   PAYMENT_METHODS?: string;
   SITE_URL?: string;
+  PUBLIC_ALLOWED_ORIGINS?: string;
   SELAR_CHECKOUT_URL?: string;
   SELAR_WEBHOOK_SECRET?: string;
   SELAR_PRODUCT_ID?: string;
@@ -272,6 +273,32 @@ const normName = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLo
 const codeInName = (value: string) => (value.match(/\bFL-[A-Z0-9]{6}\b/i)?.[0] || "").toUpperCase();
 const headers = { "content-type": "application/json; charset=utf-8" };
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+/** Browser origins allowed to read the public (unauthenticated) site endpoints.
+ *  Derived from SITE_URL so a new account/domain works without a code change;
+ *  PUBLIC_ALLOWED_ORIGINS may add extra origins as a comma-separated list. */
+function siteOrigins(e: Env): string[] {
+  const origins = new Set<string>();
+  const add = (value?: string) => {
+    const cleaned = (value || "").trim().replace(/\/$/, "");
+    if (!cleaned) return;
+    try { origins.add(new URL(cleaned).origin); } catch { /* ignore malformed values */ }
+  };
+  add(e.SITE_URL || "https://fansleak.pages.dev");
+  add("https://fansleak.pages.dev");
+  for (const extra of (e.PUBLIC_ALLOWED_ORIGINS || "").split(",")) add(extra);
+  return [...origins];
+}
+
+function publicCorsHeaders(e: Env, request: Request, extra: Record<string, string> = {}): Record<string, string> {
+  const headers: Record<string, string> = { ...extra };
+  const origin = request.headers.get("origin") || "";
+  const allowed = siteOrigins(e);
+  if (origin && allowed.includes(origin)) headers["access-control-allow-origin"] = origin;
+  else headers["access-control-allow-origin"] = allowed[0] || "https://fansleak.pages.dev";
+  headers["vary"] = "origin";
+  return headers;
+}
+
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers });
 function safeEq(a: string, b: string) {
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
@@ -4804,10 +4831,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const u = new URL(request.url);
     if (request.method === "GET" && u.pathname === "/health") return json({ ok: true, service: "fansleak-contact-bot", provider: provider(env), methods: enabledMethods(env) });
-    if (request.method === "OPTIONS" && u.pathname === "/public/hidden-profiles") return new Response(null, { status: 204, headers: { "access-control-allow-origin": "https://fansleak.pages.dev", "access-control-allow-methods": "GET,OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
+    if (request.method === "OPTIONS" && u.pathname === "/public/hidden-profiles") return new Response(null, { status: 204, headers: publicCorsHeaders(env, request, { "access-control-allow-methods": "GET,OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" }) });
     if (request.method === "GET" && u.pathname === "/public/hidden-profiles") {
       const rows = await env.DB.prepare("SELECT profile_id FROM hidden_profiles").all<any>();
-      return new Response(JSON.stringify({ hiddenProfileIds: (rows.results || []).map((row:any) => String(row.profile_id)) }), { status: 200, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "https://fansleak.pages.dev", "cache-control": "no-store" } });
+      return new Response(JSON.stringify({ hiddenProfileIds: (rows.results || []).map((row:any) => String(row.profile_id)) }), { status: 200, headers: publicCorsHeaders(env, request, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }) });
     }
 
     if (request.method === "POST" && u.pathname === "/telegram/webhook") {
