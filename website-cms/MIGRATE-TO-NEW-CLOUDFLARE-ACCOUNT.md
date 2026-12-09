@@ -181,8 +181,12 @@ or bot settings for it. A custom domain gives you those controls.
 
 Only needed if the bot is moving as well. Skip if it stays on the old account.
 
-1. **Do not** delete the old account until the bot is verified on the new one —
-   the Telegram webhook and every customer's order data currently point there.
+1. **Do not** delete the old account until you have a verified backup. Deleting
+   it destroys every D1 database on it — orders, customers, receipts,
+   `creator_contacts` — and none of that can be rebuilt from this repo. Follow
+   [`BACKUP-AND-RESTORE.md`](BACKUP-AND-RESTORE.md), and gate the deletion on
+   `node scripts/restore-contact-bot.mjs --dir <backup>`, which fails when a dump
+   is missing, empty, or short of a critical table.
 2. Create a D1 database `fansleak-contact-requests` on the new account.
 3. Either sign in with `wrangler login` (so Wrangler resolves the account
    itself), or add these GitHub repository secrets:
