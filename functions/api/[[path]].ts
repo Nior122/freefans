@@ -162,7 +162,7 @@ async function currentAdmin(request: Request, env: SiteCmsEnv): Promise<string |
 async function requireAdmin(request: Request, env: SiteCmsEnv): Promise<string> {
   const config = siteCmsConfig(env);
   if (!config.databaseConfigured || !config.authConfigured) {
-    throw new CmsConfigError('Website admin is not configured. Bind SITE_DB and set ADMIN_USERNAME, ADMIN_PASSWORD, and ADMIN_SESSION_SECRET in Cloudflare Pages.');
+    throw new CmsConfigError('Website admin is not available.');
   }
   const username = await currentAdmin(request, env);
   if (!username) throw new HttpError('Admin login required.', 401, 'unauthorised');
@@ -194,7 +194,7 @@ async function handleLogin(request: Request, env: SiteCmsEnv): Promise<Response>
   requireAdminMutationHeader(request);
   const config = siteCmsConfig(env);
   if (!config.databaseConfigured || !config.authConfigured) {
-    throw new CmsConfigError('Website admin is not configured. Bind SITE_DB and set ADMIN_USERNAME, ADMIN_PASSWORD, and ADMIN_SESSION_SECRET in Cloudflare Pages.');
+    throw new CmsConfigError('Website admin is not available.');
   }
   const db = await ensureSiteCmsSchema(env);
   const body = await readJson(request, 8192);

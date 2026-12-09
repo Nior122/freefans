@@ -1359,18 +1359,17 @@ export const AdminPanel = () => {
           <div className="mb-6 text-center">
             <img src="/logo.svg" alt="FansLeak" className="mx-auto h-14 w-14" />
             <h1 className="mt-4 text-3xl font-black">Website Admin</h1>
-            <p className="mt-1 text-sm text-gray-500">Secure server-side login for profiles, scraping and adverts.</p>
           </div>
 
           {notice && <div className={`mb-4 rounded-2xl border p-4 text-sm ${notice.tone === 'error' ? 'border-rose-400/30 bg-rose-950/30 text-rose-100' : 'border-emerald-400/30 bg-emerald-950/30 text-emerald-100'}`}>{notice.message}</div>}
           {sessionError && <div className="mb-4 rounded-2xl border border-rose-400/30 bg-rose-950/30 p-4 text-sm text-rose-100">{sessionError}</div>}
+          {/* Setup instructions deliberately live behind the login (Setup & Secrets),
+              not on this public page: the exact binding names and secrets are not
+              something a visitor should be told. */}
           {config && (!config.databaseConfigured || !config.authConfigured) && (
             <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-950/30 p-4 text-sm leading-relaxed text-amber-100/85">
-              <p className="flex items-center gap-2 font-black text-amber-100"><AlertTriangle size={17} /> Admin setup is incomplete</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {!config.databaseConfigured && <li>Create a separate D1 database and bind it in Pages as <span className="font-mono">SITE_DB</span>.</li>}
-                {!config.authConfigured && <li>Add <span className="font-mono">ADMIN_USERNAME</span>, <span className="font-mono">ADMIN_PASSWORD</span>, and a 32+ character <span className="font-mono">ADMIN_SESSION_SECRET</span>.</li>}
-              </ul>
+              <p className="flex items-center gap-2 font-black text-amber-100"><AlertTriangle size={17} /> Sign-in is unavailable</p>
+              <p className="mt-2">The administrator needs to finish setting up this panel before sign-in works.</p>
             </div>
           )}
 
@@ -1378,7 +1377,6 @@ export const AdminPanel = () => {
             <Field label="Admin username"><input autoComplete="username" value={usernameInput} onChange={e => setUsernameInput(e.target.value)} className={inputCls} required /></Field>
             <Field label="Admin password"><input type="password" autoComplete="current-password" value={passwordInput} onChange={e => setPasswordInput(e.target.value)} className={inputCls} required /></Field>
             <button disabled={loginBusy} className={`${buttonCls} w-full bg-red-600 text-white hover:bg-red-500`}>{loginBusy ? <Loader2 className="animate-spin" size={17} /> : <Lock size={17} />} Sign in securely</button>
-            <p className="text-center text-xs leading-relaxed text-gray-600">Forgot the old login? There was no real old password to recover. Set a new <span className="font-mono">ADMIN_PASSWORD</span> in Cloudflare Pages, redeploy, then sign in here.</p>
           </form>
           <p className="mt-5 text-center text-sm text-gray-600"><Link to="/" className="hover:text-white">← Return to FansLeak</Link></p>
         </div>
