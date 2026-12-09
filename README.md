@@ -127,6 +127,12 @@ project was created as a Worker and the admin panel will not work. See
 for the full migration runbook, including why a static-assets `wrangler.jsonc` is
 the wrong fix.
 
+**Deleting an old Cloudflare account destroys its D1 databases** — every order,
+customer, receipt and `creator_contacts` row — and none of that is recoverable
+from this repo. Take and verify a backup first:
+[`website-cms/BACKUP-AND-RESTORE.md`](website-cms/BACKUP-AND-RESTORE.md),
+checked with `node scripts/restore-contact-bot.mjs --dir <backup>`.
+
 Optional build-time variables: `VITE_CONTACT_BOT_URL` (contact-bot worker base URL;
 defaults to the original host) and `VITE_TELEGRAM_BOT_USERNAME` (Subscribe links).
 Both are compiled into the bundle, so changing one needs a new deployment.
