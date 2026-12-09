@@ -11,7 +11,21 @@ export const PUBLIC_DIR = path.join(ROOT, 'public');
 export const DIST_DIR = path.join(ROOT, 'dist');
 
 export const DEFAULT_SITE_URL = 'https://fansleak.pages.dev';
-export const VERIFICATION_TOKEN = 'W8NUKGvl4cHSmctRzfmeO4Gw1zYinIrgFafJi_mMNa0';
+
+/**
+ * Google Search Console verification token.
+ *
+ * This token belongs to the https://fansleak.pages.dev URL-prefix property. A new
+ * custom domain needs its own token if it is verified as a URL-prefix property -
+ * override it at build time with GOOGLE_SITE_VERIFICATION rather than editing
+ * this line, so the source does not have to change per property.
+ *
+ * A Domain property (verified by a DNS TXT record) needs no token at all and is
+ * the recommended route: one property covers every subdomain and protocol.
+ */
+export const VERIFICATION_TOKEN =
+  (process.env.GOOGLE_SITE_VERIFICATION || '').trim() ||
+  'W8NUKGvl4cHSmctRzfmeO4Gw1zYinIrgFafJi_mMNa0';
 export const SITE_NAME = 'FansLeak';
 export const DEFAULT_OG_IMAGE = '/og-image.png';
 
@@ -70,6 +84,16 @@ export function resolveSiteUrl() {
     if (/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(trimmed)) continue;
     return trimmed;
   }
+
+  // Say so loudly. A silent fallback is how a site ends up submitting canonicals
+  // for a host it is not actually being served on - which tells Google to drop
+  // the pages it is serving.
+  console.warn(
+    '[site] SITE_URL is not set - falling back to ' +
+      `${DEFAULT_SITE_URL} for every canonical, sitemap URL and og:url. ` +
+      'If the site is served on another domain, set SITE_URL as a Production ' +
+      'environment variable in Cloudflare Pages and redeploy.',
+  );
 
   return DEFAULT_SITE_URL;
 }
