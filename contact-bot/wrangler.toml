@@ -1,5 +1,8 @@
+# Account is intentionally NOT pinned here: deleting an old Cloudflare account
+# (or moving to a new one) would otherwise make every deploy target an account
+# that no longer exists. Wrangler resolves the account from CLOUDFLARE_API_TOKEN,
+# or set CLOUDFLARE_ACCOUNT_ID in CI.
 name = "fansleak-contact-bot"
-account_id = "5f7678c82c50be845dba6bd8280bfae5"
 main = "src/index.ts"
 compatibility_date = "2026-10-24"
 

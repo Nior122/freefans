@@ -3559,3 +3559,34 @@ test('Copy unique code sends only the order owner a tap-to-copy exact code in th
     cleanup();
   }
 });
+
+// The public hidden-profiles endpoint is read cross-origin by the website, so its
+// CORS header must follow the configured SITE_URL instead of a hardcoded host.
+// Otherwise moving to a new Cloudflare account/domain silently breaks the
+// admin's site-wide profile hiding.
+test('hidden-profiles CORS follows SITE_URL and echoes only allowed origins', async () => {
+  const db = createTestDb();
+  const { env: baseEnv, cleanup } = createTestEnv(db);
+  const env: any = baseEnv;
+  env.SITE_URL = 'https://newdomain.example';
+
+  const allowed = await worker.fetch(new Request('https://bot.example/public/hidden-profiles', {
+    headers: { origin: 'https://newdomain.example' },
+  }), env);
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get('access-control-allow-origin'), 'https://newdomain.example');
+
+  const unknown = await worker.fetch(new Request('https://bot.example/public/hidden-profiles', {
+    headers: { origin: 'https://evil.example' },
+  }), env);
+  assert.equal(unknown.headers.get('access-control-allow-origin'), 'https://newdomain.example');
+  assert.notEqual(unknown.headers.get('access-control-allow-origin'), 'https://evil.example');
+
+  const preflight = await worker.fetch(new Request('https://bot.example/public/hidden-profiles', {
+    method: 'OPTIONS',
+    headers: { origin: 'https://newdomain.example' },
+  }), env);
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://newdomain.example');
+  cleanup();
+});

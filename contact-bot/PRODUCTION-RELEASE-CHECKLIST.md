@@ -97,10 +97,10 @@ Fill in after the authorized release:
 - Merge commit (Release 1): `f7a5bff313155076c0043e4e447dba15b35983dc`
 - Merge commit (Release 2): `c0e56451d0b1a03bc84b1c199cda826443188204` (PR #43)
 - Deployment workflow run: `40622837678` (https://github.com/Nior122/freefans/actions/runs/40622837678)
-- Worker version / commit: `fansleak-contact-bot` deployed to `https://fansleak-contact-bot.nelliekate2001.workers.dev` at commit `c0e5645`
+- Worker version / commit: `fansleak-contact-bot` deployed to `https://fansleak-contact-bot.<workers-subdomain>.workers.dev` at commit `c0e5645` (the account subdomain changes if the project moves to another Cloudflare account; the worker name does not)
 - Pages deployment: `https://fansleak.pages.dev` active on branch `fan` from commit `c0e5645`
 - D1 migration versions verified: `0002` through `0016` verified in D1 console (`0015_service_delivery_draft_media` at `2026-10-28T02:46:44.159Z` and `0016_admin_draft_recovery_actions` at `2026-10-28T02:46:50.471Z`)
-- Telegram webhook confirmed: `https://fansleak-contact-bot.nelliekate2001.workers.dev/telegram/webhook` (HTTP 200 returned by Telegram setWebhook API)
+- Telegram webhook confirmed: `https://fansleak-contact-bot.<workers-subdomain>.workers.dev/telegram/webhook` (HTTP 200 returned by Telegram setWebhook API)
 - Smoke tests completed: Live `/health` and `/public/hidden-profiles` returned HTTP 200; 50 automated tests pass; live owner smoke testing across admin and client accounts passed for all Release 2 operational gates.
 - Outstanding issues: None. System is production-ready.
 

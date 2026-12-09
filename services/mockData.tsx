@@ -12850,6 +12850,15 @@ interface MockDataContextType {
 
 const MockDataContext = createContext<MockDataContextType | undefined>(undefined);
 
+// The contact-bot worker lives on a workers.dev subdomain that changes with the
+// Cloudflare account. VITE_CONTACT_BOT_URL overrides it at build time; the
+// fallback keeps existing deployments working unchanged.
+function contactBotBaseUrl(): string {
+  const configured = (import.meta.env.VITE_CONTACT_BOT_URL as string | undefined)?.trim();
+  const base = configured || 'https://fansleak-contact-bot.nelliekate2001.workers.dev';
+  return base.replace(/\/$/, '');
+}
+
 export const MockDataProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profileBaseState, setProfileBaseState] = useState<Profile[]>(PROFILES);
@@ -12887,7 +12896,7 @@ export const MockDataProvider = ({ children }: { children: ReactNode }) => {
   // visibility changes apply across browsers instead of only changing local React state.
   useEffect(() => {
     let active = true;
-    fetch('https://fansleak-contact-bot.nelliekate2001.workers.dev/public/hidden-profiles', { cache: 'no-store' })
+    fetch(`${contactBotBaseUrl()}/public/hidden-profiles`, { cache: 'no-store' })
       .then(response => {
         if (!response.ok) throw new Error('Profile visibility service unavailable');
         return response.json() as Promise<{ hiddenProfileIds?: unknown }>;
