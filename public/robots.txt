@@ -11,11 +11,13 @@ Allow: /
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites
+Disallow: /api/
 
 Sitemap: https://fansleak.pages.dev/sitemap.xml

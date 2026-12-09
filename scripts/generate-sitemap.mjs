@@ -84,12 +84,14 @@ Allow: /
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites
+Disallow: /api/
 
 Sitemap: ${siteUrl}/sitemap.xml
 `;
