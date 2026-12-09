@@ -2,14 +2,19 @@
 /**
  * Resolve each profile's public creator link from coomer.st.
  *
- * For every profile, search coomer for its handle, then derive the platform URL
- * from the service coomer indexed it under:
+ * For every profile, ask coomer's JSON API whether the id exists as a handle
+ * (the endpoint the media crawler already uses from CI), then derive the public
+ * platform URL from the service it answered on:
  *   coomer.st/onlyfans/user/<handle> -> https://onlyfans.com/<handle>
  *   coomer.st/fansly/user/<handle>   -> https://fansly.com/<handle>
  *
  * Writes services/creator-links.json, which the site reads for the Subscribe
- * button. Profiles that are not found, or that match ambiguously, are recorded in
- * "unresolved" so they keep the Telegram fallback and can be reviewed.
+ * button. A profile whose id is not the coomer handle is recorded as
+ * "handle-mismatch" rather than guessed, so it keeps the Telegram fallback.
+ *
+ * The HTML artist search is deliberately NOT used: from GitHub's runners it
+ * answers with an identical minimal page for every query, which reads as "no
+ * such creator" and silently produced 128 false negatives.
  *
  * Usage:
  *   node scripts/resolve-creator-links.mjs                # all profiles
@@ -107,29 +112,70 @@ export function classifyResponse(status, body) {
   return 'ok';
 }
 
-async function searchArtists(handle, fetchImpl = fetch) {
-  const url = `${DEFAULT_HOST}/artists?q=${encodeURIComponent(handle)}`;
+/** Headers proven to work from CI: the media crawler has used these for months. */
+const SOURCE_HEADERS = {
+  accept: 'text/css',
+  'user-agent': process.env.COOMER_USER_AGENT || 'Mozilla/5.0 (compatible; FansLeakCms/1.0)',
+};
+
+/**
+ * Ask coomer's JSON API whether a creator exists on a service, using the same
+ * endpoint the media crawler uses (`/api/v1/<service>/user/<id>/posts?o=0`).
+ * Returns 'found' | 'absent' and throws for anything unreadable, so a block is
+ * never recorded as an absent creator.
+ */
+export async function probeApi(service, handle, fetchImpl = fetch) {
+  const url = `${DEFAULT_HOST}/api/v1/${service}/user/${encodeURIComponent(handle)}/posts?o=0`;
   const response = await fetchImpl(url, {
-    headers: { 'user-agent': process.env.COOMER_USER_AGENT || 'Mozilla/5.0 (compatible; FansLeakCms/1.0)' },
+    headers: SOURCE_HEADERS,
     signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
   });
-  const body = await response.text();
-  const kind = classifyResponse(response.status, body);
-  if (kind !== 'ok') {
-    const error = new Error(`coomer ${kind} (HTTP ${response.status}, ${body.length} bytes)`);
-    error.kind = kind;
+  if (response.status === 404) return 'absent';
+  if (response.status === 403 || response.status === 429) {
+    const error = new Error(`coomer blocked on ${service}/${handle} (HTTP ${response.status})`);
+    error.kind = 'blocked';
     throw error;
   }
-  const results = parseArtistResults(body);
-  // A search page with no results says so explicitly. Anything else with zero
-  // parsed creators means the markup changed or the page was degraded — that is
-  // a failure, not a creator who is absent.
-  if (!results.length && !/No creators found for your query/i.test(body)) {
-    const error = new Error(`coomer page parsed to zero creators (${body.length} bytes) — markup changed?`);
+  const body = await response.text();
+  let parsed;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    // Not JSON: an interstitial or challenge page, never an absent creator.
+    const kind = classifyResponse(response.status, body);
+    const error = new Error(`coomer answered non-JSON for ${service}/${handle} (HTTP ${response.status}, ${body.length} bytes, ${kind})`);
+    error.kind = kind === 'ok' ? 'parse-failed' : kind;
+    throw error;
+  }
+  if (!response.ok) {
+    const error = new Error(`coomer HTTP ${response.status} for ${service}/${handle}`);
+    error.kind = 'bad-status';
+    throw error;
+  }
+  // The API returns a bare array of posts; an empty array is a real, absent creator.
+  if (!Array.isArray(parsed)) {
+    const error = new Error(`coomer answered an unexpected shape for ${service}/${handle}`);
     error.kind = 'parse-failed';
     throw error;
   }
-  return results;
+  return 'found';
+}
+
+/**
+ * Resolve a profile id to a creator record.
+ *
+ * Tries the id as a handle on OnlyFans first, then Fansly, because that covers
+ * the two services this catalogue actually uses. A 404 on both means the handle
+ * differs from the profile id (e.g. sweetiefox -> sweetiefox_of); that is
+ * reported as `handle-mismatch` with a recommendation to check coomer manually,
+ * never guessed.
+ */
+async function resolveViaApi(id, fetchImpl = fetch) {
+  for (const service of ['onlyfans', 'fansly']) {
+    const verdict = await probeApi(service, id, fetchImpl);
+    if (verdict === 'found') return { service, handle: id };
+  }
+  return null;
 }
 
 /** Exit code policy for a run, so CI can tell an outage from genuine misses. */
@@ -143,6 +189,7 @@ export function exitCodeForRun(total, failed, failures = []) {
   return 0;
 }
 
+/** Read the previously committed map so hand fixes and working links survive a run. */
 function readPrevious() {
   try {
     const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf8'));
@@ -189,10 +236,9 @@ async function main(argv = process.argv.slice(2)) {
       continue;
     }
     try {
-      const results = await searchArtists(id);
-      const { record, reason, alternatives } = chooseMatch(id, results);
+      const record = await resolveViaApi(id);
       if (!record) {
-        unresolved.push({ id, reason, candidates: results.map((r) => `${r.service}/${r.handle}`) });
+        unresolved.push({ id, reason: 'handle-mismatch', candidates: [] });
       } else {
         const url = buildCreatorUrl(record.service, record.handle);
         if (!url) {
@@ -202,7 +248,6 @@ async function main(argv = process.argv.slice(2)) {
             url,
             service: record.service,
             handle: record.handle,
-            ...(alternatives && alternatives.length ? { alternatives } : {}),
           };
         }
       }
@@ -231,8 +276,8 @@ async function main(argv = process.argv.slice(2)) {
         ? 'Failures are summarised in diagnostics.errorKinds; "parse-failed"/"blocked" mean the source could not be read, not that the creators are absent.'
         : 'All searches completed and were parsed.',
     },
-    source: 'https://coomer.st/artists',
-    note: 'Derived from the service + handle coomer indexes. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to "manual" to freeze a hand-corrected entry.',
+    source: 'https://coomer.st/api/v1',
+    note: 'Derived from the service coomer answers a post listing for. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to "manual" to freeze a hand-corrected entry.',
     links: resolved,
     unresolved,
     errors,
