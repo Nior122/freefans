@@ -2,337 +2,48 @@
   "generatedAt": "2026-12-09T07:24:58.938Z",
   "diagnostics": {
     "errorKinds": {},
-    "resolvedCount": 114,
-    "unresolvedCount": 14,
-    "note": "All searches completed and were parsed."
+    "resolvedCount": 123,
+    "unresolvedCount": 5,
+    "manualCount": 9,
+    "note": "Links marked verifiedBy:\"manual\" were hand-checked against coomer.st and the live platform page, then frozen in \"manual\". Unresolved ids keep the Telegram fallback."
   },
   "source": "https://coomer.st/api/v1",
   "note": "Derived from the service coomer answers a post listing for. Verify before trusting; unresolved ids keep the Telegram fallback. Add an id to \"manual\" to freeze a hand-corrected entry.",
   "links": {
-    "anaimiya": {
-      "url": "https://onlyfans.com/anaimiya",
-      "service": "onlyfans",
-      "handle": "anaimiya"
-    },
-    "rosebeck": {
-      "url": "https://onlyfans.com/rosebeck",
-      "service": "onlyfans",
-      "handle": "rosebeck"
-    },
-    "nicolebun": {
-      "url": "https://onlyfans.com/nicolebun",
-      "service": "onlyfans",
-      "handle": "nicolebun"
-    },
-    "urbabydollxo": {
-      "url": "https://onlyfans.com/urbabydollxo",
-      "service": "onlyfans",
-      "handle": "urbabydollxo"
-    },
-    "mankoprincess": {
-      "url": "https://onlyfans.com/mankoprincess",
-      "service": "onlyfans",
-      "handle": "mankoprincess"
-    },
-    "redheadwinter": {
-      "url": "https://onlyfans.com/redheadwinter",
-      "service": "onlyfans",
-      "handle": "redheadwinter"
-    },
-    "queen_tahshaar": {
-      "url": "https://onlyfans.com/queen_tahshaar",
-      "service": "onlyfans",
-      "handle": "queen_tahshaar"
-    },
-    "bishoujomom": {
-      "url": "https://onlyfans.com/bishoujomom",
-      "service": "onlyfans",
-      "handle": "bishoujomom"
-    },
-    "bustyebonyslxt": {
-      "url": "https://onlyfans.com/bustyebonyslxt",
-      "service": "onlyfans",
-      "handle": "bustyebonyslxt"
-    },
-    "chocolatebutterfly22": {
-      "url": "https://onlyfans.com/chocolatebutterfly22",
-      "service": "onlyfans",
-      "handle": "chocolatebutterfly22"
-    },
-    "ebonyivory105": {
-      "url": "https://onlyfans.com/ebonyivory105",
-      "service": "onlyfans",
-      "handle": "ebonyivory105"
-    },
-    "chocolate-kitti": {
-      "url": "https://onlyfans.com/chocolate-kitti",
-      "service": "onlyfans",
-      "handle": "chocolate-kitti"
-    },
-    "yourebonybae": {
-      "url": "https://onlyfans.com/yourebonybae",
-      "service": "onlyfans",
-      "handle": "yourebonybae"
-    },
-    "ebony_mystique": {
-      "url": "https://onlyfans.com/ebony_mystique",
-      "service": "onlyfans",
-      "handle": "ebony_mystique"
-    },
-    "emanuela.ebony": {
-      "url": "https://onlyfans.com/emanuela.ebony",
-      "service": "onlyfans",
-      "handle": "emanuela.ebony"
-    },
-    "ebonyashley_": {
-      "url": "https://onlyfans.com/ebonyashley_",
-      "service": "onlyfans",
-      "handle": "ebonyashley_"
-    },
-    "ebonygirlfriend": {
-      "url": "https://onlyfans.com/ebonygirlfriend",
-      "service": "onlyfans",
-      "handle": "ebonygirlfriend"
-    },
-    "emma_ruby": {
-      "url": "https://onlyfans.com/emma_ruby",
-      "service": "onlyfans",
-      "handle": "emma_ruby"
-    },
-    "graciebon1": {
-      "url": "https://onlyfans.com/graciebon1",
-      "service": "onlyfans",
-      "handle": "graciebon1"
-    },
-    "me1adinha": {
-      "url": "https://onlyfans.com/me1adinha",
-      "service": "onlyfans",
-      "handle": "me1adinha"
-    },
-    "hannahowo": {
-      "url": "https://onlyfans.com/hannahowo",
-      "service": "onlyfans",
-      "handle": "hannahowo"
-    },
-    "janiefit": {
-      "url": "https://onlyfans.com/janiefit",
-      "service": "onlyfans",
-      "handle": "janiefit"
-    },
-    "kittyxkum": {
-      "url": "https://onlyfans.com/kittyxkum",
-      "service": "onlyfans",
-      "handle": "kittyxkum"
-    },
     "abecker_cos": {
       "url": "https://onlyfans.com/abecker_cos",
       "service": "onlyfans",
       "handle": "abecker_cos"
-    },
-    "lopesariana": {
-      "url": "https://onlyfans.com/lopesariana",
-      "service": "onlyfans",
-      "handle": "lopesariana"
-    },
-    "sophieraiin": {
-      "url": "https://onlyfans.com/sophieraiin",
-      "service": "onlyfans",
-      "handle": "sophieraiin"
-    },
-    "bambidoe": {
-      "url": "https://onlyfans.com/bambidoe",
-      "service": "onlyfans",
-      "handle": "bambidoe"
-    },
-    "momokun": {
-      "url": "https://onlyfans.com/momokun",
-      "service": "onlyfans",
-      "handle": "momokun"
-    },
-    "angelawhite": {
-      "url": "https://onlyfans.com/angelawhite",
-      "service": "onlyfans",
-      "handle": "angelawhite"
-    },
-    "isla-moon": {
-      "url": "https://onlyfans.com/isla-moon",
-      "service": "onlyfans",
-      "handle": "isla-moon"
-    },
-    "lilydaisyphillips": {
-      "url": "https://onlyfans.com/lilydaisyphillips",
-      "service": "onlyfans",
-      "handle": "lilydaisyphillips"
-    },
-    "midoribug": {
-      "url": "https://onlyfans.com/midoribug",
-      "service": "onlyfans",
-      "handle": "midoribug"
-    },
-    "tentaclebimbo": {
-      "url": "https://onlyfans.com/tentaclebimbo",
-      "service": "onlyfans",
-      "handle": "tentaclebimbo"
-    },
-    "naomiiichannel": {
-      "url": "https://onlyfans.com/naomiiichannel",
-      "service": "onlyfans",
-      "handle": "naomiiichannel"
-    },
-    "hot4lexi": {
-      "url": "https://onlyfans.com/hot4lexi",
-      "service": "onlyfans",
-      "handle": "hot4lexi"
-    },
-    "jessicanigrivip": {
-      "url": "https://onlyfans.com/jessicanigrivip",
-      "service": "onlyfans",
-      "handle": "jessicanigrivip"
-    },
-    "annaplusone": {
-      "url": "https://onlyfans.com/annaplusone",
-      "service": "onlyfans",
-      "handle": "annaplusone"
     },
     "alekssecret": {
       "url": "https://onlyfans.com/alekssecret",
       "service": "onlyfans",
       "handle": "alekssecret"
     },
-    "effycutiexx": {
-      "url": "https://onlyfans.com/effycutiexx",
+    "anaimiya": {
+      "url": "https://onlyfans.com/anaimiya",
       "service": "onlyfans",
-      "handle": "effycutiexx"
+      "handle": "anaimiya"
     },
-    "bunnycritter": {
-      "url": "https://onlyfans.com/bunnycritter",
+    "angelawhite": {
+      "url": "https://onlyfans.com/angelawhite",
       "service": "onlyfans",
-      "handle": "bunnycritter"
+      "handle": "angelawhite"
     },
-    "louisakhovanski": {
-      "url": "https://onlyfans.com/louisakhovanski",
+    "annaplusone": {
+      "url": "https://onlyfans.com/annaplusone",
       "service": "onlyfans",
-      "handle": "louisakhovanski"
+      "handle": "annaplusone"
     },
-    "vladislava_661": {
-      "url": "https://onlyfans.com/vladislava_661",
+    "anriokita_real": {
+      "url": "https://onlyfans.com/anriokita_real",
       "service": "onlyfans",
-      "handle": "vladislava_661"
+      "handle": "anriokita_real"
     },
-    "thelittlejuicer": {
-      "url": "https://onlyfans.com/thelittlejuicer",
+    "bambidoe": {
+      "url": "https://onlyfans.com/bambidoe",
       "service": "onlyfans",
-      "handle": "thelittlejuicer"
-    },
-    "demoraavarice": {
-      "url": "https://onlyfans.com/demoraavarice",
-      "service": "onlyfans",
-      "handle": "demoraavarice"
-    },
-    "loveangelicaxvip": {
-      "url": "https://onlyfans.com/loveangelicaxvip",
-      "service": "onlyfans",
-      "handle": "loveangelicaxvip"
-    },
-    "leahgoeswilde": {
-      "url": "https://onlyfans.com/leahgoeswilde",
-      "service": "onlyfans",
-      "handle": "leahgoeswilde"
-    },
-    "catkitty21": {
-      "url": "https://onlyfans.com/catkitty21",
-      "service": "onlyfans",
-      "handle": "catkitty21"
-    },
-    "haileyrosexxx": {
-      "url": "https://onlyfans.com/haileyrosexxx",
-      "service": "onlyfans",
-      "handle": "haileyrosexxx"
-    },
-    "foreplay": {
-      "url": "https://onlyfans.com/foreplay",
-      "service": "onlyfans",
-      "handle": "foreplay"
-    },
-    "whoahannahjo": {
-      "url": "https://onlyfans.com/whoahannahjo",
-      "service": "onlyfans",
-      "handle": "whoahannahjo"
-    },
-    "catgirl": {
-      "url": "https://onlyfans.com/catgirl",
-      "service": "onlyfans",
-      "handle": "catgirl"
-    },
-    "emilylynne": {
-      "url": "https://onlyfans.com/emilylynne",
-      "service": "onlyfans",
-      "handle": "emilylynne"
-    },
-    "lunaaoki": {
-      "url": "https://onlyfans.com/lunaaoki",
-      "service": "onlyfans",
-      "handle": "lunaaoki"
-    },
-    "paigesteelexxx": {
-      "url": "https://onlyfans.com/paigesteelexxx",
-      "service": "onlyfans",
-      "handle": "paigesteelexxx"
-    },
-    "lizyhsan": {
-      "url": "https://onlyfans.com/lizyhsan",
-      "service": "onlyfans",
-      "handle": "lizyhsan"
-    },
-    "zartprickelnd": {
-      "url": "https://onlyfans.com/zartprickelnd",
-      "service": "onlyfans",
-      "handle": "zartprickelnd"
-    },
-    "stephoshiri": {
-      "url": "https://onlyfans.com/stephoshiri",
-      "service": "onlyfans",
-      "handle": "stephoshiri"
-    },
-    "whiptrax": {
-      "url": "https://onlyfans.com/whiptrax",
-      "service": "onlyfans",
-      "handle": "whiptrax"
-    },
-    "mikomihokina": {
-      "url": "https://onlyfans.com/mikomihokina",
-      "service": "onlyfans",
-      "handle": "mikomihokina"
-    },
-    "delightfulhug": {
-      "url": "https://onlyfans.com/delightfulhug",
-      "service": "onlyfans",
-      "handle": "delightfulhug"
-    },
-    "hot404found": {
-      "url": "https://onlyfans.com/hot404found",
-      "service": "onlyfans",
-      "handle": "hot404found"
-    },
-    "prosexx": {
-      "url": "https://onlyfans.com/prosexx",
-      "service": "onlyfans",
-      "handle": "prosexx"
-    },
-    "miss_dxxx": {
-      "url": "https://onlyfans.com/miss_dxxx",
-      "service": "onlyfans",
-      "handle": "miss_dxxx"
-    },
-    "lovebyelenita": {
-      "url": "https://onlyfans.com/lovebyelenita",
-      "service": "onlyfans",
-      "handle": "lovebyelenita"
-    },
-    "emmafiore": {
-      "url": "https://onlyfans.com/emmafiore",
-      "service": "onlyfans",
-      "handle": "emmafiore"
+      "handle": "bambidoe"
     },
     "belledelphine": {
       "url": "https://onlyfans.com/belledelphine",
@@ -344,120 +55,415 @@
       "service": "onlyfans",
       "handle": "bigtittygothegg"
     },
-    "imsadspice": {
-      "url": "https://onlyfans.com/imsadspice",
+    "bishoujomom": {
+      "url": "https://onlyfans.com/bishoujomom",
       "service": "onlyfans",
-      "handle": "imsadspice"
+      "handle": "bishoujomom"
     },
-    "sierralisabeth": {
-      "url": "https://onlyfans.com/sierralisabeth",
+    "bonn1e7hebunny": {
+      "url": "https://onlyfans.com/bonn1e7hebunny",
       "service": "onlyfans",
-      "handle": "sierralisabeth"
+      "handle": "bonn1e7hebunny"
     },
-    "yellz00": {
-      "url": "https://onlyfans.com/yellz00",
+    "bubblebratz": {
+      "url": "https://onlyfans.com/bubblebratz",
       "service": "onlyfans",
-      "handle": "yellz00"
+      "handle": "bubblebratz"
     },
-    "evaelfie": {
-      "url": "https://onlyfans.com/evaelfie",
+    "bunnycritter": {
+      "url": "https://onlyfans.com/bunnycritter",
       "service": "onlyfans",
-      "handle": "evaelfie"
+      "handle": "bunnycritter"
     },
-    "hongkongdoll": {
-      "url": "https://onlyfans.com/hongkongdoll",
+    "bustyebonyslxt": {
+      "url": "https://onlyfans.com/bustyebonyslxt",
       "service": "onlyfans",
-      "handle": "hongkongdoll"
-    },
-    "hime_tsu": {
-      "url": "https://onlyfans.com/hime_tsu",
-      "service": "onlyfans",
-      "handle": "hime_tsu"
-    },
-    "mayvisalycevip": {
-      "url": "https://onlyfans.com/mayvisalycevip",
-      "service": "onlyfans",
-      "handle": "mayvisalycevip"
-    },
-    "hidorirose": {
-      "url": "https://onlyfans.com/hidorirose",
-      "service": "onlyfans",
-      "handle": "hidorirose"
-    },
-    "lakeblackett": {
-      "url": "https://onlyfans.com/lakeblackett",
-      "service": "onlyfans",
-      "handle": "lakeblackett"
-    },
-    "lilmochidoll": {
-      "url": "https://onlyfans.com/lilmochidoll",
-      "service": "onlyfans",
-      "handle": "lilmochidoll"
+      "handle": "bustyebonyslxt"
     },
     "cassie0pia": {
       "url": "https://onlyfans.com/cassie0pia",
       "service": "onlyfans",
       "handle": "cassie0pia"
     },
-    "yunatamago_zz": {
-      "url": "https://onlyfans.com/yunatamago_zz",
+    "catgirl": {
+      "url": "https://onlyfans.com/catgirl",
       "service": "onlyfans",
-      "handle": "yunatamago_zz"
+      "handle": "catgirl"
     },
-    "skyexxxsummers": {
-      "url": "https://onlyfans.com/skyexxxsummers",
+    "catkitty21": {
+      "url": "https://onlyfans.com/catkitty21",
       "service": "onlyfans",
-      "handle": "skyexxxsummers"
+      "handle": "catkitty21"
     },
-    "yuumeilyn": {
-      "url": "https://onlyfans.com/yuumeilyn",
+    "ceoofgothicc": {
+      "url": "https://onlyfans.com/ceoofgothicc",
       "service": "onlyfans",
-      "handle": "yuumeilyn"
+      "handle": "ceoofgothicc"
     },
-    "jennalynnmeowri": {
-      "url": "https://onlyfans.com/jennalynnmeowri",
+    "chocolate-kitti": {
+      "url": "https://onlyfans.com/chocolate-kitti",
       "service": "onlyfans",
-      "handle": "jennalynnmeowri"
+      "handle": "chocolate-kitti"
     },
-    "nicoleponyxo": {
-      "url": "https://onlyfans.com/nicoleponyxo",
+    "chocolatebutterfly22": {
+      "url": "https://onlyfans.com/chocolatebutterfly22",
       "service": "onlyfans",
-      "handle": "nicoleponyxo"
+      "handle": "chocolatebutterfly22"
     },
-    "kianavi": {
-      "url": "https://onlyfans.com/kianavi",
+    "creamyspot": {
+      "url": "https://onlyfans.com/creamyspot",
       "service": "onlyfans",
-      "handle": "kianavi"
+      "handle": "creamyspot"
     },
-    "miniloonaa": {
-      "url": "https://onlyfans.com/miniloonaa",
+    "cutefruit18": {
+      "url": "https://onlyfans.com/cutefruit18",
       "service": "onlyfans",
-      "handle": "miniloonaa"
+      "handle": "cutefruit18"
     },
-    "norafawn": {
-      "url": "https://onlyfans.com/norafawn",
+    "cutie-lily": {
+      "url": "https://onlyfans.com/cutie_lily",
       "service": "onlyfans",
-      "handle": "norafawn"
+      "handle": "cutie_lily",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/onlyfans/user/... and the live onlyfans page; frozen via \"manual\" so a re-run cannot undo it."
     },
-    "starryfawnn": {
-      "url": "https://onlyfans.com/starryfawnn",
+    "daintywilder": {
+      "url": "https://onlyfans.com/daintywilder",
       "service": "onlyfans",
-      "handle": "starryfawnn"
+      "handle": "daintywilder"
     },
-    "vixenp": {
-      "url": "https://onlyfans.com/vixenp",
+    "delightfulhug": {
+      "url": "https://onlyfans.com/delightfulhug",
       "service": "onlyfans",
-      "handle": "vixenp"
+      "handle": "delightfulhug"
+    },
+    "demon-mika": {
+      "url": "https://onlyfans.com/demon_mika",
+      "service": "onlyfans",
+      "handle": "demon_mika",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/onlyfans/user/... and the live onlyfans page; frozen via \"manual\" so a re-run cannot undo it."
+    },
+    "demoraavarice": {
+      "url": "https://onlyfans.com/demoraavarice",
+      "service": "onlyfans",
+      "handle": "demoraavarice"
+    },
+    "dolliebear": {
+      "url": "https://onlyfans.com/dollie.bear",
+      "service": "onlyfans",
+      "handle": "dollie.bear",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/onlyfans/user/... and the live onlyfans page; frozen via \"manual\" so a re-run cannot undo it."
+    },
+    "ebony_mystique": {
+      "url": "https://onlyfans.com/ebony_mystique",
+      "service": "onlyfans",
+      "handle": "ebony_mystique"
+    },
+    "ebonyashley_": {
+      "url": "https://onlyfans.com/ebonyashley_",
+      "service": "onlyfans",
+      "handle": "ebonyashley_"
+    },
+    "ebonygirlfriend": {
+      "url": "https://onlyfans.com/ebonygirlfriend",
+      "service": "onlyfans",
+      "handle": "ebonygirlfriend"
+    },
+    "ebonyivory105": {
+      "url": "https://onlyfans.com/ebonyivory105",
+      "service": "onlyfans",
+      "handle": "ebonyivory105"
+    },
+    "effycutiexx": {
+      "url": "https://onlyfans.com/effycutiexx",
+      "service": "onlyfans",
+      "handle": "effycutiexx"
+    },
+    "emanuela.ebony": {
+      "url": "https://onlyfans.com/emanuela.ebony",
+      "service": "onlyfans",
+      "handle": "emanuela.ebony"
+    },
+    "emilylynne": {
+      "url": "https://onlyfans.com/emilylynne",
+      "service": "onlyfans",
+      "handle": "emilylynne"
+    },
+    "emma_ruby": {
+      "url": "https://onlyfans.com/emma_ruby",
+      "service": "onlyfans",
+      "handle": "emma_ruby"
+    },
+    "emmafiore": {
+      "url": "https://onlyfans.com/emmafiore",
+      "service": "onlyfans",
+      "handle": "emmafiore"
+    },
+    "evaelfie": {
+      "url": "https://onlyfans.com/evaelfie",
+      "service": "onlyfans",
+      "handle": "evaelfie"
+    },
+    "fansly_star": {
+      "url": "https://fansly.com/CalistaMelissa",
+      "service": "fansly",
+      "handle": "CalistaMelissa",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/fansly/user/... and the live fansly page; frozen via \"manual\" so a re-run cannot undo it."
+    },
+    "foreplay": {
+      "url": "https://onlyfans.com/foreplay",
+      "service": "onlyfans",
+      "handle": "foreplay"
+    },
+    "graciebon1": {
+      "url": "https://onlyfans.com/graciebon1",
+      "service": "onlyfans",
+      "handle": "graciebon1"
+    },
+    "haileyrosexxx": {
+      "url": "https://onlyfans.com/haileyrosexxx",
+      "service": "onlyfans",
+      "handle": "haileyrosexxx"
+    },
+    "hannahowo": {
+      "url": "https://onlyfans.com/hannahowo",
+      "service": "onlyfans",
+      "handle": "hannahowo"
+    },
+    "harpermadi_": {
+      "url": "https://onlyfans.com/harpermadi_",
+      "service": "onlyfans",
+      "handle": "harpermadi_"
+    },
+    "hidorirose": {
+      "url": "https://onlyfans.com/hidorirose",
+      "service": "onlyfans",
+      "handle": "hidorirose"
+    },
+    "hime_tsu": {
+      "url": "https://onlyfans.com/hime_tsu",
+      "service": "onlyfans",
+      "handle": "hime_tsu"
+    },
+    "hongkongdoll": {
+      "url": "https://onlyfans.com/hongkongdoll",
+      "service": "onlyfans",
+      "handle": "hongkongdoll"
+    },
+    "hot404found": {
+      "url": "https://onlyfans.com/hot404found",
+      "service": "onlyfans",
+      "handle": "hot404found"
+    },
+    "hot4lexi": {
+      "url": "https://onlyfans.com/hot4lexi",
+      "service": "onlyfans",
+      "handle": "hot4lexi"
     },
     "imogenlucie": {
       "url": "https://onlyfans.com/imogenlucie",
       "service": "onlyfans",
       "handle": "imogenlucie"
     },
-    "daintywilder": {
-      "url": "https://onlyfans.com/daintywilder",
+    "imsadspice": {
+      "url": "https://onlyfans.com/imsadspice",
       "service": "onlyfans",
-      "handle": "daintywilder"
+      "handle": "imsadspice"
+    },
+    "isla-moon": {
+      "url": "https://onlyfans.com/isla-moon",
+      "service": "onlyfans",
+      "handle": "isla-moon"
+    },
+    "janiefit": {
+      "url": "https://onlyfans.com/janiefit",
+      "service": "onlyfans",
+      "handle": "janiefit"
+    },
+    "jennalynnmeowri": {
+      "url": "https://onlyfans.com/jennalynnmeowri",
+      "service": "onlyfans",
+      "handle": "jennalynnmeowri"
+    },
+    "jessicanigrivip": {
+      "url": "https://onlyfans.com/jessicanigrivip",
+      "service": "onlyfans",
+      "handle": "jessicanigrivip"
+    },
+    "kassiopeia1": {
+      "url": "https://fansly.com/Kassiopeia1",
+      "service": "fansly",
+      "handle": "Kassiopeia1",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/fansly/user/... and the live fansly page; frozen via \"manual\" so a re-run cannot undo it."
+    },
+    "kianavi": {
+      "url": "https://onlyfans.com/kianavi",
+      "service": "onlyfans",
+      "handle": "kianavi"
+    },
+    "kittyxkum": {
+      "url": "https://onlyfans.com/kittyxkum",
+      "service": "onlyfans",
+      "handle": "kittyxkum"
+    },
+    "laararose": {
+      "url": "https://onlyfans.com/laararose",
+      "service": "onlyfans",
+      "handle": "laararose"
+    },
+    "lakeblackett": {
+      "url": "https://onlyfans.com/lakeblackett",
+      "service": "onlyfans",
+      "handle": "lakeblackett"
+    },
+    "leahgoeswilde": {
+      "url": "https://onlyfans.com/leahgoeswilde",
+      "service": "onlyfans",
+      "handle": "leahgoeswilde"
+    },
+    "lilmochidoll": {
+      "url": "https://onlyfans.com/lilmochidoll",
+      "service": "onlyfans",
+      "handle": "lilmochidoll"
+    },
+    "lilydaisyphillips": {
+      "url": "https://onlyfans.com/lilydaisyphillips",
+      "service": "onlyfans",
+      "handle": "lilydaisyphillips"
+    },
+    "lizyhsan": {
+      "url": "https://onlyfans.com/lizyhsan",
+      "service": "onlyfans",
+      "handle": "lizyhsan"
+    },
+    "lopesariana": {
+      "url": "https://onlyfans.com/lopesariana",
+      "service": "onlyfans",
+      "handle": "lopesariana"
+    },
+    "louisakhovanski": {
+      "url": "https://onlyfans.com/louisakhovanski",
+      "service": "onlyfans",
+      "handle": "louisakhovanski"
+    },
+    "loveangelicaxvip": {
+      "url": "https://onlyfans.com/loveangelicaxvip",
+      "service": "onlyfans",
+      "handle": "loveangelicaxvip"
+    },
+    "lovebyelenita": {
+      "url": "https://onlyfans.com/lovebyelenita",
+      "service": "onlyfans",
+      "handle": "lovebyelenita"
+    },
+    "lovingeli1": {
+      "url": "https://onlyfans.com/lovingeli1",
+      "service": "onlyfans",
+      "handle": "lovingeli1"
+    },
+    "lunaaoki": {
+      "url": "https://onlyfans.com/lunaaoki",
+      "service": "onlyfans",
+      "handle": "lunaaoki"
+    },
+    "maimynyan": {
+      "url": "https://onlyfans.com/maimynyan",
+      "service": "onlyfans",
+      "handle": "maimynyan"
+    },
+    "mankoprincess": {
+      "url": "https://onlyfans.com/mankoprincess",
+      "service": "onlyfans",
+      "handle": "mankoprincess"
+    },
+    "mayvisalycevip": {
+      "url": "https://onlyfans.com/mayvisalycevip",
+      "service": "onlyfans",
+      "handle": "mayvisalycevip"
+    },
+    "me1adinha": {
+      "url": "https://onlyfans.com/me1adinha",
+      "service": "onlyfans",
+      "handle": "me1adinha"
+    },
+    "miamalkova": {
+      "url": "https://onlyfans.com/miamalkova",
+      "service": "onlyfans",
+      "handle": "miamalkova"
+    },
+    "midoribug": {
+      "url": "https://onlyfans.com/midoribug",
+      "service": "onlyfans",
+      "handle": "midoribug"
+    },
+    "mikomihokina": {
+      "url": "https://onlyfans.com/mikomihokina",
+      "service": "onlyfans",
+      "handle": "mikomihokina"
+    },
+    "miniloonaa": {
+      "url": "https://onlyfans.com/miniloonaa",
+      "service": "onlyfans",
+      "handle": "miniloonaa"
+    },
+    "miss_dxxx": {
+      "url": "https://onlyfans.com/miss_dxxx",
+      "service": "onlyfans",
+      "handle": "miss_dxxx"
+    },
+    "mollyredwolf": {
+      "url": "https://onlyfans.com/mollyredwolf",
+      "service": "onlyfans",
+      "handle": "mollyredwolf"
+    },
+    "momokun": {
+      "url": "https://onlyfans.com/momokun",
+      "service": "onlyfans",
+      "handle": "momokun"
+    },
+    "namigonewild": {
+      "url": "https://onlyfans.com/namigonewild",
+      "service": "onlyfans",
+      "handle": "namigonewild"
+    },
+    "naomiiichannel": {
+      "url": "https://onlyfans.com/naomiiichannel",
+      "service": "onlyfans",
+      "handle": "naomiiichannel"
+    },
+    "nicolebun": {
+      "url": "https://onlyfans.com/nicolebun",
+      "service": "onlyfans",
+      "handle": "nicolebun"
+    },
+    "nicoleponyxo": {
+      "url": "https://onlyfans.com/nicoleponyxo",
+      "service": "onlyfans",
+      "handle": "nicoleponyxo"
+    },
+    "niquidoll": {
+      "url": "https://onlyfans.com/niquidoll",
+      "service": "onlyfans",
+      "handle": "niquidoll"
+    },
+    "norafawn": {
+      "url": "https://onlyfans.com/norafawn",
+      "service": "onlyfans",
+      "handle": "norafawn"
+    },
+    "octokuro_model": {
+      "url": "https://onlyfans.com/octokuro_model",
+      "service": "onlyfans",
+      "handle": "octokuro_model"
+    },
+    "paigesteelexxx": {
+      "url": "https://onlyfans.com/paigesteelexxx",
+      "service": "onlyfans",
+      "handle": "paigesteelexxx"
     },
     "princessiggy": {
       "url": "https://onlyfans.com/princessiggy",
@@ -469,123 +475,176 @@
       "service": "onlyfans",
       "handle": "projektbutt"
     },
-    "miamalkova": {
-      "url": "https://onlyfans.com/miamalkova",
+    "prosexx": {
+      "url": "https://onlyfans.com/prosexx",
       "service": "onlyfans",
-      "handle": "miamalkova"
+      "handle": "prosexx"
     },
-    "lovingeli1": {
-      "url": "https://onlyfans.com/lovingeli1",
+    "queen_tahshaar": {
+      "url": "https://onlyfans.com/queen_tahshaar",
       "service": "onlyfans",
-      "handle": "lovingeli1"
-    },
-    "xxapple": {
-      "url": "https://onlyfans.com/xxapple",
-      "service": "onlyfans",
-      "handle": "xxapple"
-    },
-    "ceoofgothicc": {
-      "url": "https://onlyfans.com/ceoofgothicc",
-      "service": "onlyfans",
-      "handle": "ceoofgothicc"
-    },
-    "harpermadi_": {
-      "url": "https://onlyfans.com/harpermadi_",
-      "service": "onlyfans",
-      "handle": "harpermadi_"
+      "handle": "queen_tahshaar"
     },
     "raileytv": {
       "url": "https://onlyfans.com/raileytv",
       "service": "onlyfans",
       "handle": "raileytv"
     },
-    "namigonewild": {
-      "url": "https://onlyfans.com/namigonewild",
+    "redheadwinter": {
+      "url": "https://onlyfans.com/redheadwinter",
       "service": "onlyfans",
-      "handle": "namigonewild"
+      "handle": "redheadwinter"
     },
-    "laararose": {
-      "url": "https://onlyfans.com/laararose",
+    "rosebeck": {
+      "url": "https://onlyfans.com/rosebeck",
       "service": "onlyfans",
-      "handle": "laararose"
+      "handle": "rosebeck"
     },
-    "creamyspot": {
-      "url": "https://onlyfans.com/creamyspot",
-      "service": "onlyfans",
-      "handle": "creamyspot"
+    "sexyflowerwater": {
+      "url": "https://fansly.com/sexyflowerwater",
+      "service": "fansly",
+      "handle": "sexyflowerwater",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/fansly/user/... and the live fansly page; frozen via \"manual\" so a re-run cannot undo it."
     },
-    "violetmyers": {
-      "url": "https://onlyfans.com/violetmyers",
+    "shiftymine": {
+      "url": "https://onlyfans.com/shiftymine",
       "service": "onlyfans",
-      "handle": "violetmyers"
+      "handle": "shiftymine"
     },
-    "niquidoll": {
-      "url": "https://onlyfans.com/niquidoll",
+    "sierralisabeth": {
+      "url": "https://onlyfans.com/sierralisabeth",
       "service": "onlyfans",
-      "handle": "niquidoll"
+      "handle": "sierralisabeth"
     },
-    "yuahentai_1": {
-      "url": "https://onlyfans.com/yuahentai_1",
+    "skyexxxsummers": {
+      "url": "https://onlyfans.com/skyexxxsummers",
       "service": "onlyfans",
-      "handle": "yuahentai_1"
+      "handle": "skyexxxsummers"
     },
-    "octokuro_model": {
-      "url": "https://onlyfans.com/octokuro_model",
-      "service": "onlyfans",
-      "handle": "octokuro_model"
+    "sooyensu": {
+      "url": "https://fansly.com/sooyensu",
+      "service": "fansly",
+      "handle": "sooyensu",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/fansly/user/... and the live fansly page; frozen via \"manual\" so a re-run cannot undo it."
     },
-    "maimynyan": {
-      "url": "https://onlyfans.com/maimynyan",
+    "sophieraiin": {
+      "url": "https://onlyfans.com/sophieraiin",
       "service": "onlyfans",
-      "handle": "maimynyan"
-    },
-    "ywzzz": {
-      "url": "https://onlyfans.com/ywzzz",
-      "service": "onlyfans",
-      "handle": "ywzzz"
-    },
-    "anriokita_real": {
-      "url": "https://onlyfans.com/anriokita_real",
-      "service": "onlyfans",
-      "handle": "anriokita_real"
-    },
-    "cutefruit18": {
-      "url": "https://onlyfans.com/cutefruit18",
-      "service": "onlyfans",
-      "handle": "cutefruit18"
-    },
-    "mollyredwolf": {
-      "url": "https://onlyfans.com/mollyredwolf",
-      "service": "onlyfans",
-      "handle": "mollyredwolf"
-    },
-    "bubblebratz": {
-      "url": "https://onlyfans.com/bubblebratz",
-      "service": "onlyfans",
-      "handle": "bubblebratz"
+      "handle": "sophieraiin"
     },
     "squishubunny": {
       "url": "https://onlyfans.com/squishubunny",
       "service": "onlyfans",
       "handle": "squishubunny"
     },
-    "bonn1e7hebunny": {
-      "url": "https://onlyfans.com/bonn1e7hebunny",
+    "starryfawnn": {
+      "url": "https://onlyfans.com/starryfawnn",
       "service": "onlyfans",
-      "handle": "bonn1e7hebunny"
+      "handle": "starryfawnn"
     },
-    "shiftymine": {
-      "url": "https://onlyfans.com/shiftymine",
+    "stephoshiri": {
+      "url": "https://onlyfans.com/stephoshiri",
       "service": "onlyfans",
-      "handle": "shiftymine"
+      "handle": "stephoshiri"
+    },
+    "sweetiefox": {
+      "url": "https://onlyfans.com/sweetiefox_of",
+      "service": "onlyfans",
+      "handle": "sweetiefox_of",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/onlyfans/user/... and the live onlyfans page; frozen via \"manual\" so a re-run cannot undo it."
+    },
+    "tentaclebimbo": {
+      "url": "https://onlyfans.com/tentaclebimbo",
+      "service": "onlyfans",
+      "handle": "tentaclebimbo"
+    },
+    "thelittlejuicer": {
+      "url": "https://onlyfans.com/thelittlejuicer",
+      "service": "onlyfans",
+      "handle": "thelittlejuicer"
+    },
+    "urbabydollxo": {
+      "url": "https://onlyfans.com/urbabydollxo",
+      "service": "onlyfans",
+      "handle": "urbabydollxo"
+    },
+    "violetmyers": {
+      "url": "https://onlyfans.com/violetmyers",
+      "service": "onlyfans",
+      "handle": "violetmyers"
+    },
+    "vixenp": {
+      "url": "https://onlyfans.com/vixenp",
+      "service": "onlyfans",
+      "handle": "vixenp"
+    },
+    "vladislava_661": {
+      "url": "https://onlyfans.com/vladislava_661",
+      "service": "onlyfans",
+      "handle": "vladislava_661"
+    },
+    "whiptrax": {
+      "url": "https://onlyfans.com/whiptrax",
+      "service": "onlyfans",
+      "handle": "whiptrax"
+    },
+    "whoahannahjo": {
+      "url": "https://onlyfans.com/whoahannahjo",
+      "service": "onlyfans",
+      "handle": "whoahannahjo"
+    },
+    "xxapple": {
+      "url": "https://onlyfans.com/xxapple",
+      "service": "onlyfans",
+      "handle": "xxapple"
+    },
+    "yellz00": {
+      "url": "https://onlyfans.com/yellz00",
+      "service": "onlyfans",
+      "handle": "yellz00"
+    },
+    "yinyleon_only1": {
+      "url": "https://onlyfans.com/yinyleon",
+      "service": "onlyfans",
+      "handle": "yinyleon",
+      "verifiedBy": "manual",
+      "note": "Hand-checked against coomer.st/onlyfans/user/... and the live onlyfans page; frozen via \"manual\" so a re-run cannot undo it."
+    },
+    "yourebonybae": {
+      "url": "https://onlyfans.com/yourebonybae",
+      "service": "onlyfans",
+      "handle": "yourebonybae"
+    },
+    "yuahentai_1": {
+      "url": "https://onlyfans.com/yuahentai_1",
+      "service": "onlyfans",
+      "handle": "yuahentai_1"
+    },
+    "yunatamago_zz": {
+      "url": "https://onlyfans.com/yunatamago_zz",
+      "service": "onlyfans",
+      "handle": "yunatamago_zz"
+    },
+    "yuumeilyn": {
+      "url": "https://onlyfans.com/yuumeilyn",
+      "service": "onlyfans",
+      "handle": "yuumeilyn"
+    },
+    "ywzzz": {
+      "url": "https://onlyfans.com/ywzzz",
+      "service": "onlyfans",
+      "handle": "ywzzz"
+    },
+    "zartprickelnd": {
+      "url": "https://onlyfans.com/zartprickelnd",
+      "service": "onlyfans",
+      "handle": "zartprickelnd"
     }
   },
   "unresolved": [
-    {
-      "id": "fansly_star",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
     {
       "id": "profile-1",
       "reason": "handle-mismatch",
@@ -602,22 +661,7 @@
       "candidates": []
     },
     {
-      "id": "cutie-lily",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
-      "id": "demon-mika",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
       "id": "eboniespublicness",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
-      "id": "yinyleon_only1",
       "reason": "handle-mismatch",
       "candidates": []
     },
@@ -625,33 +669,18 @@
       "id": "ruri",
       "reason": "handle-mismatch",
       "candidates": []
-    },
-    {
-      "id": "sexyflowerwater",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
-      "id": "kassiopeia1",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
-      "id": "sooyensu",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
-      "id": "dolliebear",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
-      "id": "sweetiefox",
-      "reason": "handle-mismatch",
-      "candidates": []
     }
   ],
   "errors": [],
-  "manual": []
+  "manual": [
+    "cutie-lily",
+    "demon-mika",
+    "dolliebear",
+    "fansly_star",
+    "kassiopeia1",
+    "sexyflowerwater",
+    "sooyensu",
+    "sweetiefox",
+    "yinyleon_only1"
+  ]
 }
