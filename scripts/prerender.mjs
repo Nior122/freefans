@@ -29,6 +29,7 @@ import {
   ADULT_RATING_META,
   DEFAULT_OG_IMAGE,
   DIST_DIR,
+  ROOT,
   SITE_NAME,
   VERIFICATION_TOKEN,
   absoluteUrl,
@@ -49,13 +50,46 @@ import {
 
 const siteUrl = resolveSiteUrl();
 const shellPath = path.join(DIST_DIR, 'index.html');
+/**
+ * The shell `vite build` emitted, before any page was written over it.
+ *
+ * Deliberately outside `dist/`: everything in there is uploaded to Cloudflare
+ * Pages, and a stray template file would be published as a URL.
+ */
+const pristineShellPath = path.join(ROOT, '.prerender-shell.html');
 
 if (!fs.existsSync(shellPath)) {
   console.error(`[prerender] ${shellPath} not found - run vite build first.`);
   process.exit(1);
 }
 
-const shell = fs.readFileSync(shellPath, 'utf8');
+/**
+ * Where the base template comes from.
+ *
+ * Every page is written from the built shell, including `dist/index.html`. On the
+ * *second* run in the same tree that file is no longer the shell - it is the home
+ * page this script wrote - so using it as the template copies the home copy into
+ * every other page: `npm run prerender` twice and all 128 profile URLs start
+ * serving "Creator profiles, galleries & free previews". The first run stashes the
+ * untouched shell so later runs are idempotent.
+ */
+function resolveShell() {
+  const candidates = [pristineShellPath, shellPath];
+  for (const candidate of candidates) {
+    if (!fs.existsSync(candidate)) continue;
+    const html = fs.readFileSync(candidate, 'utf8');
+    if (/<div id="root"><\/div>/.test(html)) return html;
+  }
+  // Last resort: the built file, which may already have page content in it.
+  console.warn(
+    '[prerender] No pristine SPA shell found - reusing dist/index.html. ' +
+      'Run `vite build` again if the output looks duplicated.',
+  );
+  return fs.readFileSync(shellPath, 'utf8');
+}
+
+const shell = resolveShell();
+fs.writeFileSync(pristineShellPath, shell, 'utf8');
 
 // Where the app sends a visitor when no creator page could be confirmed. Kept in
 // step with components/ProfilePage.tsx.
