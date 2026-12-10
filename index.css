@@ -1,3 +1,15 @@
+/* Tailwind, compiled at build time.
+   ---------------------------------------------------------------------------
+   These utilities used to come from cdn.tailwindcss.com: a script that had to
+   download, parse and *generate* the stylesheet in the browser before any
+   `bg-black` or `text-white` existed. index.css painted the body dark, so what
+   a visitor saw was dark text on a dark page with no layout - the "naked HTML"
+   on every reload. Compiling here means the stylesheet is one cached file
+   requested in <head>, with no external host in the critical path. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ===================================
    FansLeak Design System
    =================================== */
@@ -25,6 +37,27 @@
 
     /* Typography */
     --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+/*
+   Light theme.
+   The palette above is dark and stays the default. These overrides apply when
+   <html> does NOT carry `.dark` - the class the bootstrap script in index.html
+   sets before first paint. Keep them in step with the Tailwind `dark:` variants
+   used in the components; this covers the hand-written classes below, which are
+   not utilities and would otherwise stay dark.
+*/
+:root:not(.dark) {
+    --color-bg-primary: #ffffff;
+    --color-bg-secondary: #f8fafc;
+    --color-bg-card: rgba(255, 255, 255, 0.9);
+    --color-bg-sidebar: #f8fafc;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
+    --color-text-tertiary: #64748b;
+    --color-border: #fecaca;
+    --color-border-light: #fca5a5;
+    color-scheme: light;
+}
+
     --font-size-title: clamp(1.5rem, 5vw, 2rem);
     --font-size-subtitle: clamp(0.875rem, 2vw, 1rem);
     --font-size-body: 1rem;
@@ -84,6 +117,8 @@ body {
     max-width: 600px;
     margin: 0 auto;
     padding: 1.5rem 1rem;
+    /* Inherits the themed body colour, so it is readable in both themes. */
+    color: inherit;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -80,12 +80,12 @@ export const HomePage = ({ showFavoritesOnly }: { showFavoritesOnly?: boolean })
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] font-sans pb-20">
+    <div className="min-h-screen bg-white font-sans pb-20 dark:bg-[#000000]">
       <div className="max-w-[600px] mx-auto px-4 py-6">
 
         {/* Header */}
         <div className="text-center mb-6">
-          <h1 className="text-white text-2xl md:text-3xl font-light tracking-wide">
+          <h1 className="text-slate-900 text-2xl md:text-3xl font-light tracking-wide dark:text-white">
             {showFavoritesOnly ? 'Your Favorites' : 'Latest Cached Updated Artists'}
           </h1>
         </div>
@@ -147,8 +147,8 @@ export const HomePage = ({ showFavoritesOnly }: { showFavoritesOnly?: boolean })
             <div className="w-16 h-16 bg-[#1a1a1a] rounded-full flex items-center justify-center mb-4">
               <span className="text-2xl">🔍</span>
             </div>
-            <h2 className="text-xl text-gray-300 font-medium mb-2">No profiles found</h2>
-            <p className="text-gray-500 max-w-md">
+            <h2 className="text-xl text-slate-700 font-medium mb-2 dark:text-gray-300">No profiles found</h2>
+            <p className="text-slate-500 max-w-md dark:text-gray-500">
               {showFavoritesOnly ? "You haven't favorited any creators yet." : "The directory is currently empty."}
             </p>
           </div>
@@ -296,13 +296,13 @@ const ListCard: React.FC<{ profile: Profile; date: string }> = ({ profile, date 
               </span>
             )}
           </div>
-          <h3 className="text-white font-semibold text-lg md:text-xl mb-1 truncate group-hover:text-red-400 transition-colors">
+          <h3 className="text-slate-900 font-semibold text-lg md:text-xl mb-1 truncate group-hover:text-red-500 transition-colors dark:text-white dark:group-hover:text-red-400">
             {profile.handle.replace('@', '')}
           </h3>
           <p className="text-green-400 text-xs font-semibold mb-0.5">
             ⚡ {lastActive}
           </p>
-          <p className="text-gray-400 text-sm">
+          <p className="text-slate-500 text-sm dark:text-gray-400">
             {date}
           </p>
         </div>

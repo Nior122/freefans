@@ -36,16 +36,37 @@
         }
       })();
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://img.coomer.st" crossorigin />
     <link rel="dns-prefetch" href="https://img.coomer.st" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      /* Theme bootstrap. Runs before first paint, so the page is never drawn in
+         the wrong theme and then corrected - that correction is the flash.
+         Stored preference wins; with nothing stored, follow the OS. */
+      (function () {
+        var theme = 'dark';
+        try {
+          var stored = localStorage.getItem('fa-theme');
+          if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            theme = 'light';
+          }
+        } catch (e) {
+          /* Private mode / blocked storage: dark is the safe default. */
+        }
+        var root = document.documentElement;
+        if (theme === 'light') root.classList.remove('dark');
+        else root.classList.add('dark');
+        root.style.colorScheme = theme;
+      })();
+    </script>
     <style>
-      /* First paint is dark. Every page is near-black, and the prerendered
-         markup is visible until React mounts, so a light default here showed as
-         a white flash on every refresh. Inline so no request can delay it. */
-      html, body { background: #000; color: #fff; }
+      /* Painted from the same decision as the script above, inline, so the
+         colour is right before the stylesheet is even fetched. */
+      html { background: #000; color: #fff; }
+      html:not(.dark) { background: #fff; color: #111; }
       body { font-family: 'Inter', sans-serif; }
       /* Hide scrollbar for Chrome, Safari and Opera */
       .no-scrollbar::-webkit-scrollbar {
@@ -73,7 +94,7 @@
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-  <body class="bg-black text-white antialiased">
+  <body class="bg-white text-slate-900 antialiased transition-colors dark:bg-black dark:text-white">
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

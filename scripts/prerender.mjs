@@ -74,7 +74,16 @@ if (!fs.existsSync(shellPath)) {
  * untouched shell so later runs are idempotent.
  */
 function resolveShell() {
-  const candidates = [pristineShellPath, shellPath];
+  /**
+   * `dist/index.html` first, then the stash.
+   *
+   * Right after `vite build` the built file *is* the pristine shell, and it is
+   * the only copy that reflects the current index.html - preferring a stash left
+   * over from an earlier build serves a stale shell, which is how a change to
+   * index.html silently failed to reach dist/. The stash is the fallback for the
+   * second run in the same tree, where dist/index.html is already a page.
+   */
+  const candidates = [shellPath, pristineShellPath];
   for (const candidate of candidates) {
     if (!fs.existsSync(candidate)) continue;
     const html = fs.readFileSync(candidate, 'utf8');
@@ -162,16 +171,14 @@ function renderShell(meta) {
   /**
    * Paint the right theme before anything renders.
    *
-   * The static markup below is what a visitor sees until React hydrates, and the
-   * shell used to ship light utilities (`bg-gray-50 text-slate-900`) while every
-   * real page is near-black - so first paint was a white page with dark text,
-   * which is the "raw page" flash on every refresh. The shell's own body classes
-   * are dark now; this inline rule means the colour is right even before the
-   * stylesheet arrives, since it cannot itself be slow to load.
+   * Both themes are painted here, keyed off the same `.dark` class the
+   * bootstrap script in index.html sets before first paint. That script is what
+   * makes the theme correct on the very first frame; this rule only makes sure
+   * the colour does not wait for the stylesheet.
    */
   html = html.replace(
     '</head>',
-    '  <style>html,body{background:#000;color:#fff}</style>\n  </head>',
+    '  <style>html{background:#000;color:#fff}html:not(.dark){background:#fff;color:#111}</style>\n  </head>',
   );
 
   // Replace the empty SPA mount point with real, crawlable markup. React takes
