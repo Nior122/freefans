@@ -60,7 +60,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       const profile = record.profile;
       const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
       const canonical = `${siteUrl}/profile/${encodeURIComponent(profile.id)}/`;
-      const title = `${profile.name} (${profile.handle}) — FansLeak`;
+      const title = `${profile.name} (${profile.handle}) — FA`;
       const description = profile.bio.slice(0, 180);
       const html = shellHtml
         .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
