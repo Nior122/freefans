@@ -17,12 +17,42 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   const { request, env } = context;
   let staticResponse: Response | null = null;
   try { staticResponse = env.ASSETS ? await env.ASSETS.fetch(request) : null; } catch { staticResponse = null; }
-  if (!staticResponse?.ok || !siteCmsConfig(env).databaseConfigured) {
+  if (!staticResponse?.ok) {
     return staticResponse || new Response('Sitemap unavailable', { status: 404 });
   }
 
   let xml = await staticResponse.text();
   const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
+
+  /**
+   * The served sitemap is the file the *build* emitted, so every <loc> carries
+   * whatever SITE_URL that build had. A stale build value - typically the
+   * *.pages.dev host left over from before a custom domain - makes every entry
+   * point off-site, which Search Console reports as "URL is not on this site"
+   * and refuses to index. Re-point every entry at the canonical origin actually
+   * configured for this deployment, keeping the path (and any trailing slash)
+   * exactly as built.
+   */
+  xml = xml.replace(/<loc>([^<]*)<\/loc>/g, (match, loc) => {
+    try {
+      const path = new URL(String(loc).trim()).pathname;
+      const rebased = `${siteUrl}${path}`;
+      return `<loc>${escapeXml(rebased)}</loc>`;
+    } catch {
+      return match;
+    }
+  });
+
+  if (!siteCmsConfig(env).databaseConfigured) {
+    return new Response(xml, {
+      status: 200,
+      headers: {
+        'content-type': 'application/xml; charset=utf-8',
+        'content-disposition': 'inline',
+        'cache-control': 'public, max-age=300, stale-while-revalidate=600',
+      },
+    });
+  }
 
   try {
     const records = await loadCmsProfileRecords(env);

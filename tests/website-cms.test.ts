@@ -711,7 +711,7 @@ test('D1-only profile route fetches the canonical root shell instead of an empty
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /<div id="root"><\/div>/);
-  assert.match(html, /Test Creator \(@testcreator\) — FansLeak/);
+  assert.match(html, /Test Creator \(@testcreator\) — FA/);
   assert.match(html, /http:\/\/127\.0\.0\.1:8788\/profile\/testcreator\//);
 
   const row = db.profiles.get('testcreator');

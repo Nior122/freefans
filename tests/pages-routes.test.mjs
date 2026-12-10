@@ -59,6 +59,9 @@ test('_routes.json mirrors the real functions tree', () => {
   if (topLevel.includes('api')) expected.push('/api/*');
   if (topLevel.includes('profile')) expected.push('/profile/*');
   for (const file of topLevel.filter((n) => /\.(ts|js)$/i.test(n))) {
+    // _middleware is not a route: it runs inside the Functions invocation for
+    // whatever `include` already routes there, so it has no entry of its own.
+    if (file.startsWith('_middleware.')) continue;
     // functions/contact-catalogue.json.ts -> /contact-catalogue.json
     expected.push(`/${file.replace(/\.(ts|js)$/i, '')}`);
   }

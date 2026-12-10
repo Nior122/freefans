@@ -86,3 +86,94 @@ test('the verification token can be overridden for a new property', async () => 
   ).trim();
   assert.equal(out, 'abcdef123');
 });
+
+// The sitemap Google fetches is served by functions/sitemap.xml.ts, which wraps
+// the file the *build* emitted. If that build ran with a stale SITE_URL - the
+// *.pages.dev host from before a custom domain - every <loc> points off-site and
+// Search Console refuses the whole sitemap. The function must re-point each entry
+// at the configured origin, keeping the path exactly as built.
+test('the sitemap function rebases every loc onto the configured origin', async () => {
+  const { onRequest } = await import('../functions/sitemap.xml.ts');
+  const stale = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '  <url><loc>https://fansleak.pages.dev/</loc><lastmod>2026-12-10</lastmod></url>',
+    '  <url><loc>https://fansleak.pages.dev/profile/emanuela.ebony/</loc></url>',
+    '  <url><loc>https://fansleak.pages.dev/profile/ebonyashley_/</loc></url>',
+    '</urlset>',
+  ].join('\n');
+
+  const response = await onRequest({
+    request: new Request('https://fans.amateurbae.com/sitemap.xml'),
+    env: {
+      ASSETS: { fetch: async () => new Response(stale, { status: 200 }) },
+      SITE_URL: 'https://fans.amateurbae.com',
+    },
+  });
+
+  const xml = await response.text();
+  assert.equal(response.status, 200);
+  assert.ok(!xml.includes('pages.dev'), `stale host survived:\n${xml}`);
+  assert.ok(xml.includes('<loc>https://fans.amateurbae.com/</loc>'));
+  assert.ok(xml.includes('<loc>https://fans.amateurbae.com/profile/emanuela.ebony/</loc>'));
+  // Underscores and dots must survive rebasing untouched.
+  assert.ok(xml.includes('<loc>https://fans.amateurbae.com/profile/ebonyashley_/</loc>'));
+});
+
+test('the sitemap is still served when the CMS database is not configured', async () => {
+  const { onRequest } = await import('../functions/sitemap.xml.ts');
+  const response = await onRequest({
+    request: new Request('https://fans.amateurbae.com/sitemap.xml'),
+    env: {
+      ASSETS: {
+        fetch: async () =>
+          new Response('<urlset><url><loc>https://old.host/x/</loc></url></urlset>', { status: 200 }),
+      },
+      SITE_URL: 'https://fans.amateurbae.com',
+    },
+  });
+  assert.equal(response.status, 200, 'a sitemap with no database should still be served');
+  assert.ok((await response.text()).includes('https://fans.amateurbae.com/x/'));
+});
+
+// A deployment whose build variable is stale must still serve canonicals on the
+// custom domain: otherwise Google treats the pages.dev copy as canonical.
+test('middleware rewrites the legacy host in HTML to the configured origin', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const html =
+    '<html><head><link rel="canonical" href="https://fansleak.pages.dev/profile/x/" />' +
+    '<meta property="og:url" content="https://fansleak.pages.dev/profile/x/" /></head></html>';
+
+  const response = await onRequest({
+    request: new Request('https://fans.amateurbae.com/profile/x/'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () =>
+      new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }),
+  });
+
+  const body = await response.text();
+  assert.ok(!body.includes('fansleak.pages.dev'), `legacy host survived: ${body}`);
+  assert.ok(body.includes('https://fans.amateurbae.com/profile/x/'));
+});
+
+test('middleware leaves non-HTML and non-200 responses untouched', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const png = 'https://fansleak.pages.dev/x.png';
+  const asImage = await onRequest({
+    request: new Request('https://fans.amateurbae.com/x.png'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () => new Response(png, { status: 200, headers: { 'content-type': 'image/png' } }),
+  });
+  assert.equal(await asImage.text(), png, 'binary assets must pass through byte-for-byte');
+
+  const notFound = await onRequest({
+    request: new Request('https://fans.amateurbae.com/missing/'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () =>
+      new Response('<link rel="canonical" href="https://fansleak.pages.dev/missing/" />', {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      }),
+  });
+  assert.equal(notFound.status, 404);
+});
