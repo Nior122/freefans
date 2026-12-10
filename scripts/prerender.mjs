@@ -159,13 +159,33 @@ function renderShell(meta) {
 
   html = html.replace('</head>', `  ${head}\n  </head>`);
 
+  /**
+   * Paint the right theme before anything renders.
+   *
+   * The static markup below is what a visitor sees until React hydrates, and the
+   * shell used to ship light utilities (`bg-gray-50 text-slate-900`) while every
+   * real page is near-black - so first paint was a white page with dark text,
+   * which is the "raw page" flash on every refresh. The shell's own body classes
+   * are dark now; this inline rule means the colour is right even before the
+   * stylesheet arrives, since it cannot itself be slow to load.
+   */
+  html = html.replace(
+    '</head>',
+    '  <style>html,body{background:#000;color:#fff}</style>\n  </head>',
+  );
+
   // Replace the empty SPA mount point with real, crawlable markup. React takes
-  // over the element on mount, so the static HTML is what a crawler reads and
-  // what a visitor sees before hydration.
+  // over the element on mount, so the static HTML is what a crawler reads.
   if (meta.content) {
+    /**
+     * Fade the static copy in rather than hard-swap it. React replaces this
+     * element wholesale on mount, and without a transition the switch from the
+     * plain prerendered markup to the styled app reads as a flicker.
+     */
     html = html.replace(
       /<body([^>]*)>\s*<div id="root"><\/div>/,
-      (match, attrs) => `<body${attrs}>\n    <div id="root">${meta.content}</div>`,
+      (match, attrs) =>
+        `<body${attrs}>\n    <div id="root"><div class="prerender-content">${meta.content}</div></div>`,
     );
   }
 

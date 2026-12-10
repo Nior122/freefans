@@ -158,3 +158,58 @@ test('the built profile page names its creator, not the directory', () => {
     'dist profile page serves the directory heading instead of the creator',
   );
 });
+
+/**
+ * The flash on every refresh.
+ *
+ * The prerendered markup is what a visitor sees until React mounts. The shell
+ * used to ship light utilities (`bg-gray-50 text-slate-900`) while every real
+ * page is near-black, so first paint was a white page of plain text that
+ * flickered into the app - reproduced on a phone against the live site.
+ *
+ * These assert the three things that make first paint match the app: the body is
+ * dark, the colour is inlined so it does not wait on a stylesheet, and the static
+ * copy fades rather than hard-swapping when React replaces it.
+ */
+test('the built shell paints dark before React mounts', () => {
+  const file = path.join(process.cwd(), 'dist', 'index.html');
+  if (!fs.existsSync(file)) return; // a fresh checkout has no dist/; CI builds first
+  const html = fs.readFileSync(file, 'utf8');
+
+  const bodyClass = (html.match(/<body[^>]*class="([^"]*)"/) || [])[1] || '';
+  assert.match(bodyClass, /\bbg-black\b/, `body must be dark, got class="${bodyClass}"`);
+  assert.ok(!/bg-gray-50|text-slate-900/.test(bodyClass), 'light utility classes flash white');
+
+  // Inline, so the colour does not depend on index.css being fetched first.
+  assert.match(html, /<style>[^<]*html,body\{[^<]*background:#000/, 'no inline dark background');
+
+  // The prerendered copy is wrapped so it can be styled and faded.
+  assert.match(html, /<div id="root"><div class="prerender-content">/);
+});
+
+test('the home page does not show a pagination counter', () => {
+  const source = fs.readFileSync(path.join(process.cwd(), 'components', 'HomePage.tsx'), 'utf8');
+  assert.ok(
+    !/Showing \{/.test(source),
+    'the "Showing 1 - 20 of 132" line is back in components/HomePage.tsx',
+  );
+});
+
+test('the prerendered body carries no light-theme utilities', async () => {
+  const { homeContent, profileContent } = await import('../scripts/lib/prerendered-content.mjs');
+  const profile = readProfiles().find((p) => p.isVisible);
+  const markup = [
+    homeContent({ profiles: [profile], siteName: 'FA', totalProfiles: 1 }),
+    profileContent({
+      profile,
+      siteName: 'FA',
+      subscribeUrl: 'https://t.me/KasiQueenbot',
+      subscribeIsCreator: false,
+      related: [],
+      totalImages: 1,
+    }),
+  ].join('\n');
+  // If the pre-React markup uses white-card utilities it renders as light text on
+  // a black page, which is the same visual bug in a different costume.
+  assert.ok(!/text-slate-900|bg-gray-50|bg-white\b/.test(markup), 'prerendered markup uses light utilities');
+});

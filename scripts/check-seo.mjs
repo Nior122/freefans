@@ -297,6 +297,34 @@ if (!sitemap) {
   }
 }
 
+/**
+ * First paint must be dark.
+ *
+ * Every page in the app is near-black, but the shell used to carry light
+ * utilities (`bg-gray-50 text-slate-900`), and the prerendered markup is visible
+ * until React mounts - so every refresh flashed a white page of bare text before
+ * the app appeared. Colour is set on the body and inlined in a <style>, so it
+ * does not depend on the stylesheet arriving first.
+ */
+const shellHtml = read(path.join(DIST_DIR, 'index.html'));
+if (shellHtml) {
+  const bodyClass = (shellHtml.match(/<body[^>]*class="([^"]*)"/) || [])[1] || '';
+  if (!/\bbg-black\b/.test(bodyClass)) {
+    failures.push(
+      `dist/index.html: <body> is not dark (class="${bodyClass.trim()}"). The prerendered ` +
+        'markup shows until React mounts, so a light body flashes white on every page load.',
+    );
+  }
+  if (!/<style>[^<]*html,body\{[^<]*background:#000/.test(shellHtml)) {
+    failures.push(
+      'dist/index.html: no inline dark background in <head> - the colour then waits on ' +
+        'index.css, which is a request first paint can outrun.',
+    );
+  } else {
+    notes.push('dist/index.html: dark first paint');
+  }
+}
+
 /* 3. robots.txt ------------------------------------------------------------ */
 const robots = read(path.join(DIST_DIR, 'robots.txt')) ?? read(path.join(PUBLIC_DIR, 'robots.txt'));
 
