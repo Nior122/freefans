@@ -296,3 +296,90 @@ test('canonicalOrigin never returns a *.pages.dev origin when a real one exists'
   );
 });
 
+
+/**
+ * The production `*.pages.dev` alias keeps serving a complete copy of the site
+ * after a custom domain is attached, and Cloudflare adds no noindex to it. Two
+ * hosts serving every page means the signals split and Google may keep the alias
+ * as the indexed copy - the exact problem the canonicals were meant to solve.
+ * A permanent, path-preserving redirect is what actually moves it.
+ */
+test('the production pages.dev alias redirects permanently to the custom domain', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+
+  const redirectFor = async (url, env = { SITE_URL: 'https://fans.amateurbae.com' }) => {
+    let nextCalled = false;
+    const response = await onRequest({
+      request: new Request(url),
+      env,
+      next: async () => {
+        nextCalled = true;
+        return new Response('should not be served', { status: 200 });
+      },
+    });
+    return { response, nextCalled };
+  };
+
+  const { response, nextCalled } = await redirectFor('https://fansleak.pages.dev/profile/hannahowo/');
+  assert.equal(response.status, 301, 'the alias must answer with a permanent redirect');
+  assert.equal(
+    response.headers.get('location'),
+    'https://fans.amateurbae.com/profile/hannahowo/',
+    'the path must be preserved, not collapsed onto the homepage',
+  );
+  assert.equal(nextCalled, false, 'the alias must not also serve the page');
+});
+
+test('the alias redirect keeps the query string', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const response = await onRequest({
+    request: new Request('https://fansleak.pages.dev/search/?q=hannahowo&utm_source=x'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () => new Response('nope', { status: 200 }),
+  });
+  assert.equal(response.status, 301);
+  assert.equal(
+    response.headers.get('location'),
+    'https://fans.amateurbae.com/search/?q=hannahowo&utm_source=x',
+  );
+});
+
+test('the redirect never fires for the custom domain, a preview alias, or without a real target', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const passthrough = async (url, env) => {
+    const response = await onRequest({
+      request: new Request(url),
+      env,
+      next: async () => new Response('served', { status: 200, headers: { 'content-type': 'text/plain' } }),
+    });
+    return response;
+  };
+
+  // The custom domain is the destination - redirecting it would loop.
+  const canonical = await passthrough('https://fans.amateurbae.com/profile/x/', {
+    SITE_URL: 'https://fans.amateurbae.com',
+  });
+  assert.equal(canonical.status, 200);
+
+  // A preview deployment must stay usable, or PR previews become dead links.
+  const preview = await passthrough('https://a1b2c3d4.fansleak.pages.dev/profile/x/', {
+    SITE_URL: 'https://fans.amateurbae.com',
+  });
+  assert.equal(preview.status, 200);
+
+  // With no real domain configured the only possible target is another alias,
+  // so the redirect would point off-site: serve the page instead.
+  const unconfigured = await passthrough('https://fansleak.pages.dev/profile/x/', {});
+  assert.equal(unconfigured.status, 200);
+});
+
+test('the retired host can be overridden without a code change', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const response = await onRequest({
+    request: new Request('https://old-project.pages.dev/more/'),
+    env: { SITE_URL: 'https://fans.amateurbae.com', LEGACY_SITE_HOST: 'old-project.pages.dev' },
+    next: async () => new Response('nope', { status: 200 }),
+  });
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('location'), 'https://fans.amateurbae.com/more/');
+});

@@ -30,6 +30,16 @@
  * fix; this keeps the money pages and the sitemap correct in the meantime
  * without putting every page view on the Workers quota.
  *
+ * It also retires the old host: a request for the production `*.pages.dev` alias
+ * is answered with a 301 to the custom domain, path and query preserved. That is
+ * what stops the alias competing with the custom domain as a duplicate copy of
+ * every page - rewriting canonicals tells Google which host to prefer, but a
+ * permanent redirect is what actually moves it. Cloudflare's documented approach
+ * is a Bulk Redirect (see website-cms/CUSTOM-DOMAIN-CUTOVER.md); this covers the
+ * routes that invoke Functions, which is where the pages that rank live. It is
+ * anchored on the request host, so the redirect cannot loop, and preview
+ * aliases (`<hash>.fansleak.pages.dev`) are deliberately left alone.
+ *
  * Scoped deliberately:
  *   - only origins whose host ends in `pages.dev` are rewritten, so no other URL
  *     in the document can be mangled;
@@ -41,7 +51,21 @@ import { canonicalOrigin, isAliasOrigin } from './_lib/siteOrigin';
 
 interface PagesEnv {
   SITE_URL?: string;
+  /** Overrides the retired host, so a renamed project needs no code change. */
+  LEGACY_SITE_HOST?: string;
 }
+
+/**
+ * The production alias of this Pages project.
+ *
+ * Every Pages project has one, it is public, and attaching a custom domain does
+ * not remove it - so without a redirect it serves a complete second copy of the
+ * site that Google is free to index. A `.pages.dev` host has no DNS zone of its
+ * own, so the redirect has to come from the app or from an account-level Bulk
+ * Redirect; `_redirects` cannot express it (Pages rejects a protocol in the
+ * source and it has no notion of the request host).
+ */
+const LEGACY_HOST = 'fansleak.pages.dev';
 
 interface PagesContext {
   request: Request;
@@ -60,14 +84,32 @@ const ALIAS_IN_DOCUMENT = /https:\/\/[a-z0-9-]+\.pages\.dev/gi;
 const REWRITABLE = ['text/html', 'application/xml', 'text/xml'];
 
 export async function onRequest(context: PagesContext): Promise<Response> {
+  const requestUrl = new URL(context.request.url);
+  const siteUrl = canonicalOrigin(context.request.url, context.env.SITE_URL);
+
+  /**
+   * Retire the production alias.
+   *
+   * Guarded three ways: the request host must be exactly the legacy host (so a
+   * preview alias is never redirected), the target must be a real domain (so
+   * the redirect can never point at another alias), and the request must not
+   * already be on that domain - together they make a redirect loop impossible.
+   * The path and query are carried over, so deep links and tracking parameters
+   * survive instead of collapsing onto the homepage, which Google treats as a
+   * soft 404.
+   */
+  const legacyHost = (context.env.LEGACY_SITE_HOST || LEGACY_HOST).trim().toLowerCase();
+  if (requestUrl.hostname.toLowerCase() === legacyHost && !isAliasOrigin(siteUrl)) {
+    const target = new URL(requestUrl.pathname + requestUrl.search, siteUrl);
+    return Response.redirect(target.toString(), 301);
+  }
+
   const response = await context.next();
 
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (!REWRITABLE.some((type) => contentType.includes(type)) || response.status !== 200) {
     return response;
   }
-
-  const siteUrl = canonicalOrigin(context.request.url, context.env.SITE_URL);
 
   // Nothing to do when the canonical origin is itself an alias (a preview build).
   if (isAliasOrigin(siteUrl)) return response;
