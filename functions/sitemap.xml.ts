@@ -1,3 +1,4 @@
+import { canonicalOrigin } from './_lib/siteOrigin';
 import { loadCmsProfileRecords, siteCmsConfig, type SiteCmsEnv } from './_lib/siteCms';
 
 interface PagesContext {
@@ -22,7 +23,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   let xml = await staticResponse.text();
-  const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
+  const siteUrl = canonicalOrigin(request.url, env.SITE_URL);
 
   /**
    * The served sitemap is the file the *build* emitted, so every <loc> carries
@@ -32,6 +33,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
    * and refuses to index. Re-point every entry at the canonical origin actually
    * configured for this deployment, keeping the path (and any trailing slash)
    * exactly as built.
+   *
+   * `env.SITE_URL` is not trusted on its own: a value that is still the
+   * *.pages.dev alias is exactly the failure this is meant to prevent, so the
+   * request origin is used instead in that case (see `canonicalOrigin`).
    */
   xml = xml.replace(/<loc>([^<]*)<\/loc>/g, (match, loc) => {
     try {

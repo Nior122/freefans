@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.prerender-shell.html
 *.local
 
 # Editor directories and files

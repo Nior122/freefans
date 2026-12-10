@@ -156,6 +156,38 @@ test('middleware rewrites the legacy host in HTML to the configured origin', asy
   assert.ok(body.includes('https://fans.amateurbae.com/profile/x/'));
 });
 
+test('middleware rewrites *.pages.dev origins in XML, not just HTML', async () => {
+  // The sitemap is the file Search Console validates the whole property against:
+  // one stale host and it rejects every URL. It used to slip past this filter
+  // because it is not text/html.
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '  <url><loc>https://fansleak.pages.dev/</loc><lastmod>2026-12-10</lastmod></url>',
+    '  <url><loc>https://fansleak.pages.dev/profile/emanuela.ebony/</loc></url>',
+    '</urlset>',
+  ].join('\n');
+
+  const response = await onRequest({
+    request: new Request('https://fans.amateurbae.com/sitemap.xml'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () =>
+      new Response(xml, {
+        status: 200,
+        headers: { 'content-type': 'application/xml; charset=utf-8' },
+      }),
+  });
+
+  const body = await response.text();
+  assert.equal(response.status, 200);
+  assert.ok(!body.includes('pages.dev'), `stale host survived:\n${body}`);
+  // Only the host is rewritten: the document is otherwise byte-identical, so
+  // escaping, ordering and lastmod date are preserved exactly as built.
+  assert.equal(body, xml.replaceAll('https://fansleak.pages.dev', 'https://fans.amateurbae.com'));
+  assert.ok(body.includes('<loc>https://fans.amateurbae.com/profile/emanuela.ebony/</loc>'));
+});
+
 test('middleware leaves non-HTML and non-200 responses untouched', async () => {
   const { onRequest } = await import('../functions/_middleware.ts');
   const png = 'https://fansleak.pages.dev/x.png';
@@ -177,3 +209,28 @@ test('middleware leaves non-HTML and non-200 responses untouched', async () => {
   });
   assert.equal(notFound.status, 404);
 });
+
+// `SITE_URL` is set by hand, so it is the value most likely to be wrong. A value
+// that is itself a *.pages.dev alias must never win over the real domain the
+// request arrived on - otherwise the safety net reinforces the bug it exists to
+// catch.
+test('canonicalOrigin never returns a *.pages.dev origin when a real one exists', async () => {
+  const { canonicalOrigin } = await import('../functions/_lib/siteOrigin.ts');
+  const profileUrl = 'https://fansleak.pages.dev/profile/x/';
+  const customUrl = 'https://fans.amateurbae.com/profile/x/';
+  const staleAlias = 'https://fansleak.pages.dev';
+
+  assert.equal(canonicalOrigin(customUrl, staleAlias), 'https://fans.amateurbae.com');
+  assert.equal(canonicalOrigin(profileUrl, staleAlias), staleAlias);
+  // A configured real domain is the declared intent and wins over the host the
+  // visitor happens to use (apex vs www must not each self-canonicalise).
+  assert.equal(
+    canonicalOrigin('https://www.amateurbae.com/x/', 'https://fans.amateurbae.com/'),
+    'https://fans.amateurbae.com',
+  );
+  assert.equal(
+    canonicalOrigin('http://localhost:8788/x/', 'https://fans.amateurbae.com'),
+    'https://fans.amateurbae.com',
+  );
+});
+

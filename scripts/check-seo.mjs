@@ -148,6 +148,9 @@ if (!sitemap) {
   const missingHeading = [];
   const missingLinks = [];
   const missingRating = [];
+  /** Profile pages whose body does not name the profile it is supposed to be. */
+  const wrongProfileBody = [];
+  const bodySignatures = new Map();
 
   for (const loc of locs) {
     const routePath = loc.slice(siteUrl.length) || '/';
@@ -176,7 +179,54 @@ if (!sitemap) {
     if (!/<meta name="rating" content="adult"/.test(html)) {
       missingRating.push(relative);
     }
+
+    /**
+     * A /profile/ page must actually describe that profile. Every other check
+     * here passes when a profile page serves the shared directory copy - an
+     * <h1>, links and text are all present - so identical profile bodies went
+     * unnoticed. This is the same failure that made every profile URL one page
+     * in Google's eyes.
+     */
+    if (!/^\/profile\//.test(routePath)) continue;
+    const pageTitle = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+    const pageName = pageTitle.split(' — ')[0].trim();
+    const h1 = (body.match(/<h1[^>]*>([^<]*)<\/h1>/) || [])[1] || '';
+    const decoded = (value) =>
+      value
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&#39;/g, "'")
+        .replace(/&quot;/g, '"')
+        .trim();
+    // <title> is ASCII-folded by sanitizeText (emoji and non-Latin bytes are
+    // dropped for search-result budgets), while the <h1> is not, so compare on
+    // the same footing instead of demanding a byte match.
+    const comparable = (value) =>
+      decoded(value)
+        .normalize('NFKD')
+        .replace(/[^\x20-\x7E]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
+    if (!pageName || comparable(h1) !== comparable(pageName)) {
+      wrongProfileBody.push(`${relative} -> <h1> is "${decoded(h1)}", page is "${decoded(pageName)}"`);
+    }
+    bodySignatures.set(relative, text);
   }
+
+  /**
+   * Identical text on many profile URLs means the prerender wrote one page into
+   * all of them (see scripts/prerender.mjs - it has to reuse the untouched SPA
+   * shell for this reason). Allow a little slack for creators who genuinely share
+   * a bio, but 128 identical pages is a bug, not a coincidence.
+   */
+  const bySignature = new Map();
+  for (const text of bodySignatures.values()) {
+    bySignature.set(text, (bySignature.get(text) || 0) + 1);
+  }
+  const duplicated = [...bySignature.entries()].filter(([, count]) => count > 3);
 
   if (shellPages.length) {
     failures.push(
@@ -202,7 +252,29 @@ if (!sitemap) {
         `(e.g. ${missingRating.slice(0, 3).join(', ')}). Google requires the explicit label on adult pages.`
     );
   }
-  if (!shellPages.length && !missingHeading.length && !missingLinks.length && !missingRating.length) {
+  if (wrongProfileBody.length) {
+    failures.push(
+      `prerender: ${wrongProfileBody.length} profile page(s) do not describe the profile they are served for ` +
+        `(e.g. ${wrongProfileBody.slice(0, 3).join('; ')}). A profile page that serves the directory ` +
+        'copy is one page duplicated across the sitemap, which Google will not rank.',
+    );
+  }
+  if (duplicated.length) {
+    const [text, count] = duplicated[0];
+    failures.push(
+      `prerender: ${duplicated.length} block(s) of identical body text across ${count} URL(s), e.g. one used by ` +
+        `${count} pages starting "${text.slice(0, 60)}". Prerendering is not idempotent - usually ` +
+        'scripts/prerender.mjs was run twice against the same dist/ and used the home page as its template.',
+    );
+  }
+  if (
+    !shellPages.length &&
+    !missingHeading.length &&
+    !missingLinks.length &&
+    !missingRating.length &&
+    !wrongProfileBody.length &&
+    !duplicated.length
+  ) {
     notes.push(
       `prerender: ${locs.length} pages have real content, an <h1>, internal links and the adult rating label`,
     );
