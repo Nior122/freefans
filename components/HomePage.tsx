@@ -85,12 +85,9 @@ export const HomePage = ({ showFavoritesOnly }: { showFavoritesOnly?: boolean })
 
         {/* Header */}
         <div className="text-center mb-6">
-          <h1 className="text-white text-2xl md:text-3xl font-light tracking-wide mb-2">
+          <h1 className="text-white text-2xl md:text-3xl font-light tracking-wide">
             {showFavoritesOnly ? 'Your Favorites' : 'Latest Cached Updated Artists'}
           </h1>
-          <p className="text-gray-400 text-sm">
-            Showing {startIndex + 1} - {endIndex} of {totalItems}
-          </p>
         </div>
 
         <AdvertSlot placement="home_top" className="mb-6" limit={1} />

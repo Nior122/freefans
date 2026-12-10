@@ -67,6 +67,40 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* ===================================
+   Prerendered content
+   ===================================
+   Every route ships real markup inside #root so crawlers see content without
+   running the bundle (see scripts/prerender.mjs). That markup is visible until
+   React mounts and replaces the whole element, so:
+     - the body colour here wins over the shell's light utilities (the white
+       flash on every refresh was first paint landing on those utilities);
+     - the content is centred like the app, or the prerendered copy snaps
+       full-width before React corrects it;
+     - it fades in instead of appearing as bare un-styled text.
+   The shell also inlines the background colour, because this stylesheet is one
+   more request that first paint can outrun. */
+.prerender-content {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .prerender-content {
+        animation: prerender-in 180ms ease-out;
+    }
+}
+
+@keyframes prerender-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
 /* Discourage casual saving and long-press media callouts. */
 img,
 video,
