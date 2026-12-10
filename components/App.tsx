@@ -29,10 +29,9 @@ const Navbar = () => {
     <>
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-black border-b border-red-900/50 px-4 py-3 flex items-center justify-between">
-        <Link to="/" aria-label="FansLeak home" className="flex items-center gap-2">
-          <img src="/logo.svg" alt="FansLeak logo" width="28" height="28" className="h-7 w-7" />
+        <Link to="/" aria-label="FA home" className="flex items-center gap-2">
           <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-400">
-            FansLeak
+            FA
           </span>
         </Link>
         <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-red-500">
@@ -48,10 +47,9 @@ const Navbar = () => {
       `}>
         <div className="flex flex-col h-full">
           <div className="p-6 hidden md:block">
-            <Link to="/" aria-label="FansLeak home" className="flex items-center gap-2.5">
-              <img src="/logo.svg" alt="FansLeak logo" width="32" height="32" className="h-8 w-8" />
+            <Link to="/" aria-label="FA home" className="flex items-center gap-2.5">
               <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-400">
-                FansLeak
+                FA
               </span>
             </Link>
           </div>

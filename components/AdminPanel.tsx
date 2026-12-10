@@ -536,12 +536,12 @@ export const AdminPanel = () => {
 
         if (!/^[a-z0-9][a-z0-9._-]{1,63}$/.test(profile.id) || RESERVED_IDS.has(profile.id)) {
           failed += 1;
-          updateItem(index, { status: 'failed', profileName: profile.name, mediaCount: profile.images.length, message: `Scraped profile ID “${profile.id || 'unknown'}” is not a valid FansLeak profile slug.` });
+          updateItem(index, { status: 'failed', profileName: profile.name, mediaCount: profile.images.length, message: `Scraped profile ID “${profile.id || 'unknown'}” is not a valid FA profile slug.` });
           continue;
         }
         if (knownProfileIds.has(profile.id)) {
           skipped += 1;
-          updateItem(index, { status: 'skipped', profileId: profile.id, profileName: profile.name, mediaCount: profile.images.length, message: 'Already exists on FansLeak — skipped without changes.' });
+          updateItem(index, { status: 'skipped', profileId: profile.id, profileName: profile.name, mediaCount: profile.images.length, message: 'Already exists on FA — skipped without changes.' });
           continue;
         }
         if (!profile.images.length) {
@@ -749,7 +749,7 @@ export const AdminPanel = () => {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <button onClick={() => startCreateProfile()} className={`${panelCls} p-6 text-left transition hover:border-red-500/50`}>
-          <Plus className="text-red-400" size={26} /><h3 className="mt-4 text-lg font-black text-white">New profile</h3><p className="mt-1 text-sm text-gray-500">Create a profile using the normal FansLeak fields, media, tags and stats.</p>
+          <Plus className="text-red-400" size={26} /><h3 className="mt-4 text-lg font-black text-white">New profile</h3><p className="mt-1 text-sm text-gray-500">Create a profile using the normal FA fields, media, tags and stats.</p>
         </button>
         <button onClick={() => setActiveTab('scraper')} className={`${panelCls} p-6 text-left transition hover:border-red-500/50`}>
           <Wand2 className="text-red-400" size={26} /><h3 className="mt-4 text-lg font-black text-white">Scrape a URL</h3><p className="mt-1 text-sm text-gray-500">Import authorized Coomer, webpage, or direct media URLs into a reviewable draft.</p>
@@ -1073,7 +1073,7 @@ export const AdminPanel = () => {
           </section>
 
           <section className={`${panelCls} space-y-4 p-6`}>
-            <div className="flex items-center gap-3"><FileJson className="text-red-400" size={22} /><div><h3 className="font-black text-white">Import profile JSON</h3><p className="text-sm text-gray-500">Paste a complete FansLeak Profile JSON or a batch media object.</p></div></div>
+            <div className="flex items-center gap-3"><FileJson className="text-red-400" size={22} /><div><h3 className="font-black text-white">Import profile JSON</h3><p className="text-sm text-gray-500">Paste a complete FA Profile JSON or a batch media object.</p></div></div>
             <textarea value={importJsonText} onChange={e => setImportJsonText(e.target.value)} className={`${inputCls} min-h-40 font-mono text-xs`} placeholder='{"id":"creator","name":"Creator","bio":"...","images":[...]}' />
             <label className={`${buttonCls} w-full cursor-pointer border border-white/10 text-gray-200 hover:bg-white/5`}>
               <Upload size={16} /> Load JSON file
@@ -1088,7 +1088,7 @@ export const AdminPanel = () => {
             <div className="flex h-full min-h-[620px] flex-col items-center justify-center text-center text-gray-600">
               <Wand2 size={54} className="mb-4 opacity-30" />
               <h3 className="text-lg font-black uppercase tracking-wide text-gray-400">Waiting for a source URL</h3>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed">Scraped information will appear here as a draft using the existing FansLeak profile standard: slug, handle, bio, avatar, hero, category, tags, stats, and locked media previews.</p>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed">Scraped information will appear here as a draft using the existing FA profile standard: slug, handle, bio, avatar, hero, category, tags, stats, and locked media previews.</p>
             </div>
           ) : (
             <div className="space-y-5">
@@ -1322,7 +1322,7 @@ export const AdminPanel = () => {
           <h2 className="text-xl font-black text-white">Cloudflare Pages setup order</h2>
           <ol className="mt-4 list-decimal space-y-3 pl-6 text-sm leading-relaxed text-gray-400">
             <li>Create a <strong className="text-white">new D1 database</strong> named <span className="font-mono text-red-300">fansleak-site-cms</span>. Do not use or modify the Telegram bot database.</li>
-            <li>In the FansLeak Pages project, open <strong className="text-white">Settings → Bindings → D1 database</strong>. Add binding name <span className="font-mono text-red-300">SITE_DB</span> for Production (and Preview if wanted).</li>
+            <li>In the FA Pages project, open <strong className="text-white">Settings → Bindings → D1 database</strong>. Add binding name <span className="font-mono text-red-300">SITE_DB</span> for Production (and Preview if wanted).</li>
             <li>Optionally run <span className="font-mono text-red-300">website-cms/schema.sql</span> in D1 Console. The Pages Functions also create these tables automatically on first use.</li>
             <li>Add the secrets below under <strong className="text-white">Pages → Settings → Environment variables</strong>.</li>
             <li>Retry/redeploy the latest Pages deployment, then sign in here with the new username and password.</li>
@@ -1357,7 +1357,7 @@ export const AdminPanel = () => {
       <div className="flex min-h-screen items-center justify-center bg-[#070709] px-4 py-10 text-white">
         <div className="w-full max-w-md">
           <div className="mb-6 text-center">
-            <img src="/logo.svg" alt="FansLeak" className="mx-auto h-14 w-14" />
+            
             <h1 className="mt-4 text-3xl font-black">Website Admin</h1>
           </div>
 
@@ -1378,7 +1378,7 @@ export const AdminPanel = () => {
             <Field label="Admin password"><input type="password" autoComplete="current-password" value={passwordInput} onChange={e => setPasswordInput(e.target.value)} className={inputCls} required /></Field>
             <button disabled={loginBusy} className={`${buttonCls} w-full bg-red-600 text-white hover:bg-red-500`}>{loginBusy ? <Loader2 className="animate-spin" size={17} /> : <Lock size={17} />} Sign in securely</button>
           </form>
-          <p className="mt-5 text-center text-sm text-gray-600"><Link to="/" className="hover:text-white">← Return to FansLeak</Link></p>
+          <p className="mt-5 text-center text-sm text-gray-600"><Link to="/" className="hover:text-white">← Return to FA</Link></p>
         </div>
       </div>
     );
@@ -1397,8 +1397,8 @@ export const AdminPanel = () => {
       <div className="mx-auto max-w-[1500px]">
         <header className={`${panelCls} flex flex-wrap items-center justify-between gap-4 p-5`}>
           <div className="flex items-center gap-4">
-            <img src="/logo.svg" alt="FansLeak" className="h-12 w-12" />
-            <div><p className="text-[11px] font-black uppercase tracking-[0.22em] text-red-400">FansLeak Control Center</p><h1 className="mt-1 text-2xl font-black">Website Admin Panel</h1><p className="text-sm text-gray-500">Signed in as {session.username} · Bot unchanged</p></div>
+            
+            <div><p className="text-[11px] font-black uppercase tracking-[0.22em] text-red-400">FA Control Center</p><h1 className="mt-1 text-2xl font-black">Website Admin Panel</h1><p className="text-sm text-gray-500">Signed in as {session.username} · Bot unchanged</p></div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/" className={`${buttonCls} border border-white/10 text-gray-200 hover:bg-white/5`}><Eye size={16} /> View website</Link>

@@ -72,7 +72,9 @@ test('an unset SITE_URL warns instead of falling back silently', async () => {
     ['--input-type=module', '-e', "import {resolveSiteUrl} from './scripts/lib/site.mjs'; console.log(resolveSiteUrl());"],
     { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
-  assert.equal(out.trim(), 'https://fansleak.pages.dev');
+  // The fallback is the custom subdomain now: pages.dev is only the redirect
+  // source after cutover, so emitting it as canonical would be wrong.
+  assert.equal(out.trim(), 'https://fans.amateurbae.com');
 });
 
 test('the verification token can be overridden for a new property', async () => {
