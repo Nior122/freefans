@@ -74,7 +74,14 @@ export async function onRequest(context: PagesContext): Promise<Response> {
 
   const document = await response.text();
   const rewritten = document.replace(ALIAS_IN_DOCUMENT, siteUrl);
-  if (rewritten === document) return response;
+  if (rewritten === document) {
+    // The body has already been read, so the original response cannot be
+    // returned - its stream is disturbed and Pages fails to pipe it, turning
+    // every page that needed no rewrite into a 500. Rebuild it from the text we
+    // hold. Only the rewrite path used to do this, so a correctly configured
+    // deployment (nothing to rewrite) broke every route on the quota.
+    return new Response(document, { status: response.status, headers: response.headers });
+  }
 
   const headers = new Headers(response.headers);
   // The body changed, so any length/etag from the asset response is now wrong.

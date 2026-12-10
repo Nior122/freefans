@@ -188,6 +188,68 @@ test('middleware rewrites *.pages.dev origins in XML, not just HTML', async () =
   assert.ok(body.includes('<loc>https://fans.amateurbae.com/profile/emanuela.ebony/</loc>'));
 });
 
+/**
+ * Pages reads the handler's response body once more after the middleware chain
+ * (`cloneResponse` in its template) to hand it to the client. A middleware that
+ * has consumed the body and then returns the original response makes that second
+ * read throw "This ReadableStream is disturbed and cannot be used as a body", so
+ * the request 500s. That is not hypothetical: it took out every `/profile/*` and
+ * `/sitemap.xml` request in production as soon as the deployment was configured
+ * correctly and there was nothing left to rewrite.
+ *
+ * Every response a middleware can return has to survive being read again.
+ */
+async function assertBodyIsReusable(response) {
+  assert.ok(response.body, 'the response has no body to read');
+  // Pages clones the body by passing it to a new Response; this throws exactly
+  // like production did when the stream was already consumed.
+  let clone;
+  assert.doesNotThrow(() => {
+    clone = new Response(response.body, response);
+  }, 'the response body was already read - Pages cannot pipe it, and the route 500s');
+  assert.ok(typeof (await new Response(clone.body).text()) === 'string');
+}
+
+test('middleware responses can be read again after it returns', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const clean =
+    '<html><head><link rel="canonical" href="https://fans.amateurbae.com/profile/x/" /></head></html>';
+
+  // Nothing to rewrite - the case that broke in production.
+  const unchanged = await onRequest({
+    request: new Request('https://fans.amateurbae.com/profile/x/'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () =>
+      new Response(clean, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }),
+  });
+  assert.equal(await new Response(unchanged.body).text(), clean);
+  await assertBodyIsReusable(
+    await onRequest({
+      request: new Request('https://fans.amateurbae.com/profile/x/'),
+      env: { SITE_URL: 'https://fans.amateurbae.com' },
+      next: async () =>
+        new Response(clean, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }),
+    }),
+  );
+
+  // Passed through untouched (not a rewritable type).
+  const passthrough = await onRequest({
+    request: new Request('https://fans.amateurbae.com/x.png'),
+    env: { SITE_URL: 'https://fans.amateurbae.com' },
+    next: async () => new Response('binary', { status: 200, headers: { 'content-type': 'image/png' } }),
+  });
+  assert.equal(await new Response(passthrough.body).text(), 'binary');
+
+  // Preview deployment: canonical origin is itself an alias, so no rewriting.
+  const preview = await onRequest({
+    request: new Request('https://abc123.fansleak.pages.dev/profile/x/'),
+    env: {},
+    next: async () =>
+      new Response(clean, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }),
+  });
+  assert.equal(await new Response(preview.body).text(), clean);
+});
+
 test('middleware leaves non-HTML and non-200 responses untouched', async () => {
   const { onRequest } = await import('../functions/_middleware.ts');
   const png = 'https://fansleak.pages.dev/x.png';
