@@ -283,8 +283,9 @@ function siteOrigins(e: Env): string[] {
     if (!cleaned) return;
     try { origins.add(new URL(cleaned).origin); } catch { /* ignore malformed values */ }
   };
-  add(e.SITE_URL || "https://fansleak.pages.dev");
+  add(e.SITE_URL || "https://fans.amateurbae.com");
   add("https://fansleak.pages.dev");
+  add("https://fans.amateurbae.com");
   for (const extra of (e.PUBLIC_ALLOWED_ORIGINS || "").split(",")) add(extra);
   return [...origins];
 }
@@ -294,7 +295,7 @@ function publicCorsHeaders(e: Env, request: Request, extra: Record<string, strin
   const origin = request.headers.get("origin") || "";
   const allowed = siteOrigins(e);
   if (origin && allowed.includes(origin)) headers["access-control-allow-origin"] = origin;
-  else headers["access-control-allow-origin"] = allowed[0] || "https://fansleak.pages.dev";
+  else headers["access-control-allow-origin"] = allowed[0] || "https://fans.amateurbae.com";
   headers["vary"] = "origin";
   return headers;
 }
@@ -660,7 +661,7 @@ async function sendLanguagePicker(e: Env, chat: string | number) {
 // Plain AI chat replies (which have no workflow action buttons of their own)
 // always carry the two customer navigation buttons.
 function customerNavKeyboard(e: Env, language: LanguageCode = "en") {
-  const siteUrl = (e.SITE_URL || "https://fansleak.pages.dev").replace(/\/$/, "");
+  const siteUrl = (e.SITE_URL || "https://fans.amateurbae.com").replace(/\/$/, "");
   return {
     inline_keyboard: [
       [{ text: tr(language, "viewWebsite"), url: siteUrl }],
@@ -680,7 +681,7 @@ function persistentStartKeyboard(language: LanguageCode = "en") {
   };
 }
 async function fetchPublicCatalogue(e: Env): Promise<Profile[]> {
-  const r = await fetch(`${(e.SITE_URL || "https://fansleak.pages.dev").replace(/\/$/, "")}/contact-catalogue.json`, { signal: AbortSignal.timeout(5000) });
+  const r = await fetch(`${(e.SITE_URL || "https://fans.amateurbae.com").replace(/\/$/, "")}/contact-catalogue.json`, { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error("profile catalogue unavailable");
   const j = await r.json() as { profiles?: Profile[] };
   if (!Array.isArray(j.profiles)) throw new Error("invalid catalogue");
@@ -2019,7 +2020,7 @@ async function handleAdminAssistant(e: Env, m: Msg, rawText: string, voiceReply:
 
 async function servicesMenu(e: Env, chat: string | number) {
   const language = await customerLanguageForChat(e, chat);
-  const siteUrl = (e.SITE_URL || "https://fansleak.pages.dev").replace(/\/$/, "");
+  const siteUrl = (e.SITE_URL || "https://fans.amateurbae.com").replace(/\/$/, "");
   return say(e, chat, tr(language, "servicesMenu"), {
     inline_keyboard: [
       [{ text: tr(language, "visitWebsite"), url: siteUrl }],
@@ -2547,7 +2548,7 @@ async function message(e: Env, m: Msg) {
       return say(e, chat, "Welcome back. Open /admin for the Admin Desk or /profiles to view and search website profiles.");
     }
     const language = await customerLanguage(e, user, chat);
-    const siteUrl = (e.SITE_URL || "https://fansleak.pages.dev").replace(/\/$/, "");
+    const siteUrl = (e.SITE_URL || "https://fans.amateurbae.com").replace(/\/$/, "");
     await say(e, chat, tr(language, "plainWelcome"), {
       inline_keyboard: [
         [{ text: tr(language, "websitePhotoPreviews"), url: siteUrl }],
@@ -2566,7 +2567,7 @@ async function message(e: Env, m: Msg) {
   if (t === "/creators" || /^\/profiles(?:\s|$)/i.test(t)) {
     if (user !== e.ADMIN_TELEGRAM_ID) {
       const language = await customerLanguage(e, user, chat);
-      const siteUrl = (e.SITE_URL || "https://fansleak.pages.dev").replace(/\/$/, "");
+      const siteUrl = (e.SITE_URL || "https://fans.amateurbae.com").replace(/\/$/, "");
       return say(e, chat, tr(language, "profilesOnWebsite", { siteUrl }));
     }
     if (chat !== user) return say(e, chat, "Open the private Admin Desk chat to view profiles. Nothing was changed or sent.");

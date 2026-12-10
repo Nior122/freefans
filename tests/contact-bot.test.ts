@@ -144,7 +144,7 @@ function createTestEnv(db: any, options: { failTelegramMethods?: Set<string>; fa
     SERVICE_PRODUCT_ID: 'x19128f988',
     PAYMENT_PROVIDER: 'selar',
     PAYMENT_METHODS: 'selar',
-    SITE_URL: 'https://fansleak.pages.dev'
+    SITE_URL: 'https://fans.amateurbae.com'
   };
 
   const cleanup = () => {
@@ -273,7 +273,7 @@ test('Direct /start opens Annie welcome, service menu, and channel checkout usin
     assert.ok(welcomeText.includes('Go to our website and see hot photo previews. Look at sexy girls with perfect bodies and naughty poses. These photos are fire and will make you hard. Only photos. No videos.💋'));
     assert.ok(welcomeText.includes('Want the real hot stuff? Join our Telegram channel right now. You get all the OnlyFans videos, fresh leaks, dirty chats, full videos, and new nasty drops every day. This is where it gets wild and addictive.🔞'));
     const welcomeButtons = (welcome?.data.reply_markup as any)?.inline_keyboard?.flat() || [];
-    assert.ok(welcomeButtons.some((b: any) => b.text === '📸 Website Photo Previews' && b.url === 'https://fansleak.pages.dev'));
+    assert.ok(welcomeButtons.some((b: any) => b.text === '📸 Website Photo Previews' && b.url === 'https://fans.amateurbae.com'));
     assert.ok(welcomeButtons.some((b: any) => b.text === '🔥 Telegram Channel' && b.callback_data === 'services:join'));
 
     // The persistent reply keyboard is set by a short follow-up so the
@@ -296,7 +296,7 @@ test('Direct /start opens Annie welcome, service menu, and channel checkout usin
     const menu = messagesTo(sentTelegramMessages, '6101').at(-1);
     assert.match(String(menu?.data.text), /photos only — no videos/i);
     assert.match(String(menu?.data.text), /authorised content shared with permission/i);
-    assert.ok((menu?.data.reply_markup as any)?.inline_keyboard?.flat().some((b: any) => b.text === '📸 Visit the website ✨' && b.url === 'https://fansleak.pages.dev'));
+    assert.ok((menu?.data.reply_markup as any)?.inline_keyboard?.flat().some((b: any) => b.text === '📸 Visit the website ✨' && b.url === 'https://fans.amateurbae.com'));
     assert.ok((menu?.data.reply_markup as any)?.inline_keyboard?.flat().some((b: any) => b.callback_data === 'services:join'));
 
     await tgPost(env, callbackFrom(6101, 'services:join', 'services-join'));
@@ -1396,7 +1396,7 @@ test('A blocked customer chat cannot roll back admin payment verification', asyn
     SELAR_PRODUCT_ID: 'j977zh71q8',
     PAYMENT_PROVIDER: 'selar',
     PAYMENT_METHODS: 'selar',
-    SITE_URL: 'https://fansleak.pages.dev'
+    SITE_URL: 'https://fans.amateurbae.com'
   };
   try {
     const reqId = crypto.randomUUID();
@@ -1428,7 +1428,7 @@ test('AI support output is HTML-escaped before it is sent to customers', async (
     // A plain AI chat reply (no workflow buttons of its own) carries the
     // website/channel navigation buttons.
     const aiButtons = ((reply.data.reply_markup as any)?.inline_keyboard || []).flat();
-    assert.ok(aiButtons.some((b: any) => b.text === '📸 View website' && b.url === 'https://fansleak.pages.dev'));
+    assert.ok(aiButtons.some((b: any) => b.text === '📸 View website' && b.url === 'https://fans.amateurbae.com'));
     assert.ok(aiButtons.some((b: any) => b.text === '🔥 Telegram Channel' && b.callback_data === 'services:join'));
   } finally {
     cleanup();

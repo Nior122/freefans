@@ -136,8 +136,8 @@ export const MorePage = () => {
       </div>
       
       <div className="mt-8 text-center text-xs text-gray-600">
-        <p>FansLeak v1.0.0</p>
-        <p>© 2026 FansLeak</p>
+        <p>FA v1.0.0</p>
+        <p>© 2026 FA</p>
       </div>
     </div>
   );

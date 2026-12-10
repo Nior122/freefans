@@ -10,7 +10,11 @@ export const MOCK_DATA_FILE = path.join(ROOT, 'services', 'mockData.tsx');
 export const PUBLIC_DIR = path.join(ROOT, 'public');
 export const DIST_DIR = path.join(ROOT, 'dist');
 
-export const DEFAULT_SITE_URL = 'https://fansleak.pages.dev';
+/**
+ * Fallback origin. The site is served on the custom subdomain; pages.dev remains
+ * reachable only as the redirect source, so it must never be the canonical host.
+ */
+export const DEFAULT_SITE_URL = 'https://fans.amateurbae.com';
 
 /**
  * Google Search Console verification token.
@@ -26,7 +30,7 @@ export const DEFAULT_SITE_URL = 'https://fansleak.pages.dev';
 export const VERIFICATION_TOKEN =
   (process.env.GOOGLE_SITE_VERIFICATION || '').trim() ||
   'W8NUKGvl4cHSmctRzfmeO4Gw1zYinIrgFafJi_mMNa0';
-export const SITE_NAME = 'FansLeak';
+export const SITE_NAME = 'FA';
 export const DEFAULT_OG_IMAGE = '/og-image.png';
 
 /**

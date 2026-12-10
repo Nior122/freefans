@@ -190,7 +190,7 @@ function subscribeTarget(profile) {
 
 const homeUrl = absoluteUrl(siteUrl, '/');
 const homeDescription =
-  'Browse creator profiles, photo galleries and exclusive free previews on FansLeak. ' +
+  `Browse creator profiles, photo galleries and exclusive free previews on ${SITE_NAME}. ` +
   'Discover trending creators and new profiles daily.';
 
 /* Home ------------------------------------------------------------------- */
@@ -231,7 +231,11 @@ writePage('index.html', {
         itemListElement: profiles.map((profile, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          name: sanitizeText(profile.name || profile.id, 60),
+          name:
+            sanitizeText(profile.name, 60) ||
+            sanitizeText(String(profile.handle || '').replace(/^@/, ''), 60) ||
+            sanitizeText(profile.id, 60) ||
+            'Creator',
           url: absoluteUrl(siteUrl, `/profile/${profile.id}`),
         })),
       },
@@ -246,21 +250,23 @@ const staticPages = [
     url: '/search',
     title: `Search creator profiles — ${SITE_NAME}`,
     description:
-      'Search creator profiles by name, handle or hashtag on FansLeak and open any gallery instantly.',
+      `Search creator profiles by name, handle or hashtag on ${SITE_NAME} and open any gallery instantly.`,
   },
   {
     dir: 'hashtags',
     url: '/hashtags',
     title: `Creator hashtags & categories — ${SITE_NAME}`,
     description:
-      'Browse FansLeak creators by hashtag and category: premium, cosplay, latina, gothic, fitness and more.',
+      `Browse ${SITE_NAME} creators by hashtag and category: premium, cosplay, latina, gothic, fitness and more.`,
   },
   {
     dir: 'more',
     url: '/more',
-    title: `More — ${SITE_NAME}`,
+    // With a two-letter brand, "More — FA" is under the 10-character minimum and
+    // says nothing to a searcher; describe the page instead of the nav label.
+    title: `About ${SITE_NAME} — creator directory & how it works`,
     description:
-      'About FansLeak, support links and extra pages - how to browse creator profiles, ' +
+      `About ${SITE_NAME}, support links and extra pages - how to browse creator profiles, ` +
       'use search and hashtags, and save favourites.',
   },
 ];
@@ -367,7 +373,7 @@ for (const page of [
 writePage('404.html', {
   content: notFoundContent({ siteName: SITE_NAME }),
   title: `Page not found — ${SITE_NAME}`,
-  description: 'This page does not exist on FansLeak.',
+  description: `This page does not exist on ${SITE_NAME}.`,
   noindex: true,
 });
 
