@@ -8,7 +8,7 @@ const SimpleProfileCard: React.FC<{ profile: Profile }> = ({ profile }) => (
   <Link to={`/profile/${profile.id}/`} className="flex items-center gap-4 p-4 bg-[#0a0a0a] rounded-xl border border-red-900/30 hover:border-red-700/50 hover:bg-[#110000] transition-all">
     <img src={profile.avatarUrl} alt={profile.name} className="w-12 h-12 rounded-full object-cover" />
     <div className="flex-1 min-w-0">
-      <h3 className="font-bold text-white truncate">{profile.name}</h3>
+      <h3 className="font-bold text-slate-900 truncate dark:text-white">{profile.name}</h3>
       <p className="text-sm text-gray-500 truncate">{profile.handle}</p>
     </div>
     <ChevronRight size={20} className="text-red-700" />
@@ -30,8 +30,8 @@ export const SearchPage = () => {
   }, [profiles, query]);
 
   return (
-    <div className="min-h-screen bg-black max-w-2xl mx-auto px-4 py-6 pb-24">
-      <h1 className="text-2xl font-bold mb-6 text-white">Search</h1>
+    <div className="min-h-screen bg-white max-w-2xl mx-auto px-4 py-6 pb-24 dark:bg-black">
+      <h1 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">Search</h1>
       
       <div className="relative mb-8">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-red-700" size={20} />
@@ -39,7 +39,7 @@ export const SearchPage = () => {
           autoFocus
           type="text"
           placeholder="Search for creators or posts..."
-          className="w-full pl-10 pr-4 py-3 bg-[#0a0a0a] border border-red-900/40 rounded-xl focus:ring-2 focus:ring-red-700 outline-none text-white placeholder-gray-600"
+          className="w-full pl-10 pr-4 py-3 bg-slate-100 border border-red-200 rounded-xl focus:ring-2 focus:ring-red-700 outline-none text-slate-900 placeholder-slate-400 dark:bg-[#0a0a0a] dark:border-red-900/40 dark:text-white dark:placeholder-gray-600"
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
@@ -79,8 +79,8 @@ export const HashtagsPage = () => {
   }, [profiles]);
 
   return (
-    <div className="min-h-screen bg-black max-w-2xl mx-auto px-4 py-6 pb-24">
-      <h1 className="text-2xl font-bold mb-6 text-white">Trending Hashtags</h1>
+    <div className="min-h-screen bg-white max-w-2xl mx-auto px-4 py-6 pb-24 dark:bg-black">
+      <h1 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">Trending Hashtags</h1>
       
       <div className="space-y-0 rounded-xl overflow-hidden border border-red-900/30">
         {allTags.map(([tag, count]) => (
@@ -94,7 +94,7 @@ export const HashtagsPage = () => {
                 <Hash size={20} />
               </div>
               <div>
-                <span className="font-bold text-white block">#{tag}</span>
+                <span className="font-bold text-slate-900 block dark:text-white">#{tag}</span>
                 <span className="text-xs text-gray-500">{count} {count === 1 ? 'post' : 'posts'}</span>
               </div>
             </div>
@@ -114,8 +114,8 @@ export const MorePage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-black max-w-2xl mx-auto px-4 py-6 pb-24">
-      <h1 className="text-2xl font-bold mb-6 text-white">More</h1>
+    <div className="min-h-screen bg-white max-w-2xl mx-auto px-4 py-6 pb-24 dark:bg-black">
+      <h1 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">More</h1>
       
       <div className="bg-[#0a0a0a] rounded-xl border border-red-900/30 overflow-hidden">
         {menuItems.map((item, i) => {

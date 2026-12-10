@@ -8,6 +8,7 @@ import { AuthPage } from './AuthPage';
 import { SearchPage, HashtagsPage, MorePage } from './ExtraPages';
 import { MockDataProvider, useMockData } from '../services/mockData';
 import { AdvertSlot } from './AdvertSlot';
+import { ThemeToggle } from './ThemeToggle';
 
 // Navigation Component
 const Navbar = () => {
@@ -28,20 +29,23 @@ const Navbar = () => {
   return (
     <>
       {/* Mobile Header */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-black border-b border-red-900/50 px-4 py-3 flex items-center justify-between">
+      <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-red-200 dark:bg-black dark:border-red-900/50 px-4 py-3 flex items-center justify-between">
         <Link to="/" aria-label="FA home" className="flex items-center gap-2">
           <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-red-400">
             FA
           </span>
         </Link>
-        <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-red-500">
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-red-500" aria-label={isOpen ? 'Close menu' : 'Open menu'}>
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Sidebar / Drawer */}
       <nav className={`
-        fixed inset-y-0 left-0 z-40 w-64 bg-black border-r border-red-900/40 transform transition-transform duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-red-200 dark:bg-black dark:border-red-900/40 transform transition-transform duration-300 ease-in-out
         md:translate-x-0 md:static md:h-screen
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
@@ -68,8 +72,8 @@ const Navbar = () => {
                   onClick={() => setIsOpen(false)}
                   className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-colors ${
                     isActive 
-                      ? 'bg-red-900/30 text-red-400 font-medium' 
-                      : 'text-gray-400 hover:bg-red-900/20 hover:text-red-400'
+                      ? 'bg-red-100 text-red-600 font-medium dark:bg-red-900/30 dark:text-red-400' 
+                      : 'text-slate-600 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-900/20 dark:hover:text-red-400'
                   }`}
                 >
                   <Icon size={20} />
@@ -85,7 +89,13 @@ const Navbar = () => {
             </div>
           )}
 
-          <div className="p-4 border-t border-red-900/40">
+          {/* Desktop theme switch. The mobile equivalent lives in the header
+              above, which is the only chrome visible at that width. */}
+          <div className="hidden px-4 pb-2 md:block">
+            <ThemeToggle className="w-full justify-center" />
+          </div>
+
+          <div className="p-4 border-t border-red-200 dark:border-red-900/40">
             {user ? (
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center space-x-2">
@@ -93,11 +103,11 @@ const Navbar = () => {
                     {user.email[0].toUpperCase()}
                   </div>
                   <div className="text-sm">
-                    <p className="font-medium text-gray-200">{user.email.split('@')[0]}</p>
-                    <p className="text-xs text-gray-500 capitalize">{user.role.toLowerCase()}</p>
+                    <p className="font-medium text-slate-800 dark:text-gray-200">{user.email.split('@')[0]}</p>
+                    <p className="text-xs text-slate-500 capitalize dark:text-gray-500">{user.role.toLowerCase()}</p>
                   </div>
                 </div>
-                <button onClick={logout} className="text-gray-500 hover:text-red-500">
+                <button onClick={logout} className="text-slate-400 hover:text-red-500 dark:text-gray-500">
                   <LogOut size={18} />
                 </button>
               </div>
@@ -126,7 +136,7 @@ const GlobalAdverts = () => {
 // Layout Wrapper
 const Layout = ({ children }: { children?: React.ReactNode }) => {
   return (
-    <div className="flex min-h-screen bg-black">
+    <div className="flex min-h-screen bg-white dark:bg-black">
       <GlobalAdverts />
       <Navbar />
       <main className="flex-1 w-full max-w-full md:max-w-[calc(100vw-16rem)] min-h-screen overflow-x-hidden pt-16 md:pt-0">

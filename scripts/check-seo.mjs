@@ -309,19 +309,58 @@ if (!sitemap) {
 const shellHtml = read(path.join(DIST_DIR, 'index.html'));
 if (shellHtml) {
   const bodyClass = (shellHtml.match(/<body[^>]*class="([^"]*)"/) || [])[1] || '';
-  if (!/\bbg-black\b/.test(bodyClass)) {
+  // Both themes must be expressible from the markup: a default background and a
+  // `dark:` variant, since the class on <html> decides which one applies.
+  if (!/\bbg-white\b/.test(bodyClass) || !/\bdark:bg-black\b/.test(bodyClass)) {
     failures.push(
-      `dist/index.html: <body> is not dark (class="${bodyClass.trim()}"). The prerendered ` +
-        'markup shows until React mounts, so a light body flashes white on every page load.',
+      `dist/index.html: <body> has no light/dark pair (class="${bodyClass.trim()}"). The ` +
+        'prerendered markup shows until React mounts, so it must be themed from the markup.',
     );
   }
-  if (!/<style>[^<]*html,body\{[^<]*background:#000/.test(shellHtml)) {
+  if (!/<style>[^<]*html\{[^<]*background:#000/.test(shellHtml)) {
     failures.push(
-      'dist/index.html: no inline dark background in <head> - the colour then waits on ' +
+      'dist/index.html: no inline background in <head> - the colour then waits on ' +
         'index.css, which is a request first paint can outrun.',
     );
+  }
+
+  /**
+   * The theme decision has to be made before first paint.
+   *
+   * If it is left to React, the page is drawn dark (or light) and then corrected
+   * once the bundle runs - which is a flash, and the reason the toggle looked
+   * broken. The inline script must set the `dark` class on <html> in <head>.
+   */
+  const head = shellHtml.slice(0, shellHtml.search(/<\/head>/i));
+  if (!/classList\.(add|remove|toggle)\(\s*['"]dark['"]/.test(head)) {
+    failures.push(
+      'dist/index.html: no inline theme bootstrap in <head>. Without it the theme is applied ' +
+        'after first paint, which flashes and breaks the saved preference.',
+    );
+  }
+
+  /**
+   * Tailwind must be compiled. It used to arrive as cdn.tailwindcss.com, which
+   * generates the stylesheet in the browser: until it finished, no utility class
+   * existed, so every reload showed un-styled markup on top of a dark body.
+   */
+  if (/cdn\.tailwindcss\.com/.test(shellHtml)) {
+    failures.push(
+      'dist/index.html still loads cdn.tailwindcss.com. Utilities would be generated in the ' +
+        'browser, which is what causes un-styled first paint. Use the compiled stylesheet.',
+    );
+  }
+
+  const builtCss = read(path.join(DIST_DIR, 'assets', (shellHtml.match(/assets\/(index-[\w-]+\.css)/) || [])[1] || ''));
+  if (!builtCss) {
+    failures.push('dist/index.html: no built stylesheet found - Tailwind is not being compiled.');
+  } else if (!/\.bg-black|--tw-|rounded-3xl/.test(builtCss)) {
+    failures.push(
+      'the built stylesheet contains no Tailwind utilities - check postcss.config.js and ' +
+        'the @tailwind directives in index.css.',
+    );
   } else {
-    notes.push('dist/index.html: dark first paint');
+    notes.push('dist/index.html: compiled Tailwind + inline theme bootstrap');
   }
 }
 

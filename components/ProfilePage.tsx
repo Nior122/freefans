@@ -31,8 +31,8 @@ export const ProfilePage = () => {
 
   if (profileVisibilityStatus === 'loading' || (!profile && cmsStatus === 'loading')) {
     return (
-      <div className="min-h-screen bg-[#0f1014] text-white flex items-center justify-center px-6">
-        <div className="flex items-center gap-3 text-gray-300" role="status" aria-live="polite">
+      <div className="min-h-screen bg-white text-slate-900 flex items-center justify-center px-6 dark:bg-[#0f1014] dark:text-white">
+        <div className="flex items-center gap-3 text-slate-600 dark:text-gray-300" role="status" aria-live="polite">
           <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
           <span>Loading profile…</span>
         </div>
@@ -309,7 +309,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
         transition-colors duration-200
         ${active
           ? 'bg-red-700 border-red-700 text-white'
-          : 'bg-[#1a0000] border-red-900/40 text-gray-300 hover:bg-red-900/30 hover:text-white'
+          : 'bg-red-50 border-red-200 text-slate-600 hover:bg-red-100 hover:text-slate-900 dark:bg-[#1a0000] dark:border-red-900/40 dark:text-gray-300 dark:hover:bg-red-900/30 dark:hover:text-white'
         }
         ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
       `}
@@ -334,7 +334,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
       </PageBtn>
 
       {/* Simple Page Indicator */}
-      <div className="flex items-center px-2 text-gray-400 text-sm font-mono">
+      <div className="flex items-center px-2 text-slate-500 text-sm font-mono dark:text-gray-400">
         Page {currentPage} of {totalPages}
       </div>
 
@@ -354,10 +354,10 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
   );
 
   return (
-    <div className="min-h-screen bg-[#121212] text-gray-200 font-sans pb-20">
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-20 dark:bg-[#121212] dark:text-gray-200">
 
       {/* 1. Header / Banner Section */}
-      <div className="relative w-full h-[250px] md:h-[350px] bg-[#1a1a1a] overflow-hidden">
+      <div className="relative w-full h-[250px] md:h-[350px] bg-slate-200 overflow-hidden dark:bg-[#1a1a1a]">
         {/* Banner Image */}
         <div className="absolute inset-0">
           <img
@@ -399,7 +399,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
             alt={`${profile.name} profile picture`}
             width="192"
             height="192"
-            className="w-40 h-40 md:w-48 md:h-48 rounded-full border-[6px] border-[#121212] shadow-2xl object-cover bg-[#262626]"
+            className="w-40 h-40 md:w-48 md:h-48 rounded-full border-[6px] border-slate-50 shadow-2xl object-cover bg-slate-300 dark:border-[#121212] dark:bg-[#262626]"
           />
           {/* Online Indicator */}
           <div className="absolute bottom-3 right-3 w-6 h-6 bg-green-500 border-4 border-[#121212] rounded-full"></div>
@@ -408,7 +408,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
         {/* Info */}
         <div className="text-center space-y-2 mb-6 max-w-2xl">
           <div className="flex items-center justify-center gap-2">
-            <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight dark:text-white">
               {profile.name}
             </h1>
             {profile.isVerified && (
@@ -417,9 +417,9 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
               </svg>
             )}
           </div>
-          <p className="text-gray-400 text-lg font-medium">{profile.handle}</p>
+          <p className="text-slate-500 text-lg font-medium dark:text-gray-400">{profile.handle}</p>
           {profile.bio && (
-            <p className="text-gray-300 text-sm md:text-base leading-relaxed pt-2">
+            <p className="text-slate-600 text-sm md:text-base leading-relaxed pt-2 dark:text-gray-300">
               {profile.bio}
             </p>
           )}
@@ -429,7 +429,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
             </span>
-            <span className="text-sm text-gray-400"><span className="text-white font-semibold">{visitorCount}</span> people viewing now</span>
+            <span className="text-sm text-slate-500 dark:text-gray-400"><span className="text-slate-900 font-semibold dark:text-white">{visitorCount}</span> people viewing now</span>
           </div>
         </div>
 
@@ -454,7 +454,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
             onClick={handleFavorite}
             className={`p-3 rounded-full border transition-all ${isFav
               ? 'bg-[#1a1a1a] border-yellow-500 text-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.3)]'
-              : 'bg-[#1a1a1a] border-gray-700 hover:border-gray-500 text-white'
+              : 'bg-slate-100 border-slate-300 hover:border-slate-400 text-slate-800 dark:bg-[#1a1a1a] dark:border-gray-700 dark:hover:border-gray-500 dark:text-white'
               }`}
           >
             <Star size={22} fill={isFav ? "currentColor" : "none"} />
@@ -479,7 +479,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
         <AdvertSlot placement="profile_top" className="mb-6" limit={1} />
 
         {/* 2. Navigation Tabs */}
-        <div className="flex border-b border-red-900/40 mb-4 overflow-x-auto no-scrollbar">
+        <div className="flex border-b border-red-200 mb-4 overflow-x-auto no-scrollbar dark:border-red-900/40">
           {[
             { id: 'all', label: `${profile.images.length} Posts` },
             { id: 'image', label: 'Photos' },
@@ -492,8 +492,8 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
               className={`
                 px-6 py-4 text-lg font-medium border-b-2 transition-colors whitespace-nowrap
                 ${activeTab === tab.id
-                  ? 'border-red-600 text-red-500'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-red-900'
+                  ? 'border-red-600 text-red-600 dark:text-red-500'
+                  : 'border-transparent text-slate-500 hover:text-slate-900 hover:border-red-300 dark:text-gray-400 dark:hover:text-white dark:hover:border-red-900'
                 }
               `}
             >
@@ -510,7 +510,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
               placeholder="Filter posts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#262626] border border-[#333] text-gray-200 p-3 pl-4 pr-12 rounded focus:outline-none focus:border-[#444] placeholder-gray-600"
+              className="w-full bg-slate-100 border border-slate-300 text-slate-800 p-3 pl-4 pr-12 rounded focus:outline-none focus:border-slate-400 placeholder-slate-400 dark:bg-[#262626] dark:border-[#333] dark:text-gray-200 dark:focus:border-[#444] dark:placeholder-gray-600"
             />
             <div className="absolute right-0 top-0 h-full px-4 flex items-center justify-center text-gray-500 pointer-events-none">
               <Search size={20} />

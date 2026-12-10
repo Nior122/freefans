@@ -171,20 +171,66 @@ test('the built profile page names its creator, not the directory', () => {
  * dark, the colour is inlined so it does not wait on a stylesheet, and the static
  * copy fades rather than hard-swapping when React replaces it.
  */
-test('the built shell paints dark before React mounts', () => {
+test('the built shell is themed for both modes before React mounts', () => {
   const file = path.join(process.cwd(), 'dist', 'index.html');
   if (!fs.existsSync(file)) return; // a fresh checkout has no dist/; CI builds first
   const html = fs.readFileSync(file, 'utf8');
 
   const bodyClass = (html.match(/<body[^>]*class="([^"]*)"/) || [])[1] || '';
-  assert.match(bodyClass, /\bbg-black\b/, `body must be dark, got class="${bodyClass}"`);
-  assert.ok(!/bg-gray-50|text-slate-900/.test(bodyClass), 'light utility classes flash white');
+  assert.match(bodyClass, /\bbg-white\b/, `body needs a light background, got class="${bodyClass}"`);
+  assert.match(bodyClass, /\bdark:bg-black\b/, `body needs a dark variant, got class="${bodyClass}"`);
 
-  // Inline, so the colour does not depend on index.css being fetched first.
-  assert.match(html, /<style>[^<]*html,body\{[^<]*background:#000/, 'no inline dark background');
+  // Inline, so the colour does not depend on the stylesheet being fetched first.
+  assert.match(html, /<style>[^<]*html\{[^<]*background:#000/, 'no inline background');
 
   // The prerendered copy is wrapped so it can be styled and faded.
   assert.match(html, /<div id="root"><div class="prerender-content">/);
+});
+
+/**
+ * The un-styled flash.
+ *
+ * Tailwind used to arrive from cdn.tailwindcss.com, which downloads, parses and
+ * *generates* the stylesheet in the browser. Until it finished no utility class
+ * existed - so every reload showed plain markup on a coloured body. The
+ * stylesheet has to be compiled at build time and served from the same origin.
+ */
+test('Tailwind is compiled at build time, not generated in the browser', () => {
+  const file = path.join(process.cwd(), 'dist', 'index.html');
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, 'utf8');
+
+  assert.ok(!/cdn\.tailwindcss\.com/.test(html), 'the Tailwind CDN is back in the shell');
+
+  const cssHref = (html.match(/href="(\/assets\/[\w.-]+\.css)"/) || [])[1];
+  assert.ok(cssHref, 'the shell links no built stylesheet');
+
+  const css = fs.readFileSync(path.join(process.cwd(), 'dist', cssHref.replace(/^\//, '')), 'utf8');
+  // A compiled build carries real utilities; the old 5 KB file carried none.
+  assert.ok(css.length > 20000, `built CSS is only ${css.length} bytes - utilities are missing`);
+  for (const utility of ['rounded-xl', 'text-2xl', 'grid', 'flex']) {
+    assert.ok(css.includes(`.${utility}`), `built CSS is missing .${utility}`);
+  }
+  assert.match(css, /\.dark/, 'no dark-mode variants compiled');
+});
+
+/**
+ * The theme has to be decided before the page is drawn.
+ *
+ * Applying it from React means the page is painted once and then corrected,
+ * which is a flash - and it also ignores the saved preference on first paint.
+ */
+test('the theme is applied by an inline script in head', () => {
+  const file = path.join(process.cwd(), 'dist', 'index.html');
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, 'utf8');
+  const head = html.slice(0, html.search(/<\/head>/i));
+
+  assert.match(head, /localStorage\.getItem\('fa-theme'\)/, 'the saved preference is not read');
+  assert.match(head, /classList\.(?:add|remove|toggle)\(\s*['"]dark['"]/, 'the dark class is never set');
+  assert.match(head, /prefers-color-scheme/, 'the OS preference is not used as a fallback');
+  // The bootstrap must not sit behind a network request.
+  assert.match(head, /<script>[\s\S]{0,2000}?localStorage/, 'the bootstrap is not inline');
 });
 
 test('the home page does not show a pagination counter', () => {
