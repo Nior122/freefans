@@ -3,8 +3,7 @@
   "include": [
     "/api/*",
     "/profile/*",
-    "/contact-catalogue.json",
-    "/sitemap.xml"
+    "/contact-catalogue.json"
   ],
   "exclude": []
 }

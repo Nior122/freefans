@@ -22,12 +22,14 @@
  * the meantime without putting every page view on the Workers quota.
  *
  * Scoped deliberately:
- *   - only the legacy `fansleak.pages.dev` host is rewritten, so nothing else in
- *     the markup can be mangled;
+ *   - only `*.pages.dev` origins are rewritten, so no other URL in the markup can
+ *     be mangled;
  *   - only HTML, and only when the response is a 200;
- *   - the target is `env.SITE_URL`, falling back to the request origin so a
- *     preview deployment keeps its own host.
+ *   - the target is `env.SITE_URL` when that is a real domain, otherwise the
+ *     request origin, so a preview deployment keeps its own host.
  */
+import { canonicalOrigin } from './_lib/siteOrigin';
+
 interface PagesEnv {
   SITE_URL?: string;
 }
@@ -38,8 +40,11 @@ interface PagesContext {
   next(): Promise<Response>;
 }
 
-/** Hosts that must never be canonical once a custom domain is in place. */
-const LEGACY_HOSTS = ['https://fansleak.pages.dev'];
+/**
+ * Any *.pages.dev origin in the markup is a leftover from a build that ran with a
+ * stale (or missing) SITE_URL - including this project's own permanent alias.
+ */
+const ALIAS_IN_HTML = /https:\/\/[a-z0-9-]+\.pages\.dev/gi;
 
 export async function onRequest(context: PagesContext): Promise<Response> {
   const response = await context.next();
@@ -47,24 +52,18 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html') || response.status !== 200) return response;
 
-  const siteUrl = (context.env.SITE_URL || new URL(context.request.url).origin).replace(/\/+$/, '');
+  const siteUrl = canonicalOrigin(context.request.url, context.env.SITE_URL);
 
-  // Nothing to do when the build already used the right origin.
-  const stale = LEGACY_HOSTS.filter((host) => host !== siteUrl);
-  if (!stale.length) return response;
+  // Nothing to do when the canonical origin is itself an alias (a preview build).
+  if (/\.pages\.dev$/i.test(new URL(siteUrl).hostname)) return response;
 
-  let html = await response.text();
-  let changed = false;
-  for (const host of stale) {
-    if (!html.includes(host)) continue;
-    html = html.split(host).join(siteUrl);
-    changed = true;
-  }
-  if (!changed) return response;
+  const html = await response.text();
+  const rewritten = html.replace(ALIAS_IN_HTML, siteUrl);
+  if (rewritten === html) return response;
 
   const headers = new Headers(response.headers);
   // The body changed, so any length/etag from the asset response is now wrong.
   headers.delete('content-length');
   headers.delete('etag');
-  return new Response(html, { status: response.status, headers });
+  return new Response(rewritten, { status: response.status, headers });
 }

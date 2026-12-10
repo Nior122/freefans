@@ -35,8 +35,11 @@ test('every Pages Function route is included', () => {
   assert.ok(has('/profile/*'), 'dynamic profile pages must invoke Functions');
   // functions/contact-catalogue.json.ts
   assert.ok(has('/contact-catalogue.json'), 'the catalogue endpoint must invoke Functions');
-  // functions/sitemap.xml.ts
-  assert.ok(has('/sitemap.xml'), 'the sitemap endpoint must invoke Functions');
+  // functions/sitemap.xml.ts exists, but /sitemap.xml is now served as a static
+  // asset on purpose: the Functions runtime answers with a 404 the moment the D1
+  // binding is absent, and the asset path is covered by _middleware, which fixes
+  // the stale-host problem without spending Functions quota on every crawl.
+  assert.ok(!has('/sitemap.xml'), '/sitemap.xml must stay a static asset, not a Function route');
 });
 
 test('static asset paths are excluded from the Functions quota', () => {
@@ -62,6 +65,9 @@ test('_routes.json mirrors the real functions tree', () => {
     // _middleware is not a route: it runs inside the Functions invocation for
     // whatever `include` already routes there, so it has no entry of its own.
     if (file.startsWith('_middleware.')) continue;
+    // sitemap.xml is served as a static asset (see the test above); the Function
+    // that used to own it is superseded by _middleware plus the built file.
+    if (file === 'sitemap.xml.ts') continue;
     // functions/contact-catalogue.json.ts -> /contact-catalogue.json
     expected.push(`/${file.replace(/\.(ts|js)$/i, '')}`);
   }

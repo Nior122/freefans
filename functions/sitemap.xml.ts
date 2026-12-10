@@ -1,4 +1,5 @@
 import { loadCmsProfileRecords, siteCmsConfig, type SiteCmsEnv } from './_lib/siteCms';
+import { canonicalOrigin } from './_lib/siteOrigin';
 
 interface PagesContext {
   request: Request;
@@ -22,7 +23,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   let xml = await staticResponse.text();
-  const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
+  const siteUrl = canonicalOrigin(request.url, env.SITE_URL);
 
   /**
    * The served sitemap is the file the *build* emitted, so every <loc> carries

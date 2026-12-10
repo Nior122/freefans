@@ -156,6 +156,52 @@ test('middleware rewrites the legacy host in HTML to the configured origin', asy
   assert.ok(body.includes('https://fans.amateurbae.com/profile/x/'));
 });
 
+// The exact production failure: the Pages variable still held the old host, so
+// the build emitted pages.dev canonicals and the sitemap function rebased
+// "old -> old". A stale variable must not be able to reach the visitor.
+test('a stale SITE_URL cannot leak pages.dev into canonicals', async () => {
+  const { onRequest } = await import('../functions/_middleware.ts');
+  const html =
+    '<link rel="canonical" href="https://fansleak.pages.dev/profile/x/" />' +
+    '<meta property="og:url" content="https://fansleak.pages.dev/profile/x/" />';
+
+  const response = await onRequest({
+    request: new Request('https://fans.amateurbae.com/profile/x/'),
+    // Stale value still pointing at pages.dev.
+    env: { SITE_URL: 'https://fansleak.pages.dev' },
+    next: async () =>
+      new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }),
+  });
+
+  const body = await response.text();
+  assert.ok(!body.includes('pages.dev'), `stale variable leaked into the page: ${body}`);
+  assert.ok(body.includes('https://fans.amateurbae.com/profile/x/'));
+});
+
+test('canonicalOrigin prefers a real configured domain over the request host', async () => {
+  const { canonicalOrigin } = await import('../functions/_lib/siteOrigin.ts');
+  // A real custom domain in the variable is trusted.
+  assert.equal(
+    canonicalOrigin('https://fansleak.pages.dev/profile/x/', 'https://fans.amateurbae.com'),
+    'https://fans.amateurbae.com',
+  );
+  // A stale pages.dev variable loses to the real host being visited.
+  assert.equal(
+    canonicalOrigin('https://fans.amateurbae.com/profile/x/', 'https://fansleak.pages.dev'),
+    'https://fans.amateurbae.com',
+  );
+  // Preview deployments keep their own alias.
+  assert.equal(
+    canonicalOrigin('https://abc123.fansleak.pages.dev/profile/x/', ''),
+    'https://abc123.fansleak.pages.dev',
+  );
+  // Trailing slashes never survive.
+  assert.equal(
+    canonicalOrigin('https://fans.amateurbae.com/', 'https://fans.amateurbae.com//'),
+    'https://fans.amateurbae.com',
+  );
+});
+
 test('middleware leaves non-HTML and non-200 responses untouched', async () => {
   const { onRequest } = await import('../functions/_middleware.ts');
   const png = 'https://fansleak.pages.dev/x.png';

@@ -1,4 +1,5 @@
 import { loadCmsProfileRecord, siteCmsConfig, type SiteCmsEnv } from '../_lib/siteCms';
+import { canonicalOrigin } from '../_lib/siteOrigin';
 
 interface PagesContext {
   request: Request;
@@ -58,7 +59,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     const shellHtml = await staticAssetText(context, request, ['/', '/index.html'], [200]);
     if (shellHtml.includes('<div id="root"></div>')) {
       const profile = record.profile;
-      const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
+      const siteUrl = canonicalOrigin(request.url, env.SITE_URL);
       const canonical = `${siteUrl}/profile/${encodeURIComponent(profile.id)}/`;
       const title = `${profile.name} (${profile.handle}) — FA`;
       const description = profile.bio.slice(0, 180);
