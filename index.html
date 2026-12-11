@@ -82,7 +82,12 @@
        invisible by rules in this file, so fetching it late is exactly what left
        plain markup on screen for the first ~800ms of a refresh. -->
   <link rel="stylesheet" href="/index.css">
-  <script src="https://pl23120923.effectivecpmnetwork.com/d8/60/1b/d8601bb55515dc9cd4cf8d1c797b4aa1.js"></script>
+  <!-- No advert scripts belong in this file.
+       Every advert is served from the CMS record pasted into the admin panel
+       (/admin -> Adverts). A tag hardcoded here cannot be updated when the
+       network rotates it, keeps running after the record is disabled, and
+       silently duplicates whatever the panel also delivers. If an advert is not
+       in the panel, it does not run. -->
   <script type="importmap">
 {
   "imports": {

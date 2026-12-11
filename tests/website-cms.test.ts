@@ -5,6 +5,7 @@ import { DEFAULT_MEDIA_LOCKER_URL } from '../types';
 import type { Advert, CmsProfileRecord, Image, Profile } from '../types';
 import {
   advertDeliveryIssue,
+  advertHasDeliverableTag,
   advertSupersededBy,
   applyProfileRecord,
   buildCmsProfileRecord,
@@ -124,6 +125,37 @@ test('website CMS public and admin merges respect profile status', () => {
     updatedAt: undefined,
   });
   assert.equal(slugifyProfileId('@Example Creator!'), 'example-creator');
+});
+
+test('an advert with nothing to inject is refused instead of saved blank', () => {
+  const base = {
+    id: 'a1', title: 'A', kind: 'native_banner' as const, placement: 'home_bottom' as const,
+    status: 'active' as const, priority: 6,
+  };
+  // Exactly the state every advert on the site was stored in: saved, "active",
+  // and serving nothing.
+  assert.equal(advertHasDeliverableTag({ ...base, code: '' }), false);
+  assert.equal(advertHasDeliverableTag({ ...base, code: ' ' }), false);
+  assert.equal(advertHasDeliverableTag({ ...base, code: '\n' }), false);
+  assert.equal(advertHasDeliverableTag({ ...base, code: undefined }), false);
+
+  // A real Adsterra tag - both parts - must pass, and must survive untouched so
+  // the operator's own tag is what gets stored.
+  const realTag = [
+    '<script type="text/javascript">',
+    "  atOptions = { 'key' : 'abc123', 'format' : 'iframe', 'height' : 250, 'width' : 300 };",
+    '</script>',
+    '<script type="text/javascript" src="//www.highperformanceformat.com/abc123/invoke.js"></script>',
+  ].join('\n');
+  const advert = { ...base, code: realTag };
+  assert.equal(advertHasDeliverableTag(advert), true);
+  assert.equal(advert.code, realTag, 'the pasted code must not be trimmed or rewritten');
+  assert.equal(advertDeliveryIssue(advert), null, 'a complete native tag is live');
+
+  // A script URL alone is enough for non-native kinds.
+  assert.equal(advertHasDeliverableTag({ ...base, kind: 'script', code: '', scriptUrl: 'https://x/tag.js' }), true);
+  // Managed banners are content, so they need no tag.
+  assert.equal(advertHasDeliverableTag({ ...base, kind: 'managed', code: '', destinationUrl: 'https://x', imageUrl: 'https://x/i.png' }), true);
 });
 
 test('only one advert serves a placement, lowest priority wins', () => {
