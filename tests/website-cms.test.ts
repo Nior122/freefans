@@ -5,6 +5,7 @@ import { DEFAULT_MEDIA_LOCKER_URL } from '../types';
 import type { Advert, CmsProfileRecord, Image, Profile } from '../types';
 import {
   advertDeliveryIssue,
+  promoteBareTagUrl,
   advertHasDeliverableTag,
   advertSupersededBy,
   applyProfileRecord,
@@ -156,6 +157,30 @@ test('an advert with nothing to inject is refused instead of saved blank', () =>
   assert.equal(advertHasDeliverableTag({ ...base, kind: 'script', code: '', scriptUrl: 'https://x/tag.js' }), true);
   // Managed banners are content, so they need no tag.
   assert.equal(advertHasDeliverableTag({ ...base, kind: 'managed', code: '', destinationUrl: 'https://x', imageUrl: 'https://x/i.png' }), true);
+});
+
+test('a tag link pasted into the code box becomes a script URL', () => {
+  const base: Advert = {
+    id: 'a1', title: 'A', kind: 'script', placement: 'home_inline',
+    status: 'active', priority: 3,
+  };
+  // Networks hand over a link; pasting it into the code box used to store it as
+  // code, which injects a <script> whose text is the URL - it does nothing, and
+  // the advert reported itself live while staying blank.
+  const url = 'https://pl123.effectivecpmnetwork.com/d8/60/1b/abc.js';
+  const promoted = promoteBareTagUrl({ ...base, code: url });
+  assert.equal(promoted.scriptUrl, url);
+  assert.equal(promoted.code, '');
+  assert.equal(advertDeliveryIssue(promoted), null, 'a promoted URL is live');
+
+  // A full snippet is left alone, including newlines and <script> tags.
+  const tag = '<script>atOptions = {}</script>\n<script src="//x/invoke.js"></script>';
+  assert.deepEqual(promoteBareTagUrl({ ...base, code: tag }), { ...base, code: tag });
+
+  // An explicit script URL is never overwritten by the code box.
+  const kept = promoteBareTagUrl({ ...base, code: url, scriptUrl: 'https://other/tag.js' });
+  assert.equal(kept.scriptUrl, 'https://other/tag.js');
+  assert.equal(kept.code, url);
 });
 
 test('a placement serves one advert per kind, not one advert overall', () => {

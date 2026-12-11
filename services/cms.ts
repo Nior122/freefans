@@ -364,6 +364,24 @@ export function advertDeliveryIssue(advert: Advert, now = new Date()): string | 
 }
 
 /**
+ * Promote a bare tag URL out of the code box.
+ *
+ * Networks hand over a script, a link, or a block of HTML, and the operator
+ * pastes whichever they were given into whichever box is closest. A lone URL in
+ * the code box was the worst case: it was accepted, stored, and injected as a
+ * <script> whose *text* was the URL - which does nothing, so the slot stayed
+ * blank while the panel reported the advert live. A bare URL is a script URL, so
+ * move it there and treat it as one.
+ */
+export function promoteBareTagUrl<T extends Advert>(advert: T): T {
+  const code = (advert.code || '').trim();
+  if (!code || (advert.scriptUrl || '').trim()) return advert;
+  if (code.includes('<') || /[\s]/.test(code)) return advert; // real markup, not a lone URL
+  if (!/^https?:\/\//i.test(code)) return advert;
+  return { ...advert, scriptUrl: code, code: '' };
+}
+
+/**
  * Whether a network advert carries anything that can actually be injected.
  *
  * A managed banner is content, not code. Everything else needs a script URL or

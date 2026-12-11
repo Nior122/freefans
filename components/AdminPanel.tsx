@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, Download, Edit2, Eye, EyeOff,
+  AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ClipboardPaste, Download, Edit2, Eye, EyeOff,
   FileJson, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, Lock, LogOut,
   Megaphone, Play, Plus, RefreshCw, Save, Search, ShieldCheck, Sparkles, Trash2,
   Upload, Users, Video, Wand2, X,
@@ -14,6 +14,7 @@ import {
   makeMediaId, mergeAdminProfiles, normalizeTags, parseBulkProfileUrls, permanentlyDeleteCmsProfileRecord,
   advertDeliveryIssue,
   advertHasDeliverableTag,
+  promoteBareTagUrl,
   advertSupersededBy,
   saveAdvert as saveAdvertApi, saveCmsProfileRecord, saveMediaLockerUrl, scrapeProfileUrl, slugifyProfileId,
   type AdminSession, type ScrapeResult,
@@ -684,6 +685,8 @@ export const AdminPanel = () => {
        the operator actually pasted, so it wins over a possibly stale clone. */
     if (codeFieldRef.current) advert.code = codeFieldRef.current.value;
     advert.id = slugifyProfileId(advert.id);
+    /* A link pasted into the code box is a script URL, not code. */
+    Object.assign(advert, promoteBareTagUrl(advert));
     if (!advert.title.trim()) { setNotice({ tone: 'error', message: 'Give the advert an internal title.' }); return; }
     if ((advert.kind === 'popunder' || advert.kind === 'social_bar') && advert.placement !== 'global') advert.placement = 'global';
     if (advert.kind === 'managed' && advert.placement === 'global') advert.placement = 'home_top';
@@ -697,7 +700,7 @@ export const AdminPanel = () => {
       setNotice({
         tone: 'error',
         message: fieldWasBlank
-          ? 'The code box is empty, so this was not saved. If you pasted a tag and it still says this, use “Load tag from file” instead — paste events do not always reach this field.'
+          ? 'The code box is empty, so this was not saved. Copy the tag from your ad network and use “Paste from clipboard”, or put a plain tag URL in Script URL.'
           : 'That tag is only whitespace, so this was not saved.',
       });
       return;
@@ -1239,38 +1242,49 @@ export const AdminPanel = () => {
                     ref={codeFieldRef}
                     value={advert.code || ''}
                     onChange={e => update({ code: e.target.value })}
-                    /* No manual onPaste handler.
-                       Overriding paste meant replacing the browser's own insert
-                       logic to reimplement slicing by hand. A paste that never
-                       reached React's onChange then left the state holding a
-                       blank string while the field held the tag - and the blank
-                       string is what got saved. Let the browser paste normally
-                       and read the element on save instead. */
+                    /* No onPaste handler. The browser's own paste is correct;
+                       overriding it to reimplement insertion by hand is what
+                       dropped pasted tags earlier. */
                     className={`${inputCls} min-h-56 font-mono text-xs`}
-                    placeholder="<script ...></script>"
+                    placeholder={'Paste the snippet here, or put a plain tag URL in "Script URL" above.'}
                     spellCheck={false}
                   />
-                  {/* Paste is not the only way a tag can arrive.
-                      If a paste does not reach the field, a .js/.html/.txt file
-                      dropped here sets exactly the same value by path that
-                      normal typing does - no clipboard event involved. */}
-                  <label className={`${buttonCls} w-fit cursor-pointer border border-white/10 text-gray-300 hover:bg-white/5`}>
-                    <Upload size={15} /> Load tag from file
-                    <input
-                      type="file"
-                      accept=".js,.html,.htm,.txt,text/plain,text/html,application/javascript"
-                      className="hidden"
-                      onChange={async event => {
-                        const file = event.target.files?.[0];
-                        event.target.value = '';
-                        if (!file) return;
-                        const text = await file.text();
-                        if (codeFieldRef.current) codeFieldRef.current.value = text;
-                        update({ code: text });
-                        setNotice({ tone: 'success', message: `Loaded ${file.name} (${text.trim().length} characters). Remember to save.` });
+                  {/* Networks hand over a script, a link, or a block of HTML -
+                      never a file. This reads the clipboard straight into the
+                      field with one click, so nothing depends on a paste event
+                      reaching the textarea. */}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const text = await navigator.clipboard.readText();
+                          if (!text.trim()) {
+                            setNotice({ tone: 'error', message: 'The clipboard is empty. Copy the tag from your ad network first.' });
+                            return;
+                          }
+                          if (codeFieldRef.current) codeFieldRef.current.value = text;
+                          update({ code: text });
+                          setNotice({ tone: 'success', message: `Read ${text.trim().length} characters from the clipboard. Remember to save.` });
+                        } catch {
+                          setNotice({ tone: 'error', message: 'The browser blocked clipboard access. Click the code box and press Ctrl+V (Cmd+V on Mac) instead.' });
+                        }
                       }}
-                    />
-                  </label>
+                      className={`${buttonCls} w-fit border border-white/10 text-gray-200 hover:bg-white/5`}
+                    >
+                      <ClipboardPaste size={15} /> Paste from clipboard
+                    </button>
+                    {(advert.code || '').trim() && (
+                      <span className="text-xs font-bold text-emerald-300">
+                        {(advert.code || '').trim().length} characters in the box
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-gray-500">
+                    If your network gives you a <strong className="text-gray-300">link</strong>, the
+                    <strong className="text-gray-300"> Script URL</strong> field above is enough on its own — leave this box empty.
+                    If it gives you <strong className="text-gray-300">code</strong>, paste the whole snippet here.
+                  </p>
                   {advert.status === 'active' && !advert.scriptUrl && !(advert.code || '').trim() && (
                     <p className="mt-1.5 text-xs font-bold text-amber-300">
                       This advert is active but has no script URL or code, so it will not run.
