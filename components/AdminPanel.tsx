@@ -693,7 +693,13 @@ export const AdminPanel = () => {
        it was the state of every advert on this site. Catch it here with the
        reason, rather than saving an empty record. */
     if (!advertHasDeliverableTag(advert)) {
-      setNotice({ tone: 'error', message: 'Paste the advert code first. An advert with no script URL and no code stores but never runs.' });
+      const fieldWasBlank = !(codeFieldRef.current?.value || '').trim();
+      setNotice({
+        tone: 'error',
+        message: fieldWasBlank
+          ? 'The code box is empty, so this was not saved. If you pasted a tag and it still says this, use “Load tag from file” instead — paste events do not always reach this field.'
+          : 'That tag is only whitespace, so this was not saved.',
+      });
       return;
     }
     setAdvertBusy('save');
@@ -1244,6 +1250,27 @@ export const AdminPanel = () => {
                     placeholder="<script ...></script>"
                     spellCheck={false}
                   />
+                  {/* Paste is not the only way a tag can arrive.
+                      If a paste does not reach the field, a .js/.html/.txt file
+                      dropped here sets exactly the same value by path that
+                      normal typing does - no clipboard event involved. */}
+                  <label className={`${buttonCls} w-fit cursor-pointer border border-white/10 text-gray-300 hover:bg-white/5`}>
+                    <Upload size={15} /> Load tag from file
+                    <input
+                      type="file"
+                      accept=".js,.html,.htm,.txt,text/plain,text/html,application/javascript"
+                      className="hidden"
+                      onChange={async event => {
+                        const file = event.target.files?.[0];
+                        event.target.value = '';
+                        if (!file) return;
+                        const text = await file.text();
+                        if (codeFieldRef.current) codeFieldRef.current.value = text;
+                        update({ code: text });
+                        setNotice({ tone: 'success', message: `Loaded ${file.name} (${text.trim().length} characters). Remember to save.` });
+                      }}
+                    />
+                  </label>
                   {advert.status === 'active' && !advert.scriptUrl && !(advert.code || '').trim() && (
                     <p className="mt-1.5 text-xs font-bold text-amber-300">
                       This advert is active but has no script URL or code, so it will not run.
