@@ -335,6 +335,34 @@ export function isAdvertLive(advert: Advert, now = new Date()): boolean {
   return true;
 }
 
+/**
+ * Why an advert that is "active" still shows nothing.
+ *
+ * The admin panel used to report these as simply active, so an advert with no
+ * code looked healthy while the public page rendered an empty container - which
+ * is indistinguishable from "the slot is broken". Each reason here is a real
+ * way a live advert produces no ad.
+ */
+export function advertDeliveryIssue(advert: Advert, now = new Date()): string | null {
+  if (advert.status !== 'active') return `Status is ${advert.status}, so it is not published.`;
+  if (advert.startsAt && new Date(advert.startsAt).getTime() > now.getTime()) {
+    return `Scheduled from ${new Date(advert.startsAt).toLocaleString()} — not started yet.`;
+  }
+  if (advert.endsAt && new Date(advert.endsAt).getTime() < now.getTime()) {
+    return `Expired on ${new Date(advert.endsAt).toLocaleString()}.`;
+  }
+  if (advert.kind !== 'managed' && !advert.scriptUrl && !(advert.code || '').trim()) {
+    return 'Active, but there is no script URL or code, so it injects nothing.';
+  }
+  // An Adsterra native banner is two scripts: atOptions configures it, the
+  // invoke.js script is what actually renders. atOptions alone shows nothing,
+  // which looks exactly like a broken slot.
+  if (advert.kind !== 'managed' && (advert.code || '').includes('atOptions') && !/invoke\.js/i.test(advert.code || '')) {
+    return 'Only the atOptions config is present — native banners also need the invoke.js <script>.';
+  }
+  return null;
+}
+
 export function emptyProfile(): Profile {
   return {
     id: '',

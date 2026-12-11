@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_MEDIA_LOCKER_URL } from '../types';
 import type { Advert, CmsProfileRecord, Image, Profile } from '../types';
 import {
+  advertDeliveryIssue,
   applyProfileRecord,
   buildCmsProfileRecord,
   BULK_SCRAPE_MAX_PROFILES,
@@ -122,6 +123,31 @@ test('website CMS public and admin merges respect profile status', () => {
     updatedAt: undefined,
   });
   assert.equal(slugifyProfileId('@Example Creator!'), 'example-creator');
+});
+
+test('advertDeliveryIssue explains why an active advert shows nothing', () => {
+  const base = { id: 'probe', title: 'Probe', kind: 'native_banner' as const, placement: 'home_bottom' as const, status: 'active' as const, priority: 1 };
+  // An active advert with no code renders an empty container, which is
+  // indistinguishable from a broken slot unless the panel says what is wrong.
+  assert.match(advertDeliveryIssue({ ...base, code: '' }) || '', /no script URL or code/);
+  assert.match(advertDeliveryIssue({ ...base, code: '   ' }) || '', /no script URL or code/);
+  // Adsterra native banners are two scripts; atOptions alone injects nothing.
+  assert.match(advertDeliveryIssue({ ...base, code: "<script>atOptions={}</script>" }) || '', /invoke\.js/);
+  assert.equal(
+    advertDeliveryIssue({ ...base, code: "<script>atOptions={}</script><script src='//x/invoke.js'></script>" }),
+    null,
+  );
+  assert.match(advertDeliveryIssue({ ...base, status: 'draft', code: '<script src="x/invoke.js"></script>' }) || '', /draft/);
+  assert.match(
+    advertDeliveryIssue({ ...base, startsAt: '2999-01-01T00:00:00Z', code: '<script src="x/invoke.js"></script>' }) || '',
+    /not started/,
+  );
+  assert.match(
+    advertDeliveryIssue({ ...base, endsAt: '2000-01-01T00:00:00Z', code: '<script src="x/invoke.js"></script>' }) || '',
+    /Expired/,
+  );
+  // A script URL alone is enough.
+  assert.equal(advertDeliveryIssue({ ...base, scriptUrl: 'https://example.com/tag.js' }), null);
 });
 
 test('website CMS advert schedule uses status and start/end dates', () => {
