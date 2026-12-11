@@ -12,6 +12,7 @@ import {
   DEFAULT_MEDIA_LOCKER_URL, deleteAdvert as deleteAdvertApi, downloadJson, emptyAdvert, emptyProfile,
   exportAdminCms, getAdminContent, getAdminSession, loginAdmin, logoutAdmin,
   makeMediaId, mergeAdminProfiles, normalizeTags, parseBulkProfileUrls, permanentlyDeleteCmsProfileRecord,
+  advertDeliveryIssue,
   saveAdvert as saveAdvertApi, saveCmsProfileRecord, saveMediaLockerUrl, scrapeProfileUrl, slugifyProfileId,
   type AdminSession, type ScrapeResult,
 } from '../services/cms';
@@ -1294,6 +1295,20 @@ export const AdminPanel = () => {
                 <h3 className="truncate text-lg font-black text-white">{advert.title}</h3>
                 <p className="mt-1 text-sm text-gray-500">{advertPlacementLabels[advert.placement]} · priority {advert.priority}</p>
                 <p className="mt-2 line-clamp-2 min-h-10 text-sm text-gray-500">{advert.headline || advert.description || (advert.kind === 'managed' ? 'Managed banner' : 'Third-party network slot')}</p>
+                {/* An "active" advert that injects nothing looks identical to a
+                    broken slot from the outside. Say which it is. */}
+                {(() => {
+                  const issue = advertDeliveryIssue(advert);
+                  return issue ? (
+                    <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-bold leading-relaxed text-amber-200">
+                      {issue}
+                    </p>
+                  ) : (
+                    <p className="mt-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs font-bold text-emerald-300">
+                      Live — serving on {advertPlacementLabels[advert.placement]}
+                    </p>
+                  );
+                })()}
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button onClick={() => setEditingAdvert(clone(advert))} className={`${buttonCls} flex-1 bg-red-600 text-white`}><Edit2 size={15} /> Edit</button>
                   <button onClick={() => setEditingAdvert({ ...clone(advert), id: `${advert.id}-copy-${Date.now().toString(36)}`, title: `${advert.title} copy`, status: 'draft' })} className={`${buttonCls} border border-white/10 text-gray-200`}>Duplicate</button>
