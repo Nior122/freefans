@@ -115,6 +115,68 @@ export function homeContent({ profiles, siteName, totalProfiles }) {
 
 /* Profile ---------------------------------------------------------------- */
 
+/**
+ * The gallery, as real markup.
+ *
+ * The live page builds this in React, so a crawler reading the static HTML saw a
+ * profile page with no images on it at all - the avatar was the only <img>. That
+ * left nothing for Google Images to index, which looked like a ranking problem
+ * and was really an absence of content. These are real <img> elements with the
+ * caption as alt text, so the images exist in the document that is served.
+ *
+ * Only files the page already loads are emitted, and only a bounded number: a
+ * profile with 280 items must not turn into a 280-image document on every crawl.
+ */
+function gallerySection(images, name, siteName, limit = 24) {
+  const visible = (images || [])
+    .filter((image) => image && image.isVisible !== false && (image.thumbnailUrl || image.url))
+    .slice(0, limit);
+  if (!visible.length) return '';
+
+  const items = visible
+    .map((image, index) => {
+      const src = image.thumbnailUrl || image.url;
+      const caption = cleanCopy(image.caption, 120);
+      // The caption is the useful alt text; fall back to a factual description
+      // rather than a bare filename.
+      const alt = caption
+        ? `${caption} — ${name} on ${siteName}`
+        : `${name} gallery preview ${index + 1} on ${siteName}`;
+      return `<li>\n            <img src="${html(src)}" alt="${html(alt)}" width="300" height="300" loading="lazy" decoding="async" class="rounded-xl object-cover" style="width:300px;height:300px" />\n          </li>`;
+    })
+    .join('\n          ');
+
+  return `<section aria-labelledby="gallery-heading">
+      <h2 id="gallery-heading">${html(name)} gallery previews</h2>
+      <p class="text-sm text-gray-400">A preview of the images on this profile. Every item is also listed as structured data on this page.</p>
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          ${items}
+      </ul>
+    </section>`;
+}
+
+/**
+ * ImageObject structured data for the same images.
+ *
+ * Emitted alongside the markup so both routes agree: the <img> elements make the
+ * images part of the document, and this describes them for consumers that read
+ * JSON-LD instead.
+ */
+export function galleryImageObjects(profile, siteName, limit = 24) {
+  const name = displayName(profile);
+  return (profile.images || [])
+    .filter((image) => image && image.isVisible !== false && (image.thumbnailUrl || image.url))
+    .slice(0, limit)
+    .map((image) => ({
+      '@type': 'ImageObject',
+      contentUrl: image.thumbnailUrl || image.url,
+      name: cleanCopy(image.caption, 120) || `${name} gallery preview`,
+      description: cleanCopy(image.caption, 200) || `Gallery preview from ${name} on ${siteName}.`,
+      width: image.width || undefined,
+      height: image.height || undefined,
+    }));
+}
+
 export function profileContent({ profile, siteName, subscribeUrl, subscribeIsCreator, related, totalImages }) {
   const name = displayName(profile);
   const handle = cleanCopy(profile.handle || `@${profile.id}`, 40);
@@ -154,6 +216,7 @@ export function profileContent({ profile, siteName, subscribeUrl, subscribeIsCre
         <dl>${facts}</dl>
         <p>This page collects ${html(name)}'s public profile details and gallery previews. The full gallery loads in the app and can be paged through one photo at a time.</p>
       </article>
+      ${gallerySection(profile.images, name, siteName)}
       ${relatedList}
       ${aboutSite(siteName)}
       <footer>

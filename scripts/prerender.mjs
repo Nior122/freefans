@@ -44,6 +44,7 @@ import {
   homeContent,
   moreContent,
   notFoundContent,
+  galleryImageObjects,
   profileContent,
   searchContent,
 } from './lib/prerendered-content.mjs';
@@ -411,6 +412,7 @@ for (const profile of profiles) {
       related: (byCategory.get(sanitizeText(profile.category, 40) || 'Other') || [])
         .filter((other) => other.id !== profile.id)
         .slice(0, 8),
+      totalImages: (profile.images || []).filter((image) => image && image.isVisible !== false).length,
     }),
     url,
     title: `${profileLabel} — profile & gallery | ${SITE_NAME}`,
@@ -442,6 +444,20 @@ for (const profile of profiles) {
           { '@type': 'ListItem', position: 2, name: profileLabel, item: url },
         ],
       },
+      /* The gallery images, described for consumers that read structured data.
+         Their <img> counterparts are in the page body. */
+      ...(() => {
+        const images = galleryImageObjects(profile, SITE_NAME);
+        if (!images.length) return [];
+        return [{
+          '@context': 'https://schema.org',
+          '@type': 'ImageGallery',
+          url,
+          name: `${profileLabel} gallery previews on ${SITE_NAME}`,
+          numberOfItems: images.length,
+          image: images,
+        }];
+      })(),
     ],
   });
 }

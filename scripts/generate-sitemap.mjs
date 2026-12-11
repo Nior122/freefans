@@ -33,6 +33,35 @@ import {
 const SITEMAP_FILE = path.join(PUBLIC_DIR, 'sitemap.xml');
 const ROBOTS_FILE = path.join(PUBLIC_DIR, 'robots.txt');
 
+/**
+ * Image entries for one profile URL.
+ *
+ * A plain <urlset> tells Google the page exists but says nothing about the
+ * images on it, so image discovery depended entirely on crawling the page. Each
+ * gallery image is listed here with its caption as the title.
+ *
+ * Only files the page itself renders are listed, and the list is capped to match
+ * the prerendered gallery. Pointing at images with no title, or at hundreds per
+ * page, is how an image sitemap gets ignored.
+ */
+function imageEntries(profile, siteUrl, limit = 24) {
+  const images = (profile.images || [])
+    .filter((image) => image && image.isVisible !== false && image.thumbnailUrl)
+    .slice(0, limit);
+  if (!images.length) return '';
+  const name = profile.name || profile.id;
+  const blocks = images
+    .map((image) => {
+      const caption = String(image.caption || '').trim().slice(0, 120);
+      return `    <image:image>
+      <image:loc>${escapeXml(image.thumbnailUrl)}</image:loc>
+      <image:title>${escapeXml(caption || `${name} gallery preview`)}</image:title>
+    </image:image>`;
+    })
+    .join('\n');
+  return `\n${blocks}`;
+}
+
 function buildSitemap(siteUrl, profiles, lastmod) {
   const pages = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
@@ -43,6 +72,7 @@ function buildSitemap(siteUrl, profiles, lastmod) {
       path: `/profile/${profile.id}`,
       priority: '0.8',
       changefreq: 'weekly',
+      images: imageEntries(profile, siteUrl),
     })),
   ];
 
@@ -58,13 +88,14 @@ function buildSitemap(siteUrl, profiles, lastmod) {
     <loc>${escapeXml(absoluteUrl(siteUrl, page.path))}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>
+    <priority>${page.priority}</priority>${page.images || ''}
   </url>`
     )
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
 </urlset>
 `;
