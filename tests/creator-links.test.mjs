@@ -173,3 +173,28 @@ test('the committed creator map only ships safe, self-consistent links', async (
   assert.equal(map.diagnostics.resolvedCount, Object.keys(map.links).length);
   assert.equal(map.diagnostics.unresolvedCount, map.unresolved.length);
 });
+
+/**
+ * The Get videos button is one shared Telegram account.
+ *
+ * It used to follow the profile's Subscribe target, which sent each visitor to
+ * a different creator page. It is now a single destination, deliberately
+ * independent of the profile: the videos are handed out from one account. Pin
+ * it, because a silent change here sends every visitor somewhere unexpected.
+ */
+test('Get videos points at one shared Telegram account', async () => {
+  const fs = await import('node:fs');
+  const source = fs.readFileSync(new URL('../components/ProfilePage.tsx', import.meta.url), 'utf8');
+  assert.match(
+    source,
+    /GET_VIDEOS_URL\s*=\s*'https:\/\/t\.me\/instagrammake'/,
+    'the Get videos destination changed',
+  );
+  // The button must use that constant, not the per-creator subscribe URL.
+  const button = source.slice(source.indexOf('data-testid="get-videos-button"'));
+  const block = source.slice(source.indexOf("activeTab === 'video'"), source.indexOf('data-testid="get-videos-button"'));
+  assert.match(block, /href=\{GET_VIDEOS_URL\}/, 'Get videos no longer uses the shared link');
+  assert.ok(button.length > 0, 'Get videos button marker missing');
+  // Subscribe keeps its per-creator behaviour.
+  assert.match(source, /href=\{subscribeUrl\}/, 'the Subscribe button lost its per-creator link');
+});

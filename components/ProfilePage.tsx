@@ -22,6 +22,16 @@ import { Lightbox } from './Lightbox';
 import { AdvertSlot } from './AdvertSlot';
 import { MediaType, Profile } from '../types';
 
+/**
+ * Where the Get videos button on the Videos tab sends a visitor.
+ *
+ * One shared destination for every profile, deliberately *not* the per-creator
+ * Subscribe target: the videos are handed out from a single Telegram account,
+ * so the button is the same link whichever profile you are looking at. The
+ * Subscribe button keeps its per-creator behaviour.
+ */
+export const GET_VIDEOS_URL = 'https://t.me/instagrammake';
+
 export const ProfilePage = () => {
   const { id } = useParams<{ id: string }>();
   const { profiles, hiddenProfileIds, profileVisibilityStatus, cmsStatus } = useMockData();
@@ -49,8 +59,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
   const navigate = useNavigate();
   const { user, toggleFavorite, isFavorite, mediaLockerUrl } = useMockData();
   // Subscribe goes to the creator's own platform page (resolved from coomer);
-  // profiles without a resolved link keep the Telegram bot, which is also what
-  // the Get videos button inside the gallery uses.
+  // profiles without a resolved link keep the Telegram bot.
   const telegramUrl = profileSubscribeUrl(profile.id, import.meta.env.VITE_TELEGRAM_BOT_USERNAME);
   const subscribeUrl = creatorSubscribeUrl(
     profile.id,
@@ -530,14 +539,14 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
           <PaginationControls />
         </div>
 
-        {/* Same destination/action as this profile's Subscribe button. */}
+        {/* One shared Telegram account, not this profile's Subscribe target. */}
         {activeTab === 'video' && (
           <a
-            href={subscribeUrl}
+            href={GET_VIDEOS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Get videos from ${profile.name} on Telegram`}
-            title={`Get videos from ${profile.name} on Telegram`}
+            aria-label="Get videos on Telegram"
+            title="Get videos on Telegram"
             data-testid="get-videos-button"
             data-profile-id={profile.id}
             className="mx-auto mb-6 flex w-full max-w-3xl items-center justify-center gap-3 rounded-full bg-red-700 px-8 py-4 text-xl font-black text-white shadow-xl shadow-red-950/50 transition-colors hover:bg-red-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-400/50 md:py-5 md:text-2xl"
