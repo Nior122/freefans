@@ -446,6 +446,16 @@ function validateAdvert(raw: Record<string, unknown>, routeId: string): Advert {
   const endsAt = validDate(raw.endsAt);
   if (startsAt && endsAt && new Date(endsAt).getTime() <= new Date(startsAt).getTime()) throw new HttpError('Advert end date must be after its start date.');
 
+  /* A lone URL in the code box is a script URL.
+     It used to be stored as code and injected as a <script> whose text was the
+     URL, which injects nothing - one of the ways an advert could be "active" and
+     blank at the same time. */
+  const rawCode = typeof raw.code === 'string' ? raw.code.trim() : '';
+  const loneUrl = rawCode && !rawCode.includes('<') && !/\s/.test(rawCode) && /^https?:\/\//i.test(rawCode) ? rawCode : '';
+  if (loneUrl && !publicUrl(raw.scriptUrl)) {
+    raw = { ...raw, scriptUrl: loneUrl, code: '' };
+  }
+
   const advert: Advert = {
     id,
     title: cleanString(raw.title, 120),
@@ -474,6 +484,14 @@ function validateAdvert(raw: Record<string, unknown>, routeId: string): Advert {
      `raw.code.trim()` above decides whether to keep the field, so a tag of " " or
      "\n" is kept and stored - and an "active" advert that injects nothing is
      worse than no advert, because the panel reports it as live. */
+  /* Injected snippets are inserted into a live DOM, so document.write would
+     blank the page. Refusing it is better than storing a tag that breaks the
+     site when a visitor loads it. */
+  if (/document\.write\s*\(/i.test(advert.code || '')) {
+    throw new HttpError(
+      'That snippet uses document.write, which cannot run after the page has loaded and would blank it. Ask the network for an async or invoke.js tag instead.',
+    );
+  }
   const hasDeliverableTag = Boolean(advert.scriptUrl) || Boolean((advert.code || '').trim());
   if (advert.kind !== 'managed' && !hasDeliverableTag) {
     throw new HttpError(
