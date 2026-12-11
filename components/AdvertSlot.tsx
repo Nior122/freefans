@@ -23,7 +23,17 @@ const NetworkAdvert = ({ advert }: { advert: Advert }) => {
       }
       if (src) {
         script.src = src;
-        script.async = true;
+        /**
+         * Not `async`.
+         *
+         * Provider renderers measure the slot element (width/height) when they
+         * run. A below-the-fold slot is measured while the page is still
+         * settling, and an async script can execute mid-layout and read the
+         * wrong dimensions - or run before the container exists at all. The
+         * script is appended inside a layout-effect-adjacent pass, so ordered
+         * execution is both safer and what the snippets assume.
+         */
+        script.async = false;
       }
       container.appendChild(script);
     };
@@ -107,6 +117,18 @@ export const AdvertSlot = ({
   const visible = useMemo(() => {
     const filtered = adverts
       .filter(advert => advert.placement === placement && isAdvertLive(advert))
+      /**
+       * A network advert with nothing to inject still creates a container.
+       *
+       * That is not harmless: provider scripts look for a slot element and
+       * render into the first one they find, so an empty record left behind in
+       * an earlier placement swallows the render that belonged to a real advert
+       * further down the page - the "it shows on top but not at the bottom"
+       * symptom. An empty container can also reserve a blank box on its own.
+       * Records like these are placeholders, not adverts, so they render
+       * nothing at all.
+       */
+      .filter(advert => advert.kind === 'managed' || Boolean(advert.scriptUrl) || Boolean((advert.code || '').trim()))
       .sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     return typeof limit === 'number' ? filtered.slice(0, limit) : filtered;
   }, [adverts, placement, limit]);
