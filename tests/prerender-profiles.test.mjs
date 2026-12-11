@@ -282,3 +282,26 @@ test('the prerendered body carries no light-theme utilities', async () => {
   // a black page, which is the same visual bug in a different costume.
   assert.ok(!/text-slate-900|bg-gray-50|bg-white\b/.test(markup), 'prerendered markup uses light utilities');
 });
+
+/**
+ * An "active" advert with nothing to inject must not create a slot.
+ *
+ * Provider renderers fill the first matching slot element they find, so a
+ * placeholder record left in an earlier placement swallows the render that
+ * belonged to a real advert further down the page - which is exactly the "it
+ * shows at the top but not at the bottom" symptom. Strings are read from the
+ * source because AdvertSlot needs a React render to exercise.
+ */
+test('AdvertSlot skips network adverts that inject nothing', () => {
+  const source = fs.readFileSync(
+    path.join(process.cwd(), 'components', 'AdvertSlot.tsx'),
+    'utf8',
+  );
+  assert.match(
+    source,
+    /advert\.kind === 'managed' \|\| Boolean\(advert\.scriptUrl\) \|\| Boolean\(\(advert\.code \|\| ''\)\.trim\(\)\)/,
+    'AdvertSlot must drop records with no script URL and no code, or they create empty slots that swallow real adverts',
+  );
+  // Injected provider scripts must not be async: they measure the slot on run.
+  assert.match(source, /script\.async = false/, 'injected advert scripts must not be async');
+});
