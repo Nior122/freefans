@@ -158,28 +158,33 @@ test('an advert with nothing to inject is refused instead of saved blank', () =>
   assert.equal(advertHasDeliverableTag({ ...base, kind: 'managed', code: '', destinationUrl: 'https://x', imageUrl: 'https://x/i.png' }), true);
 });
 
-test('only one advert serves a placement, lowest priority wins', () => {
-  const mk = (id: string, priority: number, extra: Partial<Advert> = {}): Advert => ({
-    id, title: id, kind: 'social_bar', placement: 'global', status: 'active', priority,
+test('a placement serves one advert per kind, not one advert overall', () => {
+  const mk = (id: string, priority: number, kind: Advert['kind'], extra: Partial<Advert> = {}): Advert => ({
+    id, title: id, kind, placement: 'global', status: 'active', priority,
     code: '<script src="https://example.com/invoke.js"></script>', ...extra,
   });
-  const social = mk('social', 2);
-  const pounder = mk('pounder', 4);
-  const all = [social, pounder];
+  const social = mk('social', 1, 'social_bar');
+  const pounder = mk('pounder', 2, 'popunder');
 
-  // AdvertSlot caps a slot at one and sorts by priority ascending, so the lower
-  // number is what actually serves. The higher one must be reported as beaten,
-  // not as "Live".
-  assert.equal(advertSupersededBy(social, all), null);
-  assert.equal(advertSupersededBy(pounder, all)?.id, 'social');
+  /* A popunder and a social bar are different formats, not alternatives.
+     Treating them as rivals reported "Popunder is not serving: Social takes this
+     slot" and implied disabling one of them - both were meant to run. */
+  assert.equal(advertSupersededBy(pounder, [social, pounder]), null);
+  assert.equal(advertSupersededBy(social, [social, pounder]), null);
 
-  // A placeholder that injects nothing does not compete at all.
-  const empty = mk('empty', 1, { code: ' ' });
+  // Two adverts of the SAME kind in one placement are genuine rivals: only one
+  // container exists, so the lowest priority number serves.
+  const secondSocial = mk('social-2', 5, 'social_bar');
+  assert.equal(advertSupersededBy(social, [social, secondSocial])?.id, undefined);
+  assert.equal(advertSupersededBy(secondSocial, [social, secondSocial])?.id, 'social');
+
+  // A placeholder that injects nothing never competes.
+  const empty = mk('empty', 1, 'social_bar', { code: ' ' });
   assert.equal(advertSupersededBy(social, [social, empty]), null);
-  assert.equal(advertSupersededBy(empty, [social, empty]), null, 'a non-serving advert is already explained');
+  assert.equal(advertSupersededBy(empty, [social, empty]), null, 'already explained as not serving');
 
   // Different placements never compete.
-  const bottom = { ...mk('bottom', 1), placement: 'home_bottom' as const };
+  const bottom = { ...mk('bottom', 1, 'social_bar'), placement: 'home_bottom' as const };
   assert.equal(advertSupersededBy(social, [social, bottom]), null);
 });
 

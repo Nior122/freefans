@@ -378,10 +378,15 @@ export function advertHasDeliverableTag(advert: Advert): boolean {
 /**
  * Adverts competing for the same slot.
  *
- * Only one advert serves a placement (AdvertSlot caps at one), so any extra
- * live network advert in it is suppressed by this app - not by the provider.
- * Without saying so, the panel marks two adverts "Live" when one of them can
- * never appear.
+ * A placement serves one advert per *kind*: a popunder and a social bar in the
+ * same global placement are independent formats, not alternatives, so neither
+ * suppresses the other. Only a second advert of the same kind is a rival, and
+ * there the lowest priority number serves.
+ *
+ * This used to treat every advert in a placement as a rival, which reported a
+ * popunder as "not serving" because a social bar outranked it - advice that was
+ * both wrong and, if followed, an invitation to disable a format that was
+ * working.
  *
  * The ordering mirrors AdvertSlot exactly: priority ascending, then most
  * recently updated first.
@@ -392,11 +397,16 @@ export function advertSupersededBy(
   now = new Date(),
 ): Advert | null {
   if (advertDeliveryIssue(advert, now)) return null; // already reported as not serving
-  const serving = siblings
-    .filter(other => other.placement === advert.placement && !advertDeliveryIssue(other, now))
+  const rivals = siblings
+    .filter(other =>
+      other.id !== advert.id &&
+      other.placement === advert.placement &&
+      other.kind === advert.kind &&
+      !advertDeliveryIssue(other, now))
     .sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-  const winner = serving[0];
-  if (!winner || winner.id === advert.id) return null;
+  const winner = [advert, ...rivals]
+    .sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+  if (!rivals.length || winner.id === advert.id) return null;
   return winner;
 }
 

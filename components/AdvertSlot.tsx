@@ -131,18 +131,28 @@ export const AdvertSlot = ({
       .filter(advert => advert.kind === 'managed' || Boolean(advert.scriptUrl) || Boolean((advert.code || '').trim()))
       .sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     /**
-     * One network advert per slot unless a caller asks for more.
+     * One advert per *type* within a placement, never one per placement.
      *
-     * `global` is the one placement that is wired without a limit, so two
-     * adverts there used to mean two provider scripts injected into the same
-     * container on every page. They race: whichever finishes first wins the
-     * slot and the other's render is lost, so which ad a visitor sees (if any)
-     * is not something the settings control. Defaulting to a single advert
-     * makes priority mean what it says - the top-priority advert in that
-     * placement is the one that serves.
+     * `global` is wired without a limit and holds adverts that were never
+     * alternatives to each other: a popunder and a social bar are different
+     * formats that the provider serves independently, and letting one suppress
+     * the other meant that raising or lowering a priority number silently
+     * switched off a whole format. Two records of the *same* kind in one
+     * placement are still rivals, and there priority decides which serves -
+     * two scripts of one format in one container would race, and whichever
+     * finished first would take the slot.
      */
-    const cap = typeof limit === 'number' ? limit : 1;
-    return filtered.slice(0, cap);
+    const cap = typeof limit === 'number' ? limit : Number.POSITIVE_INFINITY;
+    const served: typeof filtered = [];
+    const kindsTaken = new Set<string>();
+    for (const advert of filtered) {
+      const key = `${advert.kind}:${advert.placement}`;
+      if (kindsTaken.has(key)) continue;
+      kindsTaken.add(key);
+      served.push(advert);
+      if (served.length >= cap) break;
+    }
+    return served;
   }, [adverts, placement, limit]);
 
   if (!visible.length) return null;
