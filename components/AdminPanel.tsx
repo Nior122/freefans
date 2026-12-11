@@ -13,6 +13,7 @@ import {
   exportAdminCms, getAdminContent, getAdminSession, loginAdmin, logoutAdmin,
   makeMediaId, mergeAdminProfiles, normalizeTags, parseBulkProfileUrls, permanentlyDeleteCmsProfileRecord,
   advertDeliveryIssue,
+  advertHasDeliverableTag,
   advertSupersededBy,
   saveAdvert as saveAdvertApi, saveCmsProfileRecord, saveMediaLockerUrl, scrapeProfileUrl, slugifyProfileId,
   type AdminSession, type ScrapeResult,
@@ -178,6 +179,7 @@ export const AdminPanel = () => {
   const bulkCancelRef = useRef(false);
 
   const [editingAdvert, setEditingAdvert] = useState<Advert | null>(null);
+  const codeFieldRef = useRef<HTMLTextAreaElement | null>(null);
   const [advertQuery, setAdvertQuery] = useState('');
   const [advertStatusFilter, setAdvertStatusFilter] = useState<'all' | AdvertStatus>('all');
   const [advertBusy, setAdvertBusy] = useState('');
@@ -675,11 +677,25 @@ export const AdminPanel = () => {
   const saveEditingAdvert = async () => {
     if (!editingAdvert) return;
     const advert = clone(editingAdvert);
+    /* Read the live textarea first.
+       Provider tags are pasted, and a paste can land in the DOM after the last
+       state update - which is how adverts ended up stored as a single space or
+       newline while the panel reported "saved". The field is the record of what
+       the operator actually pasted, so it wins over a possibly stale clone. */
+    if (codeFieldRef.current) advert.code = codeFieldRef.current.value;
     advert.id = slugifyProfileId(advert.id);
     if (!advert.title.trim()) { setNotice({ tone: 'error', message: 'Give the advert an internal title.' }); return; }
     if ((advert.kind === 'popunder' || advert.kind === 'social_bar') && advert.placement !== 'global') advert.placement = 'global';
     if (advert.kind === 'managed' && advert.placement === 'global') advert.placement = 'home_top';
     if (advert.kind === 'native_banner' && advert.placement === 'global') advert.placement = 'home_inline';
+    /* Refuse to save a network advert with no tag.
+       Storing a whitespace-only record looks like success and serves nothing -
+       it was the state of every advert on this site. Catch it here with the
+       reason, rather than saving an empty record. */
+    if (!advertHasDeliverableTag(advert)) {
+      setNotice({ tone: 'error', message: 'Paste the advert code first. An advert with no script URL and no code stores but never runs.' });
+      return;
+    }
     setAdvertBusy('save');
     try {
       const saved = await saveAdvertApi(advert);
@@ -1214,24 +1230,16 @@ export const AdminPanel = () => {
                 <Field label="Script URL (HTTPS)"><input value={advert.scriptUrl || ''} onChange={e => update({ scriptUrl: e.target.value })} className={`${inputCls} font-mono text-xs`} placeholder="https://provider.example/tag.js" /></Field>
                 <Field label={advert.kind === 'html' ? 'Provider HTML' : 'Provider script / tag code'}>
                   <textarea
+                    ref={codeFieldRef}
                     value={advert.code || ''}
                     onChange={e => update({ code: e.target.value })}
-                    /* Paste is what actually carries a provider tag, and a paste
-                       that lands after the editor state was refreshed can be
-                       dropped - which is how this ended up saved as a single
-                       space. Read the element directly so the pasted text is
-                       taken from what the field now contains, not from a stale
-                       render. */
-                    onPaste={(event) => {
-                      const pasted = event.clipboardData.getData('text');
-                      if (!pasted) return;
-                      event.preventDefault();
-                      const target = event.currentTarget;
-                      const start = target.selectionStart ?? target.value.length;
-                      const end = target.selectionEnd ?? target.value.length;
-                      const next = target.value.slice(0, start) + pasted + target.value.slice(end);
-                      update({ code: next });
-                    }}
+                    /* No manual onPaste handler.
+                       Overriding paste meant replacing the browser's own insert
+                       logic to reimplement slicing by hand. A paste that never
+                       reached React's onChange then left the state holding a
+                       blank string while the field held the tag - and the blank
+                       string is what got saved. Let the browser paste normally
+                       and read the element on save instead. */
                     className={`${inputCls} min-h-56 font-mono text-xs`}
                     placeholder="<script ...></script>"
                     spellCheck={false}
@@ -1290,7 +1298,7 @@ export const AdminPanel = () => {
         <div className={`${panelCls} grid gap-3 p-4 lg:grid-cols-[1fr_auto_auto]`}>
           <div className="relative"><Search className="absolute left-3 top-3 text-gray-600" size={18} /><input value={advertQuery} onChange={e => setAdvertQuery(e.target.value)} className={`${inputCls} pl-10`} placeholder="Search adverts…" /></div>
           <select value={advertStatusFilter} onChange={e => setAdvertStatusFilter(e.target.value as typeof advertStatusFilter)} className="rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-white"><option value="all">All statuses</option><option value="active">Active</option><option value="draft">Draft</option><option value="disabled">Disabled</option></select>
-          <button onClick={() => setEditingAdvert(emptyAdvert())} className={`${buttonCls} bg-red-600 text-white`}><Plus size={17} /> New advert</button>
+          <button onClick={() => { setEditingAdvert(emptyAdvert()); codeFieldRef.current = null; }} className={`${buttonCls} bg-red-600 text-white`}><Plus size={17} /> New advert</button>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -1330,7 +1338,7 @@ export const AdminPanel = () => {
                   );
                 })()}
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <button onClick={() => setEditingAdvert(clone(advert))} className={`${buttonCls} flex-1 bg-red-600 text-white`}><Edit2 size={15} /> Edit</button>
+                  <button onClick={() => { setEditingAdvert(clone(advert)); codeFieldRef.current = null; }} className={`${buttonCls} flex-1 bg-red-600 text-white`}><Edit2 size={15} /> Edit</button>
                   <button onClick={() => setEditingAdvert({ ...clone(advert), id: `${advert.id}-copy-${Date.now().toString(36)}`, title: `${advert.title} copy`, status: 'draft' })} className={`${buttonCls} border border-white/10 text-gray-200`}>Duplicate</button>
                   {advert.status === 'active'
                     ? <button disabled={advertBusy === advert.id} onClick={() => setAdvertStatus(advert, 'disabled')} className={`${buttonCls} border border-white/10 text-gray-300`}><EyeOff size={15} /> Disable</button>

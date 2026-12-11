@@ -470,8 +470,17 @@ function validateAdvert(raw: Record<string, unknown>, routeId: string): Advert {
   if (advert.status === 'active' && advert.kind === 'managed' && (!advert.destinationUrl || (!advert.imageUrl && !advert.videoUrl))) {
     throw new HttpError('Active managed banners require a destination and an image or video URL.');
   }
-  if (advert.status === 'active' && advert.kind !== 'managed' && !advert.scriptUrl && !advert.code) {
-    throw new HttpError('Active network adverts require a script URL or provider code.');
+  /* Whitespace is not code.
+     `raw.code.trim()` above decides whether to keep the field, so a tag of " " or
+     "\n" is kept and stored - and an "active" advert that injects nothing is
+     worse than no advert, because the panel reports it as live. */
+  const hasDeliverableTag = Boolean(advert.scriptUrl) || Boolean((advert.code || '').trim());
+  if (advert.kind !== 'managed' && !hasDeliverableTag) {
+    throw new HttpError(
+      advert.status === 'active'
+        ? 'Active network adverts require a script URL or provider code. What was pasted is empty.'
+        : 'A network advert needs a script URL or provider code, even as a draft.',
+    );
   }
   return advert;
 }

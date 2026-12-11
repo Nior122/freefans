@@ -364,6 +364,18 @@ export function advertDeliveryIssue(advert: Advert, now = new Date()): string | 
 }
 
 /**
+ * Whether a network advert carries anything that can actually be injected.
+ *
+ * A managed banner is content, not code. Everything else needs a script URL or
+ * pasted provider code; whitespace is not code. Records that fail this stored
+ * and reported "saved" while serving nothing, so the editor refuses them.
+ */
+export function advertHasDeliverableTag(advert: Advert): boolean {
+  if (advert.kind === 'managed') return true;
+  return Boolean((advert.scriptUrl || '').trim()) || Boolean((advert.code || '').trim());
+}
+
+/**
  * Adverts competing for the same slot.
  *
  * Only one advert serves a placement (AdvertSlot caps at one), so any extra
