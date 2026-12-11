@@ -1202,7 +1202,46 @@ export const AdminPanel = () => {
               <div className="space-y-4 border-t border-white/5 pt-5">
                 <div className="flex gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100/80"><AlertTriangle className="mt-0.5 shrink-0" size={18} /><p>Only paste code from an ad provider you trust. Network scripts run in visitors’ browsers; popunders and social bars can affect trust, speed, and search quality. Scripts that rely on <span className="font-mono">document.write</span> may not work in a React page.</p></div>
                 <Field label="Script URL (HTTPS)"><input value={advert.scriptUrl || ''} onChange={e => update({ scriptUrl: e.target.value })} className={`${inputCls} font-mono text-xs`} placeholder="https://provider.example/tag.js" /></Field>
-                <Field label={advert.kind === 'html' ? 'Provider HTML' : 'Provider script / tag code'}><textarea value={advert.code || ''} onChange={e => update({ code: e.target.value })} className={`${inputCls} min-h-56 font-mono text-xs`} placeholder="<script ...></script>" /></Field>
+                <Field label={advert.kind === 'html' ? 'Provider HTML' : 'Provider script / tag code'}>
+                  <textarea
+                    value={advert.code || ''}
+                    onChange={e => update({ code: e.target.value })}
+                    /* Paste is what actually carries a provider tag, and a paste
+                       that lands after the editor state was refreshed can be
+                       dropped - which is how this ended up saved as a single
+                       space. Read the element directly so the pasted text is
+                       taken from what the field now contains, not from a stale
+                       render. */
+                    onPaste={(event) => {
+                      const pasted = event.clipboardData.getData('text');
+                      if (!pasted) return;
+                      event.preventDefault();
+                      const target = event.currentTarget;
+                      const start = target.selectionStart ?? target.value.length;
+                      const end = target.selectionEnd ?? target.value.length;
+                      const next = target.value.slice(0, start) + pasted + target.value.slice(end);
+                      update({ code: next });
+                    }}
+                    className={`${inputCls} min-h-56 font-mono text-xs`}
+                    placeholder="<script ...></script>"
+                    spellCheck={false}
+                  />
+                  {advert.status === 'active' && !advert.scriptUrl && !(advert.code || '').trim() && (
+                    <p className="mt-1.5 text-xs font-bold text-amber-300">
+                      This advert is active but has no script URL or code, so it will not run.
+                    </p>
+                  )}
+                </Field>
+                <div className="rounded-2xl border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-gray-400">
+                  <p className="font-bold text-gray-200">Native banner tags need the loader script</p>
+                  <p className="mt-1">
+                    Adsterra native banner comes as two parts: an <span className="font-mono">atOptions</span> block
+                    (key, format, height, width) <em>and</em> a second{' '}
+                    <span className="font-mono">&lt;script src="…/invoke.js"&gt;</span>. On its own,{' '}
+                    <span className="font-mono">atOptions</span> is only configuration — it injects nothing, which is
+                    why the slot stays blank. Paste both scripts exactly as the provider gives them.
+                  </p>
+                </div>
               </div>
             )}
           </section>

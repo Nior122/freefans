@@ -87,7 +87,16 @@ function resolveShell() {
   for (const candidate of candidates) {
     if (!fs.existsSync(candidate)) continue;
     const html = fs.readFileSync(candidate, 'utf8');
-    if (/<div id="root"><\/div>/.test(html)) return html;
+    /**
+     * `data-prerender` is the marker for "already a page".
+     *
+     * An empty `#root` is no longer enough: the crawler copy lives in a
+     * <noscript> *outside* #root, so `#root` stays empty on every page and a
+     * home page written by this script looked exactly like the shell. Using it
+     * as the template is what made every profile serve "Creator profiles,
+     * galleries & free previews" - caught by the prerender tests.
+     */
+    if (/<div id="root"><\/div>/.test(html) && !/data-prerender/.test(html)) return html;
   }
   // Last resort: the built file, which may already have page content in it.
   console.warn(
@@ -193,22 +202,27 @@ function renderShell(meta) {
 
   // Replace the empty SPA mount point with real, crawlable markup. React takes
   // over the element on mount, so the static HTML is what a crawler reads.
+  /**
+   * The crawler copy must not sit between the ad script and document.body.
+   *
+   * Adsterra's tags (and most provider snippets) look up `document.body` and
+   * append their layer to it at execution time. The markup below ships in a
+   * <noscript> *ahead* of #root, so a provider tag without an explicit defer
+   * ran while `document.body` did not exist yet - `body.appendChild` threw, the
+   * tag died silently, and the social bar never appeared. It only ever showed
+   * up because <noscript> is inert (unparsed) them; the same position would
+   * break every other network snippet too.
+   *
+   * The crawler copy moves to the END of the body, after the module script.
+   * Order is irrelevant to a crawler (it reads the whole document) and it is
+   * inert to a browser, which is all this markup ever needed to be.
+   */
   if (meta.content) {
-    /**
-     * The static copy ships in its own, non-root container.
-     *
-     * It used to live inside `<div id="root">`, which meant every refresh showed
-     * it to the visitor until React replaced the whole element - ~800ms on a
-     * slow connection, and the plain column of text was the entire screen. It
-     * now sits beside the mount point, is `aria-hidden`, and is hidden by rules
-     * inlined in <head> (see HIDE_PRERENDER below), so it is markup for crawlers
-     * only. `<noscript>` keeps it visible when there is no JavaScript at all,
-     * which is the one case where it is the only content anyone can see.
-     */
     const block = `<div class="prerender-content" aria-hidden="true" data-prerender>${meta.content}</div>`;
     html = html.replace(
-      /<body([^>]*)>\s*(?:<noscript>[\s\S]*?<\/noscript>\s*)?<div id="root"><\/div>/,
-      (match, attrs) => `<body${attrs}>\n    <noscript>${block}</noscript>\n    <div id="root"></div>`,
+      /(<div id="root"><\/div>)(\s*)(<script type="module"[^>]*><\/script>)?/,
+      (match, mount, gap, moduleScript) =>
+        `${mount}${gap}${moduleScript || ''}\n    <noscript>${block}</noscript>`,
     );
 
     if (!html.includes('data-prerender')) {
