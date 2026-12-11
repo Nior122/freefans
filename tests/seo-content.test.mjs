@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cleanCopy, sanitizeText } from '../scripts/lib/site.mjs';
-import { displayName } from '../scripts/lib/prerendered-content.mjs';
+import { cleanCopy, sanitizeText, readProfiles } from '../scripts/lib/site.mjs';
+import { displayName, galleryImageObjects, profileContent } from '../scripts/lib/prerendered-content.mjs';
 
 /**
  * Every URL used to be served with an empty body:
@@ -383,3 +383,58 @@ test('the retired host can be overridden without a code change', async () => {
   assert.equal(response.status, 301);
   assert.equal(response.headers.get('location'), 'https://fans.amateurbae.com/more/');
 });
+
+/**
+ * The gallery used to be built only by React, so the static HTML a crawler read
+ * had no gallery in it at all - the avatar was the only image. Nothing was
+ * wrong with the images or the markup; they were simply absent from the document
+ * that gets indexed, which presents as "my images do not rank in Google Images".
+ */
+test('the prerendered profile page contains the gallery, not just the avatar', () => {
+  const profiles = readProfiles();
+  const kitty = profiles.find((p) => p.id === 'kittyxkum');
+  assert.ok(kitty, 'kittyxkum should be in the read profiles');
+  assert.ok(kitty.images.length > 20, `expected the gallery to resolve, got ${kitty.images.length}`);
+
+  const html = profileContent({
+    profile: kitty,
+    siteName: 'FA',
+    subscribeUrl: 'https://example.com/x',
+    subscribeIsCreator: true,
+    related: [],
+    totalImages: kitty.images.length,
+  });
+
+  const imgs = html.match(/<img /g) || [];
+  assert.ok(imgs.length > 10, `expected gallery <img> elements, found ${imgs.length}`);
+  assert.match(html, /gallery previews<\/h2>/, 'gallery heading is missing');
+
+  // The caption is what makes an image findable; a bare filename is not.
+  const captions = kitty.images.slice(0, 5).map((i) => String(i.caption || '').trim()).filter(Boolean);
+  assert.ok(captions.length > 0, 'test data should have captions');
+  assert.ok(
+    captions.some((caption) => html.includes(cleanCopy(caption, 120))),
+    'gallery alt text should be built from the caption',
+  );
+});
+
+test('gallery structured data mirrors the images that are rendered', () => {
+  const kitty = readProfiles().find((p) => p.id === 'kittyxkum');
+  const objects = galleryImageObjects(kitty, 'FA');
+  assert.ok(objects.length > 0);
+  assert.ok(objects.length <= 24, 'structured data should be capped, not every one of 280 items');
+  assert.equal(objects[0]['@type'], 'ImageObject');
+  assert.ok(objects[0].contentUrl.startsWith('https://'));
+  assert.ok(objects[0].name.length > 0, 'an image without a name is weak structured data');
+});
+
+test('a profile with no images renders no empty gallery section', () => {
+  const bare = { id: 'nobody', name: 'Nobody', handle: '@nobody', bio: '', avatarUrl: '', category: '', images: [] };
+  const html = profileContent({
+    profile: bare, siteName: 'FA', subscribeUrl: 'https://example.com/x',
+    subscribeIsCreator: false, related: [], totalImages: 0,
+  });
+  assert.doesNotMatch(html, /gallery previews<\/h2>/);
+  assert.equal(galleryImageObjects(bare, 'FA').length, 0);
+});
+

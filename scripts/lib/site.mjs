@@ -117,6 +117,37 @@ export function readProfiles() {
     return match ? unquote(match[1]) : '';
   };
 
+  /**
+   * Resolve a profile's `images: SOME_CONST` reference to the JSON it maps over.
+   *
+   * Every profile in mockData writes `images: KITTYXKUM_IMAGES`, and each of
+   * those constants is `(someData as any[]).map(...)` over a JSON file. The
+   * images were therefore invisible to this parser, which is why the prerendered
+   * page had no gallery in it: the walk never had the images to emit. Follow the
+   * reference to its JSON import rather than duplicating 128 profile definitions
+   * here.
+   */
+  const readProfileImages = (block) => {
+    const declared = block.match(/^ {4}images:\s*([A-Za-z0-9_]+)/m);
+    if (!declared) return [];
+    const constant = declared[1];
+    const constMatch = source.match(
+      new RegExp(`const ${constant}\\s*:\\s*Image\\[\\]\\s*=\\s*\\(\\s*([A-Za-z0-9_]+)\\s+as\\s+any\\[\\]\\s*\\)`),
+    );
+    if (!constMatch) return [];
+    const importMatch = source.match(
+      new RegExp(`^import\\s+${constMatch[1]}\\s+from\\s+'([^']+\.json)';`, 'm'),
+    );
+    if (!importMatch) return [];
+    const jsonPath = path.join(path.dirname(MOCK_DATA_FILE), importMatch[1]);
+    try {
+      const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
   const profiles = [];
   for (const block of body.split(/\n {2}\{\n/).slice(1)) {
     const id = field(block, 'id');
@@ -130,6 +161,7 @@ export function readProfiles() {
       avatarUrl: field(block, 'avatarUrl'),
       category: field(block, 'category'),
       isVisible: !/^ {4}isVisible:\s*false\b/m.test(block),
+      images: readProfileImages(block),
     });
   }
 
