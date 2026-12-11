@@ -363,6 +363,31 @@ export function advertDeliveryIssue(advert: Advert, now = new Date()): string | 
   return null;
 }
 
+/**
+ * Adverts competing for the same slot.
+ *
+ * Only one advert serves a placement (AdvertSlot caps at one), so any extra
+ * live network advert in it is suppressed by this app - not by the provider.
+ * Without saying so, the panel marks two adverts "Live" when one of them can
+ * never appear.
+ *
+ * The ordering mirrors AdvertSlot exactly: priority ascending, then most
+ * recently updated first.
+ */
+export function advertSupersededBy(
+  advert: Advert,
+  siblings: Advert[],
+  now = new Date(),
+): Advert | null {
+  if (advertDeliveryIssue(advert, now)) return null; // already reported as not serving
+  const serving = siblings
+    .filter(other => other.placement === advert.placement && !advertDeliveryIssue(other, now))
+    .sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  const winner = serving[0];
+  if (!winner || winner.id === advert.id) return null;
+  return winner;
+}
+
 export function emptyProfile(): Profile {
   return {
     id: '',

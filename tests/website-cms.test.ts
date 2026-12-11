@@ -5,6 +5,7 @@ import { DEFAULT_MEDIA_LOCKER_URL } from '../types';
 import type { Advert, CmsProfileRecord, Image, Profile } from '../types';
 import {
   advertDeliveryIssue,
+  advertSupersededBy,
   applyProfileRecord,
   buildCmsProfileRecord,
   BULK_SCRAPE_MAX_PROFILES,
@@ -123,6 +124,31 @@ test('website CMS public and admin merges respect profile status', () => {
     updatedAt: undefined,
   });
   assert.equal(slugifyProfileId('@Example Creator!'), 'example-creator');
+});
+
+test('only one advert serves a placement, lowest priority wins', () => {
+  const mk = (id: string, priority: number, extra: Partial<Advert> = {}): Advert => ({
+    id, title: id, kind: 'social_bar', placement: 'global', status: 'active', priority,
+    code: '<script src="https://example.com/invoke.js"></script>', ...extra,
+  });
+  const social = mk('social', 2);
+  const pounder = mk('pounder', 4);
+  const all = [social, pounder];
+
+  // AdvertSlot caps a slot at one and sorts by priority ascending, so the lower
+  // number is what actually serves. The higher one must be reported as beaten,
+  // not as "Live".
+  assert.equal(advertSupersededBy(social, all), null);
+  assert.equal(advertSupersededBy(pounder, all)?.id, 'social');
+
+  // A placeholder that injects nothing does not compete at all.
+  const empty = mk('empty', 1, { code: ' ' });
+  assert.equal(advertSupersededBy(social, [social, empty]), null);
+  assert.equal(advertSupersededBy(empty, [social, empty]), null, 'a non-serving advert is already explained');
+
+  // Different placements never compete.
+  const bottom = { ...mk('bottom', 1), placement: 'home_bottom' as const };
+  assert.equal(advertSupersededBy(social, [social, bottom]), null);
 });
 
 test('advertDeliveryIssue explains why an active advert shows nothing', () => {

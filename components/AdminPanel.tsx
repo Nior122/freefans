@@ -13,6 +13,7 @@ import {
   exportAdminCms, getAdminContent, getAdminSession, loginAdmin, logoutAdmin,
   makeMediaId, mergeAdminProfiles, normalizeTags, parseBulkProfileUrls, permanentlyDeleteCmsProfileRecord,
   advertDeliveryIssue,
+  advertSupersededBy,
   saveAdvert as saveAdvertApi, saveCmsProfileRecord, saveMediaLockerUrl, scrapeProfileUrl, slugifyProfileId,
   type AdminSession, type ScrapeResult,
 } from '../services/cms';
@@ -1183,7 +1184,15 @@ export const AdminPanel = () => {
               <Field label="Type"><select value={advert.kind} onChange={e => updateKind(e.target.value as AdvertKind)} className={inputCls}>{Object.entries(advertKindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
               <Field label="Placement"><select value={advert.placement} onChange={e => update({ placement: e.target.value as AdvertPlacement })} className={inputCls}>{Object.entries(advertPlacementLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
               <Field label="Status"><select value={advert.status} onChange={e => update({ status: e.target.value as AdvertStatus })} className={inputCls}><option value="active">Active</option><option value="draft">Draft</option><option value="disabled">Disabled</option></select></Field>
-              <Field label="Priority (lower shows first)"><input type="number" value={advert.priority} onChange={e => update({ priority: Number(e.target.value) })} className={inputCls} /></Field>
+              <Field label="Priority within its placement">
+                <input type="number" value={advert.priority} onChange={e => update({ priority: Number(e.target.value) })} className={inputCls} />
+                <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
+                  Lower number wins. Only one advert serves a slot, so within the same placement the
+                  lowest number is the one that shows. It does not affect how often an advert appears —
+                  frequency is set in the provider's own dashboard, and ad blockers, and their
+                  per-visitor caps, are not something this panel controls.
+                </p>
+              </Field>
               <Field label="Starts at"><input type="datetime-local" value={toDateTimeLocal(advert.startsAt)} onChange={e => setDate('startsAt', e.target.value)} className={inputCls} /></Field>
               <Field label="Ends at"><input type="datetime-local" value={toDateTimeLocal(advert.endsAt)} onChange={e => setDate('endsAt', e.target.value)} className={inputCls} /></Field>
             </div>
@@ -1299,11 +1308,22 @@ export const AdminPanel = () => {
                     broken slot from the outside. Say which it is. */}
                 {(() => {
                   const issue = advertDeliveryIssue(advert);
-                  return issue ? (
-                    <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-bold leading-relaxed text-amber-200">
-                      {issue}
-                    </p>
-                  ) : (
+                  if (issue) {
+                    return (
+                      <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-bold leading-relaxed text-amber-200">
+                        {issue}
+                      </p>
+                    );
+                  }
+                  const rival = advertSupersededBy(advert, content?.adverts || []);
+                  if (rival) {
+                    return (
+                      <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-bold leading-relaxed text-amber-200">
+                        Not serving: “{rival.title}” (priority {rival.priority}) takes this slot. Lower priority number wins.
+                      </p>
+                    );
+                  }
+                  return (
                     <p className="mt-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs font-bold text-emerald-300">
                       Live — serving on {advertPlacementLabels[advert.placement]}
                     </p>
