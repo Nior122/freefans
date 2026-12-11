@@ -183,8 +183,28 @@ test('the built shell is themed for both modes before React mounts', () => {
   // Inline, so the colour does not depend on the stylesheet being fetched first.
   assert.match(html, /<style>[^<]*html\{[^<]*background:#000/, 'no inline background');
 
-  // The prerendered copy is wrapped so it can be styled and faded.
-  assert.match(html, /<div id="root"><div class="prerender-content">/);
+  // The prerendered copy must NOT be inside #root: React replaces that element
+  // wholesale, so anything in it is painted for as long as the bundle takes to
+  // load. That was the plain-text flash on every refresh (~800ms, full screen).
+  assert.doesNotMatch(
+    html,
+    /<div id="root">\s*<div class="prerender-content"/,
+    'the prerendered copy is back inside #root, so it will be painted until React mounts',
+  );
+  // It lives in <noscript> outside #root: read by crawlers, never painted by a
+  // browser that is going to boot the app.
+  assert.match(html, /<noscript><div class="prerender-content"[^>]*data-prerender>/);
+  assert.ok(
+    html.indexOf('<noscript>') < html.indexOf('<div id="root">'),
+    'the prerendered copy should precede the mount point',
+  );
+  // And the rule that hides it is inline in <head>, so it cannot wait on index.css.
+  const headPart = html.slice(0, html.indexOf('</head>'));
+  assert.match(
+    headPart,
+    /\[data-prerender\][^<]*\{[^}]*display:\s*none/,
+    'no inline hide rule in <head>',
+  );
 });
 
 /**

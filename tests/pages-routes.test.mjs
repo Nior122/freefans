@@ -45,9 +45,33 @@ test('static asset paths are excluded from the Functions quota', () => {
   for (const staticPath of ['/assets/*', '/*.svg', '/*.png', '/*.ico', '/*.webmanifest']) {
     assert.ok(!includes.includes(staticPath), `${staticPath} must not be in include`);
   }
-  // The index/home shell is prerendered HTML; only /api and the dynamic routes
-  // are included, so everything else is static.
+  // A catch-all would put every image, font and chunk on the quota.
   assert.ok(!includes.includes('/*'), 'a catch-all include would put every asset back on the quota');
+});
+
+/**
+ * The legacy host has to be redirected out of code, because Bulk Redirects are
+ * not guaranteed to be configured and a static asset never invokes Functions.
+ *
+ * `functions/_middleware.ts` answers any request on the retired `*.pages.dev`
+ * host with a 301 to the custom domain - but only for paths `include` lets into
+ * the Functions runtime. `/`, `/search/`, `/hashtags/`, `/more/` and
+ * `/robots.txt` are prerendered static files, so with the old include list they
+ * were served as 200s on the legacy host while `/profile/*` redirected
+ * correctly. That is the duplicate copy Google indexes: verified on production,
+ * `https://fansleak.pages.dev/` returned 200 with its own canonical.
+ */
+test('every prerendered route invokes the redirect, so the legacy host cannot serve a copy', () => {
+  const includes = routes.include;
+  for (const route of ['/', '/search/*', '/hashtags/*', '/more/*', '/robots.txt']) {
+    assert.ok(
+      includes.includes(route),
+      `${route} must be in _routes.json include, or fansleak.pages.dev serves it as a 200 instead of redirecting`,
+    );
+  }
+  // The files this redirects must not pull the whole asset tree onto the quota:
+  // hashed build output, images and fonts stay static.
+  assert.ok(!includes.some((rule) => rule.startsWith('/assets')), '/assets/* must stay off the quota');
 });
 
 test('_routes.json mirrors the real functions tree', () => {

@@ -160,13 +160,22 @@ if (!sitemap) {
 
     const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
     const body = bodyMatch ? bodyMatch[1] : '';
+    /**
+     * The crawler copy ships inside <noscript> so it is never painted over the
+     * app (it used to sit in #root and fill the screen for ~800ms on a slow
+     * connection). Search engines read <noscript> content, so it still counts
+     * as crawlable - the tags are stripped here, not the text.
+     */
     const text = body
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
 
-    if (/<div id="root">\s*<\/div>/.test(body) || text.length < 250) {
+    // A page with nothing but the mount point: `#root` empty and no prerendered
+    // block anywhere in the body.
+    const emptyMount = /<div id="root">\s*<\/div>/.test(body);
+    if ((emptyMount && !body.includes('data-prerender')) || text.length < 250) {
       shellPages.push(`${relative} (${text.length} chars of text)`);
       continue;
     }
@@ -361,6 +370,31 @@ if (shellHtml) {
     );
   } else {
     notes.push('dist/index.html: compiled Tailwind + inline theme bootstrap');
+  }
+
+  /**
+   * The crawler copy must never be painted.
+   *
+   * It used to live in `#root` and stay on screen until React replaced the whole
+   * element: on a slow connection that was ~800ms of a plain text column filling
+   * the viewport on every refresh. Two separate things hid it, and both have to
+   * hold - it sits outside `#root` behind `<noscript>` (so React never swaps it
+   * and a browser never paints it), and the rule that would reveal it if it were
+   * in the body is inline in <head>, so it cannot depend on index.css arriving.
+   */
+  if (/<div id="root">\s*<div class="prerender-content"/.test(shellHtml)) {
+    failures.push(
+      'dist/index.html: the prerendered copy is inside #root. React replaces that whole ' +
+        'element, so the copy is painted for as long as the bundle takes to load - that is ' +
+        'the plain-HTML flash on refresh. Move it into <noscript> outside #root.',
+    );
+  }
+  const headPart = shellHtml.slice(0, shellHtml.search(/<\/head>/i));
+  if (!/\[data-prerender\][^<]*\{[^}]*display:\s*none/.test(headPart)) {
+    failures.push(
+      'dist/index.html: no inline rule hiding [data-prerender] in <head>. The hide must not ' +
+        'wait on index.css, which first paint can outrun on a slow connection.',
+    );
   }
 }
 

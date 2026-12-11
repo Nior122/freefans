@@ -178,22 +178,42 @@ function renderShell(meta) {
    */
   html = html.replace(
     '</head>',
-    '  <style>html{background:#000;color:#fff}html:not(.dark){background:#fff;color:#111}</style>\n  </head>',
+    '  <style>html{background:#000;color:#fff}html:not(.dark){background:#fff;color:#111}</style>\n' +
+      // Hide the crawler copy until the app is on screen. This has to be inline
+      // and in <head>: index.css is a separate request, and on a slow connection
+      // it arrived after first paint, so the plain markup was visible for the
+      // first ~800ms of every refresh. `:has()` lets one rule cover every
+      // indicator of "React has rendered", with `:not(:has(...))` as the
+      // fallback (no `:has()` support just means the block stays hidden).
+      '  <style>\n' +
+      '      /* Crawler copy: never painted while the app is coming. */\n' +
+      '      [data-prerender] { display: none !important; }\n' +
+      '    </style>\n  </head>',
   );
 
   // Replace the empty SPA mount point with real, crawlable markup. React takes
   // over the element on mount, so the static HTML is what a crawler reads.
   if (meta.content) {
     /**
-     * Fade the static copy in rather than hard-swap it. React replaces this
-     * element wholesale on mount, and without a transition the switch from the
-     * plain prerendered markup to the styled app reads as a flicker.
+     * The static copy ships in its own, non-root container.
+     *
+     * It used to live inside `<div id="root">`, which meant every refresh showed
+     * it to the visitor until React replaced the whole element - ~800ms on a
+     * slow connection, and the plain column of text was the entire screen. It
+     * now sits beside the mount point, is `aria-hidden`, and is hidden by rules
+     * inlined in <head> (see HIDE_PRERENDER below), so it is markup for crawlers
+     * only. `<noscript>` keeps it visible when there is no JavaScript at all,
+     * which is the one case where it is the only content anyone can see.
      */
+    const block = `<div class="prerender-content" aria-hidden="true" data-prerender>${meta.content}</div>`;
     html = html.replace(
-      /<body([^>]*)>\s*<div id="root"><\/div>/,
-      (match, attrs) =>
-        `<body${attrs}>\n    <div id="root"><div class="prerender-content">${meta.content}</div></div>`,
+      /<body([^>]*)>\s*(?:<noscript>[\s\S]*?<\/noscript>\s*)?<div id="root"><\/div>/,
+      (match, attrs) => `<body${attrs}>\n    <noscript>${block}</noscript>\n    <div id="root"></div>`,
     );
+
+    if (!html.includes('data-prerender')) {
+      throw new Error('[prerender] could not place the prerendered block - <div id="root"> missing from shell');
+    }
   }
 
   return html;

@@ -1,6 +1,11 @@
 {
   "version": 1,
   "include": [
+    "/",
+    "/search/*",
+    "/hashtags/*",
+    "/more/*",
+    "/robots.txt",
     "/api/*",
     "/profile/*",
     "/contact-catalogue.json",

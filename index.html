@@ -78,6 +78,10 @@
           scrollbar-width: none;  /* Firefox */
       }
     </style>
+  <!-- Stylesheet before the ad script: the prerendered copy is only held
+       invisible by rules in this file, so fetching it late is exactly what left
+       plain markup on screen for the first ~800ms of a refresh. -->
+  <link rel="stylesheet" href="/index.css">
   <script src="https://pl23120923.effectivecpmnetwork.com/d8/60/1b/d8601bb55515dc9cd4cf8d1c797b4aa1.js"></script>
   <script type="importmap">
 {
@@ -92,10 +96,9 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
 </head>
   <body class="bg-white text-slate-900 antialiased transition-colors dark:bg-black dark:text-white">
     <div id="root"></div>
-  <script type="module" src="/index.tsx"></script>
+    <script type="module" src="/index.tsx"></script>
 </body>
 </html>

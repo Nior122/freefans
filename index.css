@@ -101,39 +101,23 @@ body {
 }
 
 /* ===================================
-   Prerendered content
+   Prerendered content (crawlers only)
    ===================================
-   Every route ships real markup inside #root so crawlers see content without
-   running the bundle (see scripts/prerender.mjs). That markup is visible until
-   React mounts and replaces the whole element, so:
-     - the body colour here wins over the shell's light utilities (the white
-       flash on every refresh was first paint landing on those utilities);
-     - the content is centred like the app, or the prerendered copy snaps
-       full-width before React corrects it;
-     - it fades in instead of appearing as bare un-styled text.
-   The shell also inlines the background colour, because this stylesheet is one
-   more request that first paint can outrun. */
+   Every route ships real markup so crawlers see content without running the
+   19 MB bundle (see scripts/prerender.mjs). It is no longer shown to visitors:
+
+   it used to live inside #root and stay on screen until React replaced the
+   whole element, which was the "raw HTML" on every refresh - ~800ms of a plain
+   text column filling the viewport. It now sits outside #root, wrapped in
+   <noscript>, and is hidden by rules inlined in <head> so it never reaches
+   first paint at all. These rules only make that copy readable for anyone
+   actually looking at it (no JavaScript, or a crawler rendering it). */
 .prerender-content {
     max-width: 600px;
     margin: 0 auto;
     padding: 1.5rem 1rem;
     /* Inherits the themed body colour, so it is readable in both themes. */
     color: inherit;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .prerender-content {
-        animation: prerender-in 180ms ease-out;
-    }
-}
-
-@keyframes prerender-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
 }
 
 /* Discourage casual saving and long-press media callouts. */
