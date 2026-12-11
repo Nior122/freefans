@@ -194,9 +194,12 @@ test('the built shell is themed for both modes before React mounts', () => {
   // It lives in <noscript> outside #root: read by crawlers, never painted by a
   // browser that is going to boot the app.
   assert.match(html, /<noscript><div class="prerender-content"[^>]*data-prerender>/);
+  // It must come AFTER #root, not before. Provider ad tags look up document.body
+  // and append to it when they execute; markup ahead of them made body null and
+  // silently killed the tag (the social bar never appeared).
   assert.ok(
-    html.indexOf('<noscript>') < html.indexOf('<div id="root">'),
-    'the prerendered copy should precede the mount point',
+    html.indexOf('<noscript>') > html.indexOf('<div id="root">'),
+    'the prerendered copy must follow the mount point, or it breaks document.body for ad tags',
   );
   // And the rule that hides it is inline in <head>, so it cannot wait on index.css.
   const headPart = html.slice(0, html.indexOf('</head>'));
