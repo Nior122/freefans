@@ -130,7 +130,19 @@ export const AdvertSlot = ({
        */
       .filter(advert => advert.kind === 'managed' || Boolean(advert.scriptUrl) || Boolean((advert.code || '').trim()))
       .sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-    return typeof limit === 'number' ? filtered.slice(0, limit) : filtered;
+    /**
+     * One network advert per slot unless a caller asks for more.
+     *
+     * `global` is the one placement that is wired without a limit, so two
+     * adverts there used to mean two provider scripts injected into the same
+     * container on every page. They race: whichever finishes first wins the
+     * slot and the other's render is lost, so which ad a visitor sees (if any)
+     * is not something the settings control. Defaulting to a single advert
+     * makes priority mean what it says - the top-priority advert in that
+     * placement is the one that serves.
+     */
+    const cap = typeof limit === 'number' ? limit : 1;
+    return filtered.slice(0, cap);
   }, [adverts, placement, limit]);
 
   if (!visible.length) return null;
