@@ -20,4 +20,4 @@ Disallow: /auth
 Disallow: /favorites
 Disallow: /api/
 
-Sitemap: https://fansleak.pages.dev/sitemap.xml
+Sitemap: https://fans.amateurbae.com/sitemap.xml

@@ -136,13 +136,26 @@ const GlobalAdverts = () => {
 // Layout Wrapper
 const Layout = ({ children }: { children?: React.ReactNode }) => {
   return (
-    <div className="flex min-h-screen bg-white dark:bg-black">
+    /**
+     * Global adverts render *outside* the flex row.
+     *
+     * A social bar or popunder injects its own fixed/absolute markup into
+     * whatever element it is given. Rendered as a child of this flex container
+     * it became a flex item in a row, which is not a page layer: the vendor's
+     * own CSS had to fight the layout to place it, and anything that sized
+     * itself from its parent got a zero-width cell. As a sibling of the row it
+     * is a plain block in the normal flow, which is the context those tags are
+     * written for, and the empty container takes no space.
+     */
+    <>
       <GlobalAdverts />
-      <Navbar />
-      <main className="flex-1 w-full max-w-full md:max-w-[calc(100vw-16rem)] min-h-screen overflow-x-hidden pt-16 md:pt-0">
-        {children}
-      </main>
-    </div>
+      <div className="flex min-h-screen bg-white dark:bg-black">
+        <Navbar />
+        <main className="flex-1 w-full max-w-full md:max-w-[calc(100vw-16rem)] min-h-screen overflow-x-hidden pt-16 md:pt-0">
+          {children}
+        </main>
+      </div>
+    </>
   );
 };
 
