@@ -724,6 +724,18 @@ export const AdminPanel = () => {
          silently drops the tag is worse than a failed save, so compare what was
          typed with what came back and fail loudly on a mismatch. */
       const storedCode = (saved.advert.code || '').trim();
+      const storedScript = (saved.advert.scriptUrl || '').trim();
+
+      /* The server now rejects a write that does not persist. If a bare link was
+         moved into Script URL, that is a success, not a lost tag. */
+      if (typedCode && !storedCode && storedScript) {
+        setNotice({
+          tone: 'success',
+          message: `Advert “${saved.advert.title}” saved — your link was stored as the Script URL.`,
+        });
+        getAdvertSaveHistory().then(result => setSaveHistory(result.saves)).catch(() => {});
+        return;
+      }
       if (typedCode && !storedCode) {
         setNotice({
           tone: 'error',

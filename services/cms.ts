@@ -403,7 +403,16 @@ export function promoteBareTagUrl<T extends Advert>(advert: T): T {
   if (!code || (advert.scriptUrl || '').trim()) return advert;
   if (code.includes('<') || /[\s]/.test(code)) return advert; // real markup, not a lone URL
   if (!/^https?:\/\//i.test(code)) return advert;
-  return { ...advert, scriptUrl: code, code: '' };
+  /**
+   * Set the script URL, and leave the code box alone.
+   *
+   * Clearing `code` here was the difference between a save that looked fine and
+   * a save that stored nothing: the operator's text was moved into scriptUrl and
+   * the code box was emptied, so the panel's own read-back compared against a
+   * blank box. The injector ignores a URL in the code box anyway, so keeping the
+   * text is harmless and means nothing the operator pasted is ever discarded.
+   */
+  return { ...advert, scriptUrl: code };
 }
 
 /**
