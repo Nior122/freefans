@@ -707,11 +707,36 @@ export const AdminPanel = () => {
     }
     setAdvertBusy('save');
     try {
+      const typedCode = (codeFieldRef.current?.value ?? advert.code ?? '').trim();
       const saved = await saveAdvertApi(advert);
       replaceAdvert(saved.advert);
       setEditingAdvert(saved.advert);
       await refreshCmsContent();
-      setNotice({ tone: 'success', message: `Advert “${saved.advert.title}” saved.` });
+
+      /* Read the tag back from the server's own copy.
+         Every advert on this site was saved "successfully" while storing a space
+         or a newline, and the panel reported each one as fine. A save that
+         silently drops the tag is worse than a failed save, so compare what was
+         typed with what came back and fail loudly on a mismatch. */
+      const storedCode = (saved.advert.code || '').trim();
+      if (typedCode && !storedCode) {
+        setNotice({
+          tone: 'error',
+          message: `The server stored an empty tag even though the box held ${typedCode.length} characters. Your tag was NOT saved — this is a bug in this panel, not your paste.`,
+        });
+        return;
+      }
+      if (typedCode && storedCode.length !== typedCode.length) {
+        setNotice({
+          tone: 'error',
+          message: `The stored tag is ${storedCode.length} characters but ${typedCode.length} were in the box — part of it was cut off. Do not rely on this advert until it matches.`,
+        });
+        return;
+      }
+      setNotice({
+        tone: 'success',
+        message: `Advert “${saved.advert.title}” saved${typedCode ? ` — tag stored (${storedCode.length} characters)` : ''}.`,
+      });
     } catch (error) {
       setNotice({ tone: 'error', message: errorText(error) });
     } finally {
@@ -1327,7 +1352,15 @@ export const AdminPanel = () => {
   };
 
   const renderAdverts = () => {
-    if (editingAdvert) return renderAdvertEditor();
+    if (editingAdvert) {
+      /* Keyed by id.
+         The editor is one component reused for every advert, and it reads the
+         textarea on save. Without a key, opening advert B after advert A keeps
+         the same DOM node - so B's box could hold A's text, or nothing at all,
+         while the form looked normal. Keying it forces a fresh element per
+         advert, which is what "edit this advert" is supposed to mean. */
+      return <React.Fragment key={editingAdvert.id}>{renderAdvertEditor()}</React.Fragment>;
+    }
     return (
       <div className="space-y-6">
         {pendingAdvertDelete && (
@@ -1356,6 +1389,10 @@ export const AdminPanel = () => {
                 {/* An "active" advert that injects nothing looks identical to a
                     broken slot from the outside. Say which it is. */}
                 {(() => {
+                  /* What the database actually holds, as distinct from what the
+                     form showed. A "Live" badge over an empty record is how this
+                     stayed broken for so long. */
+                  const storedLength = (advert.code || '').trim().length;
                   const issue = advertDeliveryIssue(advert);
                   if (issue) {
                     return (
@@ -1375,6 +1412,9 @@ export const AdminPanel = () => {
                   return (
                     <p className="mt-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs font-bold text-emerald-300">
                       Live — serving on {advertPlacementLabels[advert.placement]}
+                      <span className="ml-1 font-normal text-emerald-300/70">
+                        · {advert.scriptUrl ? 'script URL stored' : `${storedLength} characters of code stored`}
+                      </span>
                     </p>
                   );
                 })()}

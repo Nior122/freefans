@@ -352,7 +352,13 @@ export function advertDeliveryIssue(advert: Advert, now = new Date()): string | 
     return `Expired on ${new Date(advert.endsAt).toLocaleString()}.`;
   }
   if (advert.kind !== 'managed' && !advert.scriptUrl && !(advert.code || '').trim()) {
-    return 'Active, but there is no script URL or code, so it injects nothing.';
+    /* Say how empty, not just that it is empty. A record holding one newline
+       looked identical to a record holding a full tag in this panel, and the
+       operator was told it was live five times over. */
+    const stored = (advert.code || '').length;
+    return stored
+      ? `Active, but the stored tag is only ${stored} character${stored === 1 ? '' : 's'} of whitespace, so it injects nothing.`
+      : 'Active, but there is no script URL or code, so it injects nothing.';
   }
   // An Adsterra native banner is two scripts: atOptions configures it, the
   // invoke.js script is what actually renders. atOptions alone shows nothing,
