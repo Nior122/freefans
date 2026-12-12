@@ -739,6 +739,21 @@ export async function onRequest(context: PagesContext): Promise<Response> {
          table holds right now, so a write that did not persist cannot hide behind
          a favourable audit entry. If these disagree for the same id, the write is
          the problem, not the reading. */
+      /* Raw columns, read directly.
+         The panel and the public endpoint disagree while sharing a loader, so the
+         only way to settle which is right is to look at the raw bytes in the row:
+         the dedicated `code` column and the `advert_json` string, separately,
+         without any shaping in between. */
+      const rawRows = await db.prepare(`
+        SELECT id,
+               length(COALESCE(code,''))        AS code_col_len,
+               substr(COALESCE(code,''),1,60)   AS code_col_head,
+               length(advert_json)              AS json_len,
+               updated_at
+        FROM cms_adverts
+        ORDER BY updated_at DESC
+      `).all<{ id: string; code_col_len: number; code_col_head: string; json_len: number; updated_at: string }>();
+
       const currentAdverts = (await loadCmsAdverts(env)).map(advert => ({
         advertId: advert.id,
         persistedCodeLength: (advert.code || '').trim().length,
@@ -746,7 +761,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         persistedScriptUrl: advert.scriptUrl || '',
         updatedAt: advert.updatedAt,
       }));
-      return json({ saves, currentAdverts, databaseConfigured: true });
+      return json({ saves, currentAdverts, rawRows: rawRows.results || [], databaseConfigured: true });
     }
 
     if (request.method === 'GET' && (parts[2] === 'content' || parts[2] === 'export') && parts.length === 3) {
