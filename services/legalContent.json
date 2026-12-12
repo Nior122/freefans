@@ -1,0 +1,530 @@
+{
+  "effectiveDate": "12 December 2026",
+  "governingLaw": "the country in which the operator of FA is established",
+  "operator": "FA",
+  "contactHandle": "@dreamgirlteam",
+  "contactUrl": "https://t.me/dreamgirlteam",
+  "documents": [
+    {
+      "slug": "help",
+      "path": "/help",
+      "title": "Help & Support",
+      "metaTitle": "Help & Support — FA",
+      "metaDescription": "How to use FA, fixes for the problems that actually happen, and how to have any photo or video removed.",
+      "lede": "How to use the site, what to do when something breaks, and how to get anything removed.",
+      "sections": [
+        {
+          "heading": "What FA is",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FA is a free, browsable index of creator profiles and their public media previews. We gather links that are already public and organise them so you can find a creator, see what she posts, and jump to her actual page."
+            },
+            {
+              "type": "callout",
+              "text": "**We do not host the photos or videos.** Every image and video on this site loads directly from the service that hosts it. We do not own any of it, we claim no rights to it, and we do not upload it. If you are a creator or rights holder, jump to **Content & removal** below."
+            }
+          ]
+        },
+        {
+          "heading": "Finding what you want",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Search** — use the search box for a creator name or handle.",
+                "**Hashtags** — browse by tag when you do not know the name.",
+                "**Profiles** — each profile lists that creator's posts, with paging. The count at the top tells you how many items there are.",
+                "**Favourites** — tap the heart on a profile to keep it. This is remembered in your browser only; it is not an account and it does not follow you to another device."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "The unlock button",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Each item has an **Unlock** button. That button opens an external locker page run by a third party — it is not part of FA, and we cannot unlock anything for you, reset anything for you, or see what happens on that page. If the locker misbehaves, the problem is with that service, not with this site."
+            },
+            {
+              "type": "p",
+              "text": "**FA is free.** We never ask for payment, a card number, or a password to view this site. Anything asking for those is not us — leave it."
+            }
+          ]
+        },
+        {
+          "heading": "Something is broken",
+          "blocks": [
+            { "type": "h3", "text": "An image or video will not load" },
+            {
+              "type": "p",
+              "text": "Most likely the host it comes from is slow or briefly down. The preview loads straight from that host, so if it is down we cannot serve it from somewhere else. Reload, then try again in a few minutes."
+            },
+            { "type": "h3", "text": "A whole profile looks empty or broken" },
+            {
+              "type": "p",
+              "text": "Reload with the cache cleared — Ctrl+F5, or Cmd+Shift+R on a Mac. If it is still empty, the creator's source page has probably changed. Tell us and we will look."
+            },
+            { "type": "h3", "text": "A page shows plain unstyled text for a second" },
+            {
+              "type": "p",
+              "text": "That is the page rendering before its styles finish loading. It settles on its own, and a reload usually avoids it."
+            },
+            { "type": "h3", "text": "The site looks wrong on my phone" },
+            {
+              "type": "p",
+              "text": "The light and dark switch is in the header. If part of the page is cut off, send us the phone model and a screenshot — that is the fastest way for us to fix it."
+            },
+            { "type": "h3", "text": "A profile is out of date, misnamed, or shows the wrong person" },
+            {
+              "type": "p",
+              "text": "Send us the profile link and what is wrong. Corrections are welcome."
+            },
+            { "type": "h3", "text": "Search does not find a creator I know exists" },
+            {
+              "type": "p",
+              "text": "Spellings of handles vary. Try the name without the @, or a single distinctive word. If she genuinely is not here, send us her page and we will consider adding it."
+            }
+          ]
+        },
+        {
+          "heading": "Content & removal",
+          "blocks": [
+            {
+              "type": "callout",
+              "text": "If you are a creator, a rights holder, or acting for one, and you want a profile, image, video, or link removed from FA — **we will remove it.** You do not need a lawyer, a form, or an argument."
+            },
+            {
+              "type": "p",
+              "text": "**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**"
+            },
+            {
+              "type": "p",
+              "text": "Please include these four things, which are all we need to start:"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "The link to the page or item on FA — copy it from your browser's address bar.",
+                "What you want removed.",
+                "That you own the content, or are authorised to act for the owner.",
+                "A way to reach you, in case we need to confirm something."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "We aim to act on removal requests as quickly as we can, usually within a few days. We do not ask you to explain yourself or justify the request."
+            },
+            {
+              "type": "p",
+              "text": "**We claim no ownership of any image or video on this site.** All media belongs to its creator and its original publisher. FA is a directory: it holds links, not files."
+            },
+            { "type": "h3", "text": "If content involves a minor" },
+            {
+              "type": "p",
+              "text": "Content showing anyone under 18 is never permitted here. If you find any, contact us immediately at the Telegram handle above **and** report it to the relevant authority in your country — for example the NCMEC CyberTipline in the United States, or your national police. We remove it on sight and cooperate fully."
+            },
+            { "type": "h3", "text": "If your concern is copyright" },
+            {
+              "type": "p",
+              "text": "Use the same Telegram contact. A message identifying the work, the FA link, and your authority to act is sufficient — we do not insist on a formal legal notice before taking something down. If you would rather send a formal notice, say so and we will tell you where to send it."
+            }
+          ]
+        },
+        {
+          "heading": "What we cannot help with",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Payments, subscriptions or refunds on a creator's own platform — that is between you and that platform.",
+                "Unlocking content on a third-party locker page.",
+                "Account problems on any other site.",
+                "Deleting a creator's content at its source. If something should not exist at all, the host and the original platform are the ones who can remove it. We can only remove our link to it."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Still stuck?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Message [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam) with the link and what you expected to happen. Screenshots help a lot. This is a small operation and we answer as we can rather than on a fixed clock — but removal requests and reports of underage content go to the front of the queue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "terms",
+      "path": "/terms",
+      "title": "Terms of Service",
+      "metaTitle": "Terms of Service — FA",
+      "metaDescription": "The rules for using FA, what this site is and is not, and how to have any content removed on request.",
+      "lede": "The agreement between you and FA. Short version: adults only, we own nothing, and we remove anything on request.",
+      "sections": [
+        {
+          "heading": "Who may use FA",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "You must be **at least 18 years old**, or the age of majority where you live if that is higher. This site contains adult material and links to adult content. By using it you confirm that you meet that requirement and that viewing adult material is legal where you are."
+            },
+            { "type": "p", "text": "If you do not meet it, leave now." }
+          ]
+        },
+        {
+          "heading": "What FA is, and what it is not",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FA is a **directory and search index**. It collects information and links that are already publicly available, and organises them so visitors can find creators. Specifically:"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "**We do not host any image or video.** Media on this site loads from third-party services that host it. We store links and text, not files.",
+                "**We do not own any of the media.** All copyrights, likeness rights and other rights belong to the creators and the services that publish their content. We claim no ownership, no licence, and no rights of any kind over it.",
+                "**We are not affiliated with any creator, platform or service** we link to, including OnlyFans, Telegram, or any media host. A profile here is not an endorsement, and it is not authorised by the person it describes.",
+                "**We are not the publisher of the media.** Displaying a link or a preview is not a claim that we created it, own it, or have permission to exploit it."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Accuracy of what you find here",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Profiles, captions, statistics and links may be incomplete, out of date, or wrong. They are gathered from public sources and are not verified by us. Treat everything here as a lead, not as a fact."
+            }
+          ]
+        },
+        {
+          "heading": "Acceptable use",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Use the site like a visitor, not like an attacker. You agree not to:"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "use automated tools to scrape, crawl, download or mirror the site in bulk, or to place unreasonable load on it;",
+                "attempt to access areas you are not authorised to access, including the administration area;",
+                "interfere with the site's operation, probe it for vulnerabilities, or bypass any restriction;",
+                "use the site to break any law that applies to you;",
+                "use the site to harass, threaten or defame anyone;",
+                "misrepresent yourself as FA or as a creator."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Linking to a page on FA in a normal, human way is fine."
+            }
+          ]
+        },
+        {
+          "heading": "Third-party links",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Every profile leads somewhere else. Those sites have their own terms and privacy practices, and we have no control over them. Following a link is at your own risk."
+            }
+          ]
+        },
+        {
+          "heading": "Removal of content",
+          "blocks": [
+            {
+              "type": "callout",
+              "text": "**If you own content that appears here and you want it removed, contact [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam) and we will remove the link.**"
+            },
+            {
+              "type": "p",
+              "text": "We do not require a formal notice, a fee, or a legal threat. We claim no ownership of anything on this site, and we are willing to remove any profile, image, video or link when asked by the person who owns it or by someone authorised to act for them."
+            },
+            {
+              "type": "p",
+              "text": "When you contact us, please give us:"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "the FA link, copied from your browser's address bar;",
+                "which content you want removed;",
+                "confirmation that you own it, or are authorised to act for its owner;",
+                "a way to reach you."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "We aim to act within a few days. If the request needs no clarification, we act sooner."
+            },
+            {
+              "type": "p",
+              "text": "**If content shows a minor, contact us immediately and report it to the authorities in your country.** Such content is never permitted, is removed on sight, and the original host is notified."
+            }
+          ]
+        },
+        {
+          "heading": "Our intellectual property",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The site's name, design and the compilation of the directory belong to us. You may not copy the directory in bulk or present it as your own. The media does not belong to us — see **What FA is, and what it is not** above."
+            }
+          ]
+        },
+        {
+          "heading": "Availability",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The site is provided **as is** and **as available**. We do not promise that it will be up, fast, complete, accurate or free of bugs. We may change, suspend or close it at any time without notice, and we may remove any content at any time, including for no reason."
+            }
+          ]
+        },
+        {
+          "heading": "Limitation of liability",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "To the fullest extent the law allows:"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "we are not liable for any loss or damage arising from your use of this site, from content you find through it, or from anything that happens on a third-party site you reach from it;",
+                "our total liability to you, for any reason, is limited to zero — this is a free site and you pay nothing to use it;",
+                "we are not responsible for the accuracy, legality or safety of anything we link to."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Some places do not allow limits like these. Where that is true, they apply only as far as that law permits, and nothing here removes rights you have by law that cannot be excluded."
+            }
+          ]
+        },
+        {
+          "heading": "Indemnity",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "If your misuse of this site causes a claim against us, you agree to cover the resulting loss and cost."
+            }
+          ]
+        },
+        {
+          "heading": "Changes to these terms",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "We may update these terms. A new version takes effect when it is published here, and the effective date at the top changes. Continuing to use the site after that means you accept the new version."
+            }
+          ]
+        },
+        {
+          "heading": "Governing law",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "These terms are governed by the law of {{GOVERNING_LAW}}, and its courts have jurisdiction over any dispute, without affecting any mandatory consumer protection rules that apply where you live."
+            }
+          ]
+        },
+        {
+          "heading": "Contact",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "[@dreamgirlteam on Telegram](https://t.me/dreamgirlteam) — operated by {{OPERATOR}}."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "path": "/privacy",
+      "title": "Privacy Policy",
+      "metaTitle": "Privacy Policy — FA",
+      "metaDescription": "What FA collects (very little), what stays in your browser, and where third-party adverts fit in.",
+      "lede": "There is no account, no analytics and nothing sold. This page says exactly what is and is not collected.",
+      "sections": [
+        {
+          "heading": "The short version",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**There is no account.** We do not ask visitors for an email address, name or password that we keep.",
+                "**We run no analytics and no tracking pixels of our own.** No Google Analytics, no heat maps, no session recording.",
+                "**The only thing stored in your browser by us is your light or dark choice.**",
+                "**Adverts are third-party code.** If they are enabled, the ad network runs its own script and may collect data under its own policy. This page says so rather than pretending otherwise.",
+                "**We sell nothing.** No data broker gets anything from us."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Information we do not collect",
+          "blocks": [
+            { "type": "p", "text": "To be unambiguous, we do not ask for or keep:" },
+            {
+              "type": "ul",
+              "items": [
+                "your name, email address, phone number or postal address;",
+                "a password for FA — there is no visitor account;",
+                "your date of birth, gender or location;",
+                "your browsing history on other sites;",
+                "payment details of any kind. FA never asks for money or card details."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "If anything ever asks for these while claiming to be FA, it is not us."
+            }
+          ]
+        },
+        {
+          "heading": "What is stored in your browser",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Theme preference.** When you switch between light and dark mode, your choice is saved in your browser's local storage under the name `fa-theme`. It stays on your device, is never sent to us, and clearing your browser data removes it."
+            },
+            {
+              "type": "p",
+              "text": "**Favourites.** Profiles you mark with a heart are remembered for your current visit in the page's memory. They are not sent to a server and do not persist as a profile of you."
+            },
+            {
+              "type": "p",
+              "text": "**The sign-in form.** The public sign-in form is a local convenience only. It does not create an account on our servers, and nothing you type into it is transmitted to us or stored by us."
+            },
+            {
+              "type": "p",
+              "text": "Because none of this leaves your device, we cannot read it, and there is nothing for us to delete on request."
+            }
+          ]
+        },
+        {
+          "heading": "Server logs",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Like every website, the servers that deliver this site process basic technical information in order to send you the page: your IP address, the page requested, the time, and your browser's user-agent string. This is ordinary web-server operation, used for security and for keeping the site working."
+            },
+            {
+              "type": "p",
+              "text": "We do not use these logs to build a profile of you, and we do not share them for advertising."
+            }
+          ]
+        },
+        {
+          "heading": "Adverts and third-party services",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Adverts.** The site can display adverts supplied by an advertising network and controlled by the site operator. When an advert is shown, that network's script runs in your browser and may set cookies or otherwise collect information — such as a rough location, device type and what it showed you — under **its own privacy policy, not this one**. We do not receive or control what it collects. A browser extension or your browser's built-in tracking protection will block much of this if you prefer."
+            },
+            {
+              "type": "p",
+              "text": "**Third-party links.** Profiles link to external sites: creator pages, media hosts, locker pages, Telegram. Once you follow a link, that site's privacy policy applies. We do not send your information to those sites; you choose to go."
+            },
+            {
+              "type": "p",
+              "text": "**Anything that happens after you leave FA is outside our control and outside this policy.**"
+            }
+          ]
+        },
+        {
+          "heading": "Adult content and age",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "This site is for adults. We do not knowingly serve it to anyone under 18, and we collect no information about age. Some countries and states require age verification for adult sites; where that applies to you, complying with the law where you are is your responsibility."
+            }
+          ]
+        },
+        {
+          "heading": "Children",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FA is not for anyone under 18, and we do not knowingly collect information from children. If you believe a child has used the site, or appears in content we link to, contact us immediately — see **Content removal** below — and report it to your local authorities."
+            }
+          ]
+        },
+        {
+          "heading": "How long information is kept",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Browser settings:** until you clear them.",
+                "**Server logs:** only as long as needed for security and operations, then discarded.",
+                "**Removal requests:** if you contact us about content, we keep the message long enough to act on it and to show that we did. We do not publish it or use it for anything else."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Your rights",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "You have the right to ask what information we hold about you, to have it corrected, or to have it deleted. In practice, for a visitor, the answer is almost always a server log entry that has already been discarded."
+            },
+            {
+              "type": "p",
+              "text": "To make a request, message [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam). We respond within a reasonable time. If your local law gives you stronger rights — for example under the GDPR or a similar law — nothing in this policy reduces them."
+            }
+          ]
+        },
+        {
+          "heading": "Content removal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "If you are a creator or rights holder and want content removed, this policy is not the place to argue about it — just ask, and we will act."
+            },
+            {
+              "type": "p",
+              "text": "**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam).** Include the FA link and confirm that you own the content or act for the owner. We claim no ownership of any media on this site and will remove any of it on request."
+            }
+          ]
+        },
+        {
+          "heading": "Security",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The site is served over HTTPS. The surface is kept small on purpose: no visitor accounts, no stored visitor profiles, no uploaded files. That said, no website can promise perfect security, and we do not."
+            }
+          ]
+        },
+        {
+          "heading": "Changes to this policy",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "If this policy changes, the new version appears here with a new effective date, and material changes appear in the summary at the top rather than being buried."
+            }
+          ]
+        },
+        {
+          "heading": "Contact",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "[@dreamgirlteam on Telegram](https://t.me/dreamgirlteam) — operated by {{OPERATOR}}."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

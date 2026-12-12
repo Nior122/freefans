@@ -261,6 +261,21 @@ if (!sitemap) {
         'body is empty.'
     );
   }
+  /**
+   * A legal page that is reachable from the site but not from a search result
+   * would be a private arrangement; these pages exist so a rights holder can
+   * find the removal route. Checked from the actual emitted files, not from the
+   * source, so a prerender that silently skipped one fails the build.
+   */
+  const requiredPages = ['help/index.html', 'terms/index.html', 'privacy/index.html'];
+  const missingLegal = requiredPages.filter((relative) => !fs.existsSync(path.join(DIST_DIR, relative)));
+  if (missingLegal.length) {
+    failures.push(
+      `legal: ${missingLegal.join(', ')} not prerendered. /more/ links to these pages; ` +
+        'without them those links fall through to the homepage redirect.'
+    );
+  }
+
   if (missingHeading.length) {
     failures.push(
       `prerender: ${missingHeading.length} page(s) have no <h1> (e.g. ${missingHeading.slice(0, 3).join(', ')}).`

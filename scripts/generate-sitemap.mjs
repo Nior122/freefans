@@ -68,6 +68,12 @@ function buildSitemap(siteUrl, profiles, lastmod) {
     { path: '/search', priority: '0.6', changefreq: 'weekly' },
     { path: '/hashtags', priority: '0.5', changefreq: 'weekly' },
     { path: '/more', priority: '0.3', changefreq: 'monthly' },
+    // Support and policy pages. Included because a creator looking for the
+    // removal route should be able to find it from a search result, not only by
+    // clicking through the site.
+    { path: '/help', priority: '0.4', changefreq: 'monthly' },
+    { path: '/terms', priority: '0.3', changefreq: 'yearly' },
+    { path: '/privacy', priority: '0.3', changefreq: 'yearly' },
     ...profiles.map((profile) => ({
       path: `/profile/${profile.id}`,
       priority: '0.8',
