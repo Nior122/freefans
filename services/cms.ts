@@ -135,6 +135,26 @@ export const getAdvertSaveHistory = () => api<{
 }>('/api/admin/advert-saves');
 
 export const deleteAdvert = (id: string) => api<{ ok: boolean }>(`/api/admin/adverts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/**
+ * Ask Bing (and the other IndexNow engines) to look at part of the site now.
+ *
+ * Saving a profile already submits that one page. This is the once-off bulk
+ * path: `sitemap` points them at /sitemap.xml, which is the file that lists
+ * every page, so they can pick up whatever they have not seen yet.
+ */
+export interface IndexNowResult {
+  ok: boolean;
+  httpStatus: number;
+  submitted: number;
+  scope: string;
+  keyLocation: string;
+  error?: string;
+}
+export const submitIndexNowUrls = (scope: 'sitemap' | 'profiles' = 'sitemap') => api<IndexNowResult>('/api/admin/indexnow', {
+  method: 'POST',
+  body: JSON.stringify({ scope }),
+});
 export const scrapeProfileUrl = (input: {
   url?: string;
   urls?: string[];

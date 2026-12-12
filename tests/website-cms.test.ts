@@ -926,3 +926,190 @@ test('the tag is stored in its own column, not only inside the JSON blob', () =>
   assert.equal(fromJson.code, tag, 'pre-existing rows must still load');
 });
 
+
+/* ---------------------------------------------------------------------------
+   IndexNow
+   ---------------------------------------------------------------------------
+   The protocol is easy to get wrong in ways nothing notices: a key file that
+   does not match the key in the request, a submission that includes the key
+   file itself, or a save that fails because a search engine was unreachable.
+   These tests pin the three rules that matter.
+--------------------------------------------------------------------------- */
+
+test('the IndexNow key file is served at the site root and holds exactly the key', async () => {
+  const { INDEXNOW_KEY, indexNowKeyPath } = await import('../functions/_lib/indexNow.ts');
+  // A key is 8-128 hex characters by the spec; ours is 32.
+  assert.match(INDEXNOW_KEY, /^[0-9a-f]{32}$/);
+  assert.equal(indexNowKeyPath(), `/${INDEXNOW_KEY}.txt`);
+
+  const file = path.join(process.cwd(), 'public', `${INDEXNOW_KEY}.txt`);
+  assert.ok(fs.existsSync(file), `${file} must exist so /${INDEXNOW_KEY}.txt resolves at the site root`);
+  // Exactly the key, and a trailing newline: the file is a text file, and the
+  // engines ignore surrounding whitespace but reject an embedded explanation.
+  assert.equal(fs.readFileSync(file, 'utf8').trim(), INDEXNOW_KEY);
+
+  const headers = fs.readFileSync(path.join(process.cwd(), 'public', '_headers'), 'utf8');
+  // Blocks are separated by a blank line; a block may open with a comment.
+  const block = headers.split(/\n\s*\n/).find(section =>
+    section.split('\n').some(line => line.trim() === `/${INDEXNOW_KEY}.txt`));
+  assert.ok(block, 'the key file needs a _headers entry so it is served as text/plain and not cached');
+  assert.match(block!, /Content-Type: text\/plain/i);
+});
+
+test('submitIndexNow posts the documented body and stays inside the site host', async () => {
+  const { submitIndexNow, INDEXNOW_KEY } = await import('../functions/_lib/indexNow.ts');
+  const calls: { url: string; init: any }[] = [];
+  const fakeFetch = (async (url: string, init: any) => {
+    calls.push({ url, init });
+    return new Response('', { status: 200 });
+  }) as unknown as typeof fetch;
+
+  const outcome = await submitIndexNow(
+    'https://fans.amateurbae.com',
+    ['/profile/kittyxkum/', '/profile/kittyxkum/', 'https://evil.example/phish', '/c6a4732b67ba8f252f4c5b84c498d139.txt'],
+    { fetchImpl: fakeFetch },
+  );
+
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.indexnow.org/indexnow');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.match(calls[0].init.headers['content-type'], /application\/json/);
+
+  const body = JSON.parse(calls[0].init.body);
+  assert.equal(body.host, 'fans.amateurbae.com');
+  assert.equal(body.key, INDEXNOW_KEY);
+  assert.equal(body.keyLocation, `https://fans.amateurbae.com/${INDEXNOW_KEY}.txt`);
+  // Duplicates collapse, and a foreign host never reaches the endpoint - the
+  // endpoint would answer 422 for it, but a submission naming someone else's
+  // domain is the site's problem, not theirs.
+  assert.deepEqual(body.urlList, ['https://fans.amateurbae.com/profile/kittyxkum/']);
+});
+
+test('a rejected or unreachable IndexNow call is reported, not thrown', async () => {
+  const { submitIndexNow } = await import('../functions/_lib/indexNow.ts');
+
+  for (const status of [400, 403, 422, 429]) {
+    const outcome = await submitIndexNow('https://fans.amateurbae.com', ['/profile/x/'], {
+      fetchImpl: (async () => new Response('', { status })) as unknown as typeof fetch,
+    });
+    assert.equal(outcome.ok, false);
+    assert.equal(outcome.status, status);
+  }
+
+  const down = await submitIndexNow('https://fans.amateurbae.com', ['/profile/x/'], {
+    fetchImpl: (async () => { throw new Error('network down'); }) as unknown as typeof fetch,
+  });
+  assert.equal(down.ok, false);
+  assert.equal(down.status, 0);
+  assert.match(down.error || '', /network down/);
+
+  const empty = await submitIndexNow('https://fans.amateurbae.com', ['https://other.example/x']);
+  assert.equal(empty.ok, false);
+  assert.equal(empty.submitted, 0);
+});
+
+test('saving a profile tells IndexNow about its page without failing the save', async () => {
+  const db = new FakeD1();
+  const env = testEnv(db);
+  const login = await apiRequest(env, '/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ username: 'local-admin', password: 'local-test-password-123' }),
+  });
+  const cookie = login.headers.get('set-cookie')?.split(';')[0] || '';
+
+  const submitted: any[] = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: any, init: any) => {
+    if (String(url).includes('indexnow')) {
+      submitted.push(JSON.parse(init.body));
+      return new Response('', { status: 200 });
+    }
+    // The save itself must not depend on any other outbound call.
+    return new Response('', { status: 200 });
+  }) as unknown as typeof fetch;
+
+  try {
+    const record: CmsProfileRecord = {
+      id: 'indexnowtest',
+      status: 'published',
+      origin: 'cms',
+      profile: profile('indexnowtest'),
+    };
+    const saved = await apiRequest(env, '/api/admin/profiles/indexnowtest', {
+      method: 'PUT',
+      body: JSON.stringify(record),
+    }, cookie);
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+
+    assert.equal(submitted.length, 1, 'one save should submit one URL');
+    assert.deepEqual(submitted[0].urlList, ['http://127.0.0.1:8788/profile/indexnowtest/']);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('a profile save succeeds even when IndexNow is down', async () => {
+  const db = new FakeD1();
+  const env = testEnv(db);
+  const login = await apiRequest(env, '/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ username: 'local-admin', password: 'local-test-password-123' }),
+  });
+  const cookie = login.headers.get('set-cookie')?.split(';')[0] || '';
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: any) => {
+    if (String(url).includes('indexnow')) throw new Error('indexnow unreachable');
+    return new Response('', { status: 200 });
+  }) as unknown as typeof fetch;
+
+  try {
+    const record: CmsProfileRecord = {
+      id: 'indexnowdown',
+      status: 'published',
+      origin: 'cms',
+      profile: profile('indexnowdown'),
+    };
+    const saved = await apiRequest(env, '/api/admin/profiles/indexnowdown', {
+      method: 'PUT',
+      body: JSON.stringify(record),
+    }, cookie);
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.record.profile.name, 'Test Creator');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('the admin IndexNow endpoint is admin-only and reports the endpoint status', async () => {
+  const db = new FakeD1();
+  const env = testEnv(db);
+
+  const anonymous = await apiRequest(env, '/api/admin/indexnow', {
+    method: 'POST',
+    body: JSON.stringify({ scope: 'sitemap' }),
+  });
+  assert.equal(anonymous.status, 401);
+
+  const login = await apiRequest(env, '/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ username: 'local-admin', password: 'local-test-password-123' }),
+  });
+  const cookie = login.headers.get('set-cookie')?.split(';')[0] || '';
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response('', { status: 200 })) as unknown as typeof fetch;
+  try {
+    const sitemap = await apiRequest(env, '/api/admin/indexnow', {
+      method: 'POST',
+      body: JSON.stringify({ scope: 'sitemap' }),
+    }, cookie);
+    assert.equal(sitemap.status, 200);
+    assert.equal(sitemap.body.submitted, 1);
+    assert.match(sitemap.body.keyLocation, /\/[0-9a-f]{32}\.txt$/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
