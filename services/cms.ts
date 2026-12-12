@@ -103,6 +103,25 @@ export const saveAdvert = (advert: Advert) => api<{ advert: Advert }>(`/api/admi
   method: 'PUT',
   body: JSON.stringify(advert),
 });
+export interface AdvertSaveRecord {
+  advertId: string;
+  at: string;
+  /** Characters of code the worker received in the request body. */
+  sentToServer: number | null;
+  /** Characters of code the worker actually wrote to the database. */
+  storedInDatabase: number | null;
+  scriptUrlSent: string;
+}
+
+/**
+ * What the last few advert saves actually delivered.
+ *
+ * Compares the request the worker received against the row it wrote, so a save
+ * that reported success while storing nothing can be seen after the fact rather
+ * than guessed at.
+ */
+export const getAdvertSaveHistory = () => api<{ saves: AdvertSaveRecord[]; databaseConfigured: boolean }>('/api/admin/advert-saves');
+
 export const deleteAdvert = (id: string) => api<{ ok: boolean }>(`/api/admin/adverts/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const scrapeProfileUrl = (input: {
   url?: string;
