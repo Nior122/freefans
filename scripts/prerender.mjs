@@ -33,6 +33,7 @@ import {
   SITE_NAME,
   VERIFICATION_TOKEN,
   absoluteUrl,
+  distFileForPath,
   escapeHtml,
   readCreatorLinks,
   readProfiles,
@@ -48,6 +49,7 @@ import {
   profileContent,
   searchContent,
 } from './lib/prerendered-content.mjs';
+import { legalContent } from './lib/legal-content.mjs';
 
 const siteUrl = resolveSiteUrl();
 const shellPath = path.join(DIST_DIR, 'index.html');
@@ -366,6 +368,27 @@ const staticPages = [
       'use search and hashtags, and save favourites.',
   },
 ];
+
+/* Legal and support pages -------------------------------------------------
+ *
+ * These were linked from /more/ but never existed, so every one of those links
+ * landed on the app's catch-all redirect back to the homepage. A visitor looking
+ * for the removal instructions - the entire reason those pages matter - got the
+ * front page instead.
+ *
+ * Content lives in services/legalContent.json so the React page and this
+ * prerendered HTML are the same words, not two copies.
+ */
+const legalSource = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'legalContent.json'), 'utf8'));
+
+for (const doc of legalSource.documents) {
+  writePage(distFileForPath(doc.path), {
+    content: legalContent(doc, legalSource, SITE_NAME),
+    url: absoluteUrl(siteUrl, doc.path),
+    title: doc.metaTitle,
+    description: doc.metaDescription,
+  });
+}
 
 const categories = [...byCategory.entries()]
   .map(([category, list]) => ({ category, profiles: list }))

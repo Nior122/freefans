@@ -6,6 +6,7 @@ import { AdminPanel } from './AdminPanel';
 import { HomePage } from './HomePage';
 import { AuthPage } from './AuthPage';
 import { SearchPage, HashtagsPage, MorePage } from './ExtraPages';
+import { HelpPage, TermsPage, PrivacyPage } from './LegalPages';
 import { MockDataProvider, useMockData } from '../services/mockData';
 import { AdvertSlot } from './AdvertSlot';
 import { ThemeToggle } from './ThemeToggle';
@@ -209,6 +210,17 @@ export default function App() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/hashtags" element={<HashtagsPage />} />
             <Route path="/more" element={<MorePage />} />
+            {/* Support and policy pages. /more/ has always linked to these; before
+                this they fell through to the catch-all redirect, so a creator
+                looking for the removal instructions got the homepage. */}
+            <Route path="/help" element={<HelpPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            {/* Trailing-slash variants: prerendered URLs are /help/, and a canonical
+                that 404s into a redirect is a worse experience than a duplicate. */}
+            <Route path="/help/" element={<HelpPage />} />
+            <Route path="/terms/" element={<TermsPage />} />
+            <Route path="/privacy/" element={<PrivacyPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/profile/:id" element={<ProfilePage />} />
             <Route path="/favorites" element={

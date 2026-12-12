@@ -118,11 +118,14 @@ export const MorePage = () => {
       <h1 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">More</h1>
       
       <div className="bg-[#0a0a0a] rounded-xl border border-red-900/30 overflow-hidden">
+        {/* These were <button> elements with no handler, so the three policy
+            pages were unreachable by click even after the routes existed. */}
         {menuItems.map((item, i) => {
           const Icon = item.icon;
           return (
-            <button 
+            <Link
               key={item.label}
+              to={`${item.path}/`}
               className={`w-full flex items-center justify-between p-4 hover:bg-[#110000] transition-colors ${i !== menuItems.length - 1 ? 'border-b border-red-900/20' : ''}`}
             >
               <div className="flex items-center gap-4">
@@ -130,7 +133,7 @@ export const MorePage = () => {
                 <span className="font-medium text-gray-200">{item.label}</span>
               </div>
               <ChevronRight size={18} className="text-red-900" />
-            </button>
+            </Link>
           );
         })}
       </div>
