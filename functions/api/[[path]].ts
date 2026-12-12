@@ -16,6 +16,8 @@ import {
   type SiteCmsEnv,
 } from '../_lib/siteCms';
 import { assertPublicHttpUrl, ScrapeError, scrapeProfileSource } from '../_lib/scraper';
+import { INDEXNOW_KEY, indexNowKeyPath, submitIndexNow } from '../_lib/indexNow';
+import { canonicalOrigin } from '../_lib/siteOrigin';
 
 interface PagesContext {
   request: Request;
@@ -556,6 +558,25 @@ async function saveProfile(request: Request, env: SiteCmsEnv, id: string, actor:
   `).bind(record.id, record.status, record.origin, JSON.stringify(record)).run();
   const saved = await loadCmsProfileRecord(env, record.id);
   await writeCmsAudit(env, actor, 'save_profile', 'profile', record.id, { status: record.status, origin: record.origin });
+
+  /* Tell IndexNow this URL changed.
+     Only publishable pages are worth submitting: a draft or hidden record has no
+     URL for a crawler to read. The result is recorded, never thrown - a search
+     engine being unreachable must not fail the operator's save. */
+  const siteOrigin = canonicalOrigin(request.url, env.SITE_URL);
+  const indexPath = `/profile/${record.id}/`;
+  if (record.status === 'published' || record.status === 'hidden' || record.status === 'deleted') {
+    const outcome = await submitIndexNow(siteOrigin, [indexPath]);
+    await writeCmsAudit(env, actor, 'indexnow_submit', 'profile', record.id, {
+      status: record.status,
+      indexPath,
+      ok: outcome.ok,
+      httpStatus: outcome.status,
+      submitted: outcome.submitted,
+      ...(outcome.error ? { error: outcome.error } : {}),
+    });
+  }
+
   return json({ record: saved });
 }
 
@@ -771,6 +792,56 @@ export async function onRequest(context: PagesContext): Promise<Response> {
 
     if (request.method === 'PUT' && parts[2] === 'settings' && parts.length === 3) {
       return await saveSettings(request, env, actor);
+    }
+
+    /* IndexNow on demand.
+       Profile saves submit their own URL automatically. This is the manual
+       counterpart: one call that tells the engines about the pages that already
+       exist - the sitemap as a whole, or a page count's worth of profile URLs -
+       without re-saving anything.
+
+       It is deliberately separate from the automatic path. IndexNow asks that
+       URLs be submitted when they change, not in bulk as a first move, so the
+       bulk case is a button an operator presses once, not something a save does
+       on their behalf. `scope=sitemap` sends the sitemap URL itself, which is the
+       documented way to point a crawler at everything it describes. */
+    if (request.method === 'POST' && parts[2] === 'indexnow' && parts.length === 3) {
+      requireAdminMutationHeader(request);
+      const body = await readJson(request, 64 * 1024);
+      const scope = typeof body.scope === 'string' ? body.scope : 'sitemap';
+      const siteOrigin = canonicalOrigin(request.url, env.SITE_URL);
+
+      let paths: string[] = [];
+      if (scope === 'sitemap') {
+        paths = ['/sitemap.xml'];
+      } else if (scope === 'profiles') {
+        const records = config.databaseConfigured ? await loadCmsProfileRecords(env) : [];
+        paths = records
+          .filter(record => record.status === 'published' || record.status === 'hidden' || record.status === 'deleted')
+          .map(record => `/profile/${record.id}/`);
+        // The pages that are not profiles still belong to the site.
+        paths.push('/');
+      } else if (scope === 'urls' && Array.isArray(body.urls)) {
+        paths = body.urls.filter((item): item is string => typeof item === 'string');
+      } else {
+        throw new HttpError('Unknown IndexNow scope.', 400, 'invalid_scope');
+      }
+
+      const outcome = await submitIndexNow(siteOrigin, paths);
+      await writeCmsAudit(env, actor, 'indexnow_submit', 'site', scope, {
+        ok: outcome.ok,
+        httpStatus: outcome.status,
+        submitted: outcome.submitted,
+        ...(outcome.error ? { error: outcome.error } : {}),
+      });
+      return json({
+        ok: outcome.ok,
+        httpStatus: outcome.status,
+        submitted: outcome.submitted,
+        scope,
+        keyLocation: `${siteOrigin}${indexNowKeyPath(INDEXNOW_KEY)}`,
+        ...(outcome.error ? { error: outcome.error } : {}),
+      }, outcome.ok ? 200 : 502);
     }
 
     if (parts[2] === 'profiles' && parts.length === 4) {

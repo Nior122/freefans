@@ -34,6 +34,13 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=1800
 
+# IndexNow key file. Search engines fetches this to prove the site is allowed to
+# submit URLs for it. Serve it plainly: no caching games, no redirect, and the
+# exact key as the only content.
+/c6a4732b67ba8f252f4c5b84c498d139.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Private app routes never belong in the index.
 /admin
   X-Robots-Tag: noindex, nofollow

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ClipboardPaste, Download, Edit2, Eye, EyeOff,
   FileJson, Image as ImageIcon, KeyRound, LayoutDashboard, Loader2, Lock, LogOut,
-  Megaphone, Play, Plus, RefreshCw, Save, Search, ShieldCheck, Sparkles, Trash2,
+  Megaphone, Play, Plus, Radar, RefreshCw, Save, Search, ShieldCheck, Sparkles, Trash2,
   Upload, Users, Video, Wand2, X,
 } from 'lucide-react';
 import { useMockData } from '../services/mockData';
@@ -18,7 +18,8 @@ import {
   advertSupersededBy,
   getAdvertSaveHistory,
   saveAdvert as saveAdvertApi, saveCmsProfileRecord, saveMediaLockerUrl, scrapeProfileUrl, slugifyProfileId,
-  type AdminSession, type ScrapeResult,
+  submitIndexNowUrls,
+  type AdminSession, type IndexNowResult, type ScrapeResult,
 } from '../services/cms';
 import type {
   AdminCmsContent, Advert, AdvertKind, AdvertPlacement, AdvertStatus,
@@ -146,6 +147,11 @@ export const AdminPanel = () => {
   const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
+  /* IndexNow: telling search engines a page changed instead of waiting for a
+     crawl. Some hosting panels call this "instant indexing"; it is a heads-up,
+     not a guarantee, and the panel says so rather than promising a ranking. */
+  const [indexNowBusy, setIndexNowBusy] = useState('');
+  const [indexNowResult, setIndexNowResult] = useState<IndexNowResult | null>(null);
   const [content, setContent] = useState<AdminCmsContent | null>(null);
   const [contentLoading, setContentLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -265,6 +271,36 @@ export const AdminPanel = () => {
   };
   const replaceAdvert = (advert: Advert) => {
     setContent(current => current ? { ...current, adverts: [advert, ...current.adverts.filter(item => item.id !== advert.id)] } : current);
+  };
+
+  /**
+   * Send a heads-up to Bing and the other IndexNow engines.
+   *
+   * Two scopes because they answer different questions. "sitemap" is the
+   * one-time catch-up: it points them at the file that lists every page.
+   * "profiles" re-submits each published profile URL, which is what to use when
+   * a URL changed but the profile itself was not re-saved.
+   */
+  const runIndexNow = async (scope: 'sitemap' | 'profiles') => {
+    setIndexNowBusy(scope);
+    setIndexNowResult(null);
+    try {
+      const result = await submitIndexNowUrls(scope);
+      setIndexNowResult(result);
+      setNotice(result.ok
+        ? {
+            tone: 'success',
+            message: `IndexNow accepted ${result.submitted} URL${result.submitted === 1 ? '' : 's'} (HTTP ${result.httpStatus}). Receipt is not the same as indexing — Bing Webmaster Tools shows what it does next.`,
+          }
+        : {
+            tone: 'error',
+            message: `IndexNow did not accept the submission (HTTP ${result.httpStatus}${result.error ? `: ${result.error}` : ''}). The site itself is unaffected.`,
+          });
+    } catch (error) {
+      setNotice({ tone: 'error', message: error instanceof Error ? error.message : 'IndexNow submission failed.' });
+    } finally {
+      setIndexNowBusy('');
+    }
   };
 
   const saveMediaLocker = async (value: string) => {
@@ -1578,6 +1614,32 @@ export const AdminPanel = () => {
               <RefreshCw size={16} /> Reset to default
             </button>
             {mediaLockerUrlInput.trim() && <a href={mediaLockerUrlInput.trim()} target="_blank" rel="noopener noreferrer" className={`${buttonCls} border border-white/10 text-gray-200 hover:bg-white/5`}>Test link <Eye size={16} /></a>}
+          </div>
+        </section>
+
+        <section className={`${panelCls} space-y-4 p-6`}>
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-black text-white"><Radar size={20} className="text-red-400" /> Tell search engines what changed</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-gray-500">
+              Search engines normally find new pages by crawling, which can take days. <strong className="text-gray-300">IndexNow</strong> is a small free protocol that lets the site say "this page changed" the moment it saves. Bing, Yandex, Seznam and Naver share one endpoint; Google does not take part. Saving a profile already does this automatically for that profile&apos;s page.
+            </p>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/30 p-4 text-xs leading-relaxed text-gray-400">
+            <p><span className="font-mono text-gray-300">Key file:</span> <span className="font-mono text-red-300">/{(indexNowResult?.keyLocation || '').split('/').pop() || 'c6a4732b67ba8f252f4c5b84c498d139.txt'}</span> — proves this domain is allowed to submit URLs for itself.</p>
+            <p className="mt-2">A submission is a request to look sooner, not a promise that a page will be indexed. Submitting the same pages over and over spends crawl quota, so use these only after adding or changing a batch of profiles.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button disabled={Boolean(indexNowBusy)} onClick={() => runIndexNow('sitemap')} className={`${buttonCls} bg-red-600 text-white hover:bg-red-500`}>
+              {indexNowBusy === 'sitemap' ? <Loader2 className="animate-spin" size={16} /> : <Radar size={16} />} Submit sitemap
+            </button>
+            <button disabled={Boolean(indexNowBusy)} onClick={() => runIndexNow('profiles')} className={`${buttonCls} border border-white/10 text-white hover:bg-white/5`}>
+              {indexNowBusy === 'profiles' ? <Loader2 className="animate-spin" size={16} /> : <RefreshCw size={16} />} Re-submit all profile pages
+            </button>
+            {indexNowResult && (
+              <span className={`self-center rounded-full border px-3 py-1 text-xs font-black ${indexNowResult.ok ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : 'border-rose-400/30 bg-rose-400/10 text-rose-300'}`}>
+                HTTP {indexNowResult.httpStatus} · {indexNowResult.submitted} URL{indexNowResult.submitted === 1 ? '' : 's'} sent
+              </span>
+            )}
           </div>
         </section>
 
