@@ -154,11 +154,22 @@ export const HomePage = ({ showFavoritesOnly }: { showFavoritesOnly?: boolean })
           </div>
         ) : (
           <div className="space-y-4">
-            {displayProfiles.map((profile, index) => (
-              <React.Fragment key={profile.id}>
-                <ListCard profile={profile} date={formatDate(index)} />
-                {index === 3 && <AdvertSlot placement="home_inline" limit={1} />}
-              </React.Fragment>
+            {/* The inline advert sits between the 4th and 5th cards, but it is
+                rendered as a sibling of the cards rather than inside the keyed
+                per-profile fragment.
+                Inside the fragment its React position was owned by the profile
+                key, so paging replaced it - unmount, then a fresh container.
+                Provider scripts render once per page load and do not re-run for
+                a container that appears after them, so the banner showed on page
+                one and stayed blank on every page after it. As a stable sibling
+                the element survives pagination and the provider's markup stays
+                where it was put. */}
+            {displayProfiles.slice(0, 4).map((profile, index) => (
+              <ListCard key={profile.id} profile={profile} date={formatDate(index)} />
+            ))}
+            {displayProfiles.length > 4 && <AdvertSlot placement="home_inline" limit={1} />}
+            {displayProfiles.slice(4).map((profile, index) => (
+              <ListCard key={profile.id} profile={profile} date={formatDate(index + 4)} />
             ))}
           </div>
         )}

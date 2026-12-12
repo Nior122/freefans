@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { cleanCopy, sanitizeText, readProfiles } from '../scripts/lib/site.mjs';
 import { displayName, galleryImageObjects, profileContent } from '../scripts/lib/prerendered-content.mjs';
@@ -438,3 +440,26 @@ test('a profile with no images renders no empty gallery section', () => {
   assert.equal(galleryImageObjects(bare, 'FA').length, 0);
 });
 
+/**
+ * The inline home advert must not be owned by a profile's React key.
+ *
+ * It used to render inside `<React.Fragment key={profile.id}>`, so changing page
+ * unmounted it and mounted a new container. Provider scripts render once per page
+ * load and do not re-run for a container that appears afterwards, so the banner
+ * showed on page one and stayed blank on every later page. As a stable sibling of
+ * the cards the element survives pagination.
+ */
+test('the inline home advert is a sibling of the profile cards, not inside their keys', () => {
+  const source = fs.readFileSync(path.join(process.cwd(), 'components', 'HomePage.tsx'), 'utf8');
+  assert.match(source, /<AdvertSlot placement="home_inline"/, 'the inline slot should still exist');
+  assert.doesNotMatch(
+    source,
+    /<React\.Fragment key=\{profile\.id\}>[\s\S]*?home_inline/,
+    'the inline slot must not be nested inside a keyed per-profile fragment',
+  );
+  // It must sit between two slices of the list, so it stays in the same position
+  // on the page while the surrounding cards change.
+  assert.match(source, /displayProfiles\.slice\(0, 4\)/, 'cards before the slot must be a stable slice');
+  assert.match(source, /displayProfiles\.slice\(4\)/, 'cards after the slot must be a stable slice');
+  assert.match(source, /date=\{formatDate\(index \+ 4\)\}/, 'dates after the slot must keep their original index');
+});
