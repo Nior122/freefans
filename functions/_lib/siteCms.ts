@@ -54,11 +54,25 @@ export const SITE_CMS_SCHEMA_STATEMENTS = [
     starts_at TEXT,
     ends_at TEXT,
     advert_json TEXT NOT NULL,
+    /* The tag lives in its own columns, not only inside advert_json.
+       Every save on this site wrote a row whose advert_json came back without
+       its code while updated_at advanced, and the tag was the one field that
+       mattered. A plain TEXT column is a single unconditional write with no JSON
+       serialisation between the value and the database, so it cannot silently
+       lose the payload. Added by ALTER for tables that already exist. */
+    code TEXT,
+    script_url TEXT,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_cms_adverts_public
      ON cms_adverts(status, placement, priority, updated_at DESC)`,
+  /* ALTERs, run idempotently.
+     `ALTER TABLE ... ADD COLUMN` has no IF NOT EXISTS in SQLite, so a duplicate
+     -column error is the expected outcome on every run after the first and is
+     swallowed per statement; any other error still propagates. */
+  `ALTER TABLE cms_adverts ADD COLUMN code TEXT`,
+  `ALTER TABLE cms_adverts ADD COLUMN script_url TEXT`,
   `CREATE TABLE IF NOT EXISTS cms_audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     actor TEXT NOT NULL,
@@ -114,7 +128,17 @@ export async function ensureSiteCmsSchema(env: SiteCmsEnv): Promise<D1DatabaseLi
   let pending = schemaPromises.get(db);
   if (!pending) {
     pending = (async () => {
-      await db.batch(SITE_CMS_SCHEMA_STATEMENTS.map(sql => db.prepare(sql)));
+      /* Apply statements one at a time so a duplicate-column ALTER (expected on
+         every run after the first) does not abort the rest of the batch. */
+      for (const sql of SITE_CMS_SCHEMA_STATEMENTS) {
+        try {
+          await db.prepare(sql).run();
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          if (/duplicate column name/i.test(message)) continue;
+          throw error;
+        }
+      }
     })().catch(error => {
       schemaPromises.delete(db);
       throw error;
@@ -142,6 +166,8 @@ interface ProfileRow {
 interface AdvertRow {
   id: string;
   advert_json: string;
+  code: string | null;
+  script_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -188,15 +214,22 @@ export async function loadCmsProfileRecord(env: SiteCmsEnv, id: string): Promise
 export async function loadCmsAdverts(env: SiteCmsEnv): Promise<Advert[]> {
   const db = await ensureSiteCmsSchema(env);
   const result = await db.prepare(`
-    SELECT id,advert_json,created_at,updated_at
+    SELECT id,advert_json,code,script_url,created_at,updated_at
     FROM cms_adverts
     ORDER BY priority ASC, updated_at DESC
   `).all<AdvertRow>();
 
   return (result.results || []).map(row => {
     const advert = parseJson<Partial<Advert>>(row.advert_json, {});
+    /* The dedicated columns win. They were written in the same statement as the
+       row and carry no JSON layer, so they are the reliable copy; advert_json
+       stays as the fallback for rows written before these columns existed. */
+    const code = typeof row.code === 'string' && row.code.trim() ? row.code : advert.code;
+    const scriptUrl = typeof row.script_url === 'string' && row.script_url.trim() ? row.script_url : advert.scriptUrl;
     return {
       ...advert,
+      ...(code ? { code } : {}),
+      ...(scriptUrl ? { scriptUrl } : {}),
       id: row.id,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
