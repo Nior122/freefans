@@ -62,6 +62,23 @@ for (const [label, html, expectedToken] of [
   }
 
   notes.push(`${label}: google-site-verification OK`);
+
+  /* Bing Webmaster Tools verification.
+     Bing indexes this site separately from Google and drops a verified property
+     when the tag disappears, so a build that silently loses it costs the
+     verification rather than just a note. Checked on the pages above, including
+     the prerendered ones. */
+  const bingPattern = /<meta[^>]+name=["']msvalidate\.01["'][^>]*content=["']8CA660DBDA27C88065825E81A6935ECD["']/i;
+  if (!bingPattern.test(html)) {
+    failures.push(`${label}: Bing verification meta tag (msvalidate.01) missing or has the wrong content`);
+    continue;
+  }
+  const bingIndex = html.search(/msvalidate\.01/i);
+  if (headEnd !== -1 && bingIndex > headEnd) {
+    failures.push(`${label}: Bing verification meta tag is outside <head>`);
+    continue;
+  }
+  notes.push(`${label}: msvalidate.01 OK`);
 }
 
 /* 2 + 4. Sitemap and prerendered pages ------------------------------------ */
