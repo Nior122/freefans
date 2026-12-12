@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, FileText, HelpCircle, Shield } from 'lucide-react';
 import legalSource from '../services/legalContent.json';
+import { parseInline, type Token } from '../scripts/lib/inline-markup.mjs';
 
 /**
  * Help & Support, Terms of Service and Privacy Policy.
@@ -58,47 +59,47 @@ const ICONS: Record<string, React.ReactNode> = {
   privacy: <Shield size={18} />,
 };
 
-function withConfig(text: string): string {
-  return text
-    .replace(/\{\{GOVERNING_LAW\}\}/g, source.governingLaw)
-    .replace(/\{\{OPERATOR\}\}/g, source.operator);
+/**
+ * Renders the shared token list (scripts/lib/inline-markup.mjs) as React nodes.
+ *
+ * The recursion is the point. The prerender renders the same nested tokens, so
+ * `**bold with a [link](url) inside**` produces the same structure on both sides.
+ * An earlier version parsed bold and links independently here and printed markdown
+ * literally on screen while crawlers got a link; see the header of the shared
+ * module. There is no innerHTML anywhere in this file - React escapes text itself.
+ */
+function inline(text: string, keyPrefix: string): React.ReactNode {
+  return renderTokens(parseInline(text, source), keyPrefix);
 }
 
-/**
- * Renders **bold**, `code` and [text](https://url) into React nodes.
- * React escapes text on its own, so there is no innerHTML anywhere here.
- */
-function inline(text: string, keyPrefix: string): React.ReactNode[] {
-  const resolved = withConfig(text);
-  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g;
-  const parts = resolved.split(pattern).filter(part => part !== '');
-
-  return parts.map((part, index) => {
+function renderTokens(tokens: Token[], keyPrefix: string): React.ReactNode {
+  return tokens.map((token, index) => {
     const key = `${keyPrefix}-${index}`;
-    const bold = part.match(/^\*\*([^*]+)\*\*$/);
-    if (bold) return <strong key={key} className="font-bold text-white">{bold[1]}</strong>;
 
-    const code = part.match(/^`([^`]+)`$/);
-    if (code) {
-      return <code key={key} className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[0.9em] text-red-300">{code[1]}</code>;
+    if (token.type === 'strong') {
+      return <strong key={key} className="font-bold text-white">{renderTokens(token.children || [], key)}</strong>;
     }
-
-    const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
-    if (link) {
+    if (token.type === 'code') {
+      return (
+        <code key={key} className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[0.9em] text-red-300">
+          {token.value}
+        </code>
+      );
+    }
+    if (token.type === 'link') {
       return (
         <a
           key={key}
-          href={link[2]}
+          href={token.url}
           target="_blank"
           rel="noopener noreferrer"
           className="font-bold text-red-400 underline decoration-red-400/40 underline-offset-2 hover:text-red-300"
         >
-          {link[1]}
+          {renderTokens(token.children || [], key)}
         </a>
       );
     }
-
-    return <React.Fragment key={key}>{part}</React.Fragment>;
+    return <React.Fragment key={key}>{token.value}</React.Fragment>;
   });
 }
 

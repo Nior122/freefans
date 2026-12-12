@@ -16,6 +16,7 @@
  * that talks about liability.
  */
 import { escapeHtml } from './site.mjs';
+import { parseInline } from './inline-markup.mjs';
 
 const html = escapeHtml;
 
@@ -29,28 +30,32 @@ const html = escapeHtml;
 export const CONTACT_HANDLE = '@dreamgirlteam';
 export const CONTACT_URL = 'https://t.me/dreamgirlteam';
 
-/** Replace {{PLACEHOLDERS}} from the JSON's top-level configuration. */
-export function applyConfig(doc, config, text) {
-  return text
-    .replace(/\{\{GOVERNING_LAW\}\}/g, config.governingLaw)
-    .replace(/\{\{OPERATOR\}\}/g, config.operator);
-}
-
 /**
- * Inline markup. Escapes first, then introduces tags, so nothing in the source
- * text can inject markup - and links are restricted to https URLs.
+ * Inline markup, rendered from the shared token list (scripts/lib/inline-markup.mjs).
+ *
+ * Escaping happens on text tokens only - every other token carries its payload as
+ * data, so no document content can become a tag. The recursion into `strong` and
+ * link labels mirrors exactly what components/LegalPages.tsx does, which is what
+ * stopped the two renderers disagreeing.
  */
 export function renderInline(rawText, config) {
-  let text = html(applyConfig(null, config, rawText));
+  return renderTokens(parseInline(rawText, config));
+}
 
-  text = text.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, (_match, label, url) => {
-    const external = /^https:\/\/t\.me\//.test(url);
-    const rel = external ? ' rel="noopener noreferrer"' : '';
-    return `<a href="${url}"${rel}>${label}</a>`;
-  });
-  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
-  return text;
+/** @param {import('./inline-markup.mjs').Token[]} tokens */
+export function renderTokens(tokens) {
+  return tokens
+    .map((token) => {
+      if (token.type === 'strong') return `<strong>${renderTokens(token.children || [])}</strong>`;
+      if (token.type === 'code') return `<code>${html(token.value)}</code>`;
+      if (token.type === 'link') {
+        const external = /^https:\/\/t\.me\//.test(token.url);
+        const rel = external ? ' rel="noopener noreferrer"' : '';
+        return `<a href="${html(token.url)}"${rel}>${renderTokens(token.children || [])}</a>`;
+      }
+      return html(token.value);
+    })
+    .join('');
 }
 
 /** A run of blocks from one JSON section. */

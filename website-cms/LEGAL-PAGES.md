@@ -11,6 +11,8 @@ Live at `/help/`, `/terms/` and `/privacy/`. Linked from `/more/`.
 
 Editing the React component will not change the text. Editing the JSON changes both.
 
+The markup parser itself is `scripts/lib/inline-markup.mjs`, shared by both renderers. **Do not add a second parser.** The first version had one per renderer and they disagreed: bold-wrapped links rendered as literal markdown on screen while crawlers got a working link. Tests now compare the visitor's words against the crawler's words directly.
+
 Supported inline markup, and nothing else:
 
 | Markup | Result |

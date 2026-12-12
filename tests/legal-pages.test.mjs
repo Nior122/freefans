@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { CONTACT_HANDLE, CONTACT_URL, legalContent, renderInline } from '../scripts/lib/legal-content.mjs';
+import { parseInline, plainInline, tokensToPlainText } from '../scripts/lib/inline-markup.mjs';
 
 const ROOT = process.cwd();
 const source = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'legalContent.json'), 'utf8'));
@@ -144,5 +145,106 @@ test('no unfilled placeholder or empty section reaches the page', () => {
 
     // The effective date is a real date, not a template.
     assert.match(source.effectiveDate, /^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+  }
+});
+
+/**
+ * The bug this suite was written after, and the reason it is the strictest test
+ * here.
+ *
+ * The React page and the prerendered HTML originally parsed markup separately.
+ * `**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**` became
+ * a bold run containing a working link in the crawler's copy, and the literal
+ * text `[@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)` inside <strong>
+ * on the visitor's copy. The page shipped from a passing test suite, because
+ * nothing compared the two.
+ *
+ * These tests compare them, at the level that matters: the words a human reads
+ * and the words a crawler reads must be the same words.
+ */
+test('the crawler copy and the visitor copy contain the same words', () => {
+  for (const doc of documents) {
+    const html = legalContent(doc, source, 'FA');
+
+    // Visible text of the prerendered page: tags stripped, entities restored.
+    const crawlerText = html
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      // Stripping tags leaves a space before punctuation ("old , or"). That is an
+      // artefact of this comparison, not of the page.
+      .replace(/\s+([,.!?;:])/g, '$1')
+      .trim();
+
+    // Visible text of the React page: the same token list flattened.
+    const blocks = [
+      doc.lede,
+      ...doc.sections.flatMap((section) => [
+        ...section.blocks.flatMap((block) => (block.type === 'ul' ? block.items : [block.text])),
+      ]),
+    ];
+    for (const block of blocks) {
+      const plain = plainInline(block, source);
+      assert.ok(
+        crawlerText.includes(plain.replace(/\s+/g, ' ').trim()),
+        `${doc.slug}: the page says "${plain.slice(0, 60)}..." but the crawler copy does not`
+      );
+    }
+  }
+});
+
+test('no markdown reaches a rendered page as literal text', () => {
+  // A document that renders `**` or `](http` to the reader means one of the two
+  // renderers failed to parse something the other handled.
+  for (const doc of documents) {
+    const html = legalContent(doc, source, 'FA');
+    const visible = html.replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(visible, /\*\*/, `${doc.slug} renders literal ** to the reader`);
+    assert.doesNotMatch(visible, /\]\(https?:/, `${doc.slug} renders a raw markdown link to the reader`);
+    assert.doesNotMatch(visible, /`[a-z-]+`/, `${doc.slug} renders literal backticks to the reader`);
+  }
+});
+
+test('nested markup resolves identically in both directions', () => {
+  const cases = [
+    '**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**',
+    '[**bold label**](https://t.me/x)',
+    'plain **bold** and `code` and [link](https://t.me/y)',
+  ];
+
+  for (const input of cases) {
+    const html = renderInline(input, source);
+    const reactText = tokensToPlainText(parseInline(input, source));
+    const htmlText = html
+      .replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+
+    // The words are identical, and the HTML has real tags for every construct.
+    assert.equal(htmlText, reactText);
+    assert.doesNotMatch(htmlText, /\*\*|\]\(https?:/);
+  }
+
+  // A link inside bold stays a real link in the HTML, not escaped text.
+  assert.equal(
+    renderInline('**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**', source),
+    '<strong>Contact: <a href="https://t.me/dreamgirlteam" rel="noopener noreferrer">@dreamgirlteam on Telegram</a></strong>'
+  );
+});
+
+test('the removal contact is a real, clickable link on every page', () => {
+  for (const doc of documents) {
+    const html = legalContent(doc, source, 'FA');
+    // Four places minimum: header, the removal section, the footer, and a second
+    // mention. Anything less means a page lost its route to a removal request.
+    const anchors = (html.match(/<a href="https:\/\/t\.me\/dreamgirlteam"/g) || []).length;
+    assert.ok(anchors >= 3, `${doc.slug} has only ${anchors} clickable Telegram links`);
+    // And it is never shown as raw markdown to a reader.
+    assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\[@dreamgirlteam/);
   }
 });
