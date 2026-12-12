@@ -727,7 +727,19 @@ export async function onRequest(context: PagesContext): Promise<Response> {
           scriptUrlSent: details.receivedScriptUrl ?? 'unknown',
         };
       });
-      return json({ saves, databaseConfigured: true });
+      /* Also report the CURRENT state of every advert row.
+         The audit shows what a save claimed at the time. This shows what the
+         table holds right now, so a write that did not persist cannot hide behind
+         a favourable audit entry. If these disagree for the same id, the write is
+         the problem, not the reading. */
+      const currentAdverts = (await loadCmsAdverts(env)).map(advert => ({
+        advertId: advert.id,
+        persistedCodeLength: (advert.code || '').trim().length,
+        persistedCodePreview: (advert.code || '').trim().slice(0, 40),
+        persistedScriptUrl: advert.scriptUrl || '',
+        updatedAt: advert.updatedAt,
+      }));
+      return json({ saves, currentAdverts, databaseConfigured: true });
     }
 
     if (request.method === 'GET' && (parts[2] === 'content' || parts[2] === 'export') && parts.length === 3) {

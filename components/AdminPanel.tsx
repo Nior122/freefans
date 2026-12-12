@@ -182,6 +182,7 @@ export const AdminPanel = () => {
 
   const [editingAdvert, setEditingAdvert] = useState<Advert | null>(null);
   const [saveHistory, setSaveHistory] = useState<Awaited<ReturnType<typeof getAdvertSaveHistory>>['saves']>([]);
+  const [currentRows, setCurrentRows] = useState<Awaited<ReturnType<typeof getAdvertSaveHistory>>['currentAdverts']>([]);
   const codeFieldRef = useRef<HTMLTextAreaElement | null>(null);
   const [advertQuery, setAdvertQuery] = useState('');
   const [advertStatusFilter, setAdvertStatusFilter] = useState<'all' | AdvertStatus>('all');
@@ -209,7 +210,7 @@ export const AdminPanel = () => {
       await refreshCmsContent();
       // Populate the save diagnostics as soon as the panel opens, so the last
       // round trip is visible without saving again.
-      getAdvertSaveHistory().then(result => setSaveHistory(result.saves)).catch(() => {});
+      getAdvertSaveHistory().then(result => { setSaveHistory(result.saves); setCurrentRows(result.currentAdverts || []); }).catch(() => {});
     } catch (error) {
       setNotice({ tone: 'error', message: errorText(error) });
     } finally {
@@ -733,7 +734,7 @@ export const AdminPanel = () => {
           tone: 'success',
           message: `Advert “${saved.advert.title}” saved — your link was stored as the Script URL.`,
         });
-        getAdvertSaveHistory().then(result => setSaveHistory(result.saves)).catch(() => {});
+        getAdvertSaveHistory().then(result => { setSaveHistory(result.saves); setCurrentRows(result.currentAdverts || []); }).catch(() => {});
         return;
       }
       if (typedCode && !storedCode) {
@@ -755,7 +756,7 @@ export const AdminPanel = () => {
         message: `Advert “${saved.advert.title}” saved${typedCode ? ` — tag stored (${storedCode.length} characters)` : ''}.`,
       });
       // Record the round trip so it can be inspected without DevTools.
-      getAdvertSaveHistory().then(result => setSaveHistory(result.saves)).catch(() => {});
+      getAdvertSaveHistory().then(result => { setSaveHistory(result.saves); setCurrentRows(result.currentAdverts || []); }).catch(() => {});
     } catch (error) {
       setNotice({ tone: 'error', message: errorText(error) });
     } finally {
@@ -1432,6 +1433,36 @@ export const AdminPanel = () => {
           </div>
         )}
 
+        {/* The rows as they exist right now, read straight from the table.
+            The audit below says what a save claimed; this says what is actually
+            there. When the two disagree for the same advert, the write is the
+            problem - which is exactly the disagreement that went unnoticed for
+            days. */}
+        {currentRows.length > 0 && (
+          <div className={`${panelCls} p-5`}>
+            <p className="text-sm font-black text-white">What the database holds right now</p>
+            <p className="mt-1 text-xs leading-relaxed text-gray-500">
+              Read directly from the table, not from anything this page remembers. A row showing 0 here has no tag,
+              whatever the badge on its card says.
+            </p>
+            <div className="mt-3 space-y-1.5">
+              {currentRows.map(row => (
+                <div key={row.advertId} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-black/40 px-3 py-2 font-mono text-[11px]">
+                  <span className="text-white">{row.advertId}</span>
+                  {row.persistedScriptUrl ? (
+                    <span className="text-emerald-300">script URL stored</span>
+                  ) : row.persistedCodeLength > 0 ? (
+                    <span className="text-emerald-300">{row.persistedCodeLength} characters of code</span>
+                  ) : (
+                    <span className="text-rose-300">NO TAG — this advert cannot render</span>
+                  )}
+                  <span className="text-gray-500">updated {new Date(row.updatedAt).toLocaleTimeString()}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredAdverts.map(advert => (
             <article key={advert.id} className={`${panelCls} overflow-hidden`}>
@@ -1446,11 +1477,21 @@ export const AdminPanel = () => {
                 {/* An "active" advert that injects nothing looks identical to a
                     broken slot from the outside. Say which it is. */}
                 {(() => {
-                  /* What the database actually holds, as distinct from what the
-                     form showed. A "Live" badge over an empty record is how this
-                     stayed broken for so long. */
-                  const storedLength = (advert.code || '').trim().length;
-                  const issue = advertDeliveryIssue(advert);
+                  /* Judge the advert by the row in the database, not by the copy
+                     this page loaded. The card was reading `advert` - the value
+                     the panel already had - so it reported "Live - serving · N
+                     characters stored" for rows the table held as empty. That is
+                     the false signal this whole thread was chasing. */
+                  const dbRow = currentRows.find(row => row.advertId === advert.id);
+                  const judged: Advert = dbRow
+                    ? {
+                        ...advert,
+                        code: dbRow.persistedCodeLength > 0 ? 'x'.repeat(dbRow.persistedCodeLength) : '',
+                        scriptUrl: dbRow.persistedScriptUrl || '',
+                      }
+                    : advert;
+                  const storedLength = (dbRow?.persistedCodeLength) ?? 0;
+                  const issue = advertDeliveryIssue(judged);
                   if (issue) {
                     return (
                       <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-bold leading-relaxed text-amber-200">
@@ -1458,7 +1499,7 @@ export const AdminPanel = () => {
                       </p>
                     );
                   }
-                  const rival = advertSupersededBy(advert, content?.adverts || []);
+                  const rival = advertSupersededBy(judged, content?.adverts || []);
                   if (rival) {
                     return (
                       <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-bold leading-relaxed text-amber-200">
@@ -1469,9 +1510,11 @@ export const AdminPanel = () => {
                   return (
                     <p className="mt-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs font-bold text-emerald-300">
                       Live — serving on {advertPlacementLabels[advert.placement]}
-                      <span className="ml-1 font-normal text-emerald-300/70">
-                        · {advert.scriptUrl ? 'script URL stored' : `${storedLength} characters of code stored`}
-                      </span>
+                      {dbRow && (
+                        <span className="ml-1 font-normal text-emerald-300/70">
+                          · {dbRow.persistedScriptUrl ? 'script URL stored' : `${storedLength} characters of code stored`}
+                        </span>
+                      )}
                     </p>
                   );
                 })()}

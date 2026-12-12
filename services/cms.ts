@@ -120,7 +120,19 @@ export interface AdvertSaveRecord {
  * that reported success while storing nothing can be seen after the fact rather
  * than guessed at.
  */
-export const getAdvertSaveHistory = () => api<{ saves: AdvertSaveRecord[]; databaseConfigured: boolean }>('/api/admin/advert-saves');
+export interface CurrentAdvertRow {
+  advertId: string;
+  persistedCodeLength: number;
+  persistedCodePreview: string;
+  persistedScriptUrl: string;
+  updatedAt: string;
+}
+
+export const getAdvertSaveHistory = () => api<{
+  saves: AdvertSaveRecord[];
+  currentAdverts: CurrentAdvertRow[];
+  databaseConfigured: boolean;
+}>('/api/admin/advert-saves');
 
 export const deleteAdvert = (id: string) => api<{ ok: boolean }>(`/api/admin/adverts/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const scrapeProfileUrl = (input: {
