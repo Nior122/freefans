@@ -892,4 +892,37 @@ test('nothing the operator supplies is silently discarded', () => {
   );
   assert.match(validateSource, /tag_not_persisted/, 'a write that drops the tag must fail loudly');
 });
+test('the tag is stored in its own column, not only inside the JSON blob', () => {
+  const cmsSource = fs.readFileSync(path.join(process.cwd(), 'functions', '_lib', 'siteCms.ts'), 'utf8');
+  const routeSource = fs.readFileSync(path.join(process.cwd(), 'functions', 'api', '[[path]].ts'), 'utf8');
+
+  /* The operator's own popunder tag, character for character. This is 102
+     characters, which is exactly what the save audit reported receiving while the
+     row came back holding "". */
+  const tag = '<script data-cfasync="false" src="https://brijmohan.org/14/2071472ba3297735272277f0049aa693"></script>';
+  assert.equal(tag.length, 102);
+
+  // The write must carry the tag in a dedicated TEXT column...
+  assert.match(routeSource, /INSERT INTO cms_adverts\([^)]*advert_json,code,script_url\)/, 'write must include the dedicated columns');
+  assert.match(routeSource, /code=excluded\.code/, 'upsert must update the dedicated code column');
+  // ...and the read must prefer it over the parsed JSON.
+  assert.match(cmsSource, /const code = typeof row\.code === 'string' && row\.code\.trim\(\) \? row\.code : advert\.code/,
+    'the dedicated column must win over advert_json');
+
+  // Simulate the row lifecycle the loader implements.
+  const load = (row: { code: string | null; script_url: string | null; advert_json: string }) => {
+    const advert = JSON.parse(row.advert_json || '{}') as { code?: string; scriptUrl?: string };
+    const code = typeof row.code === 'string' && row.code.trim() ? row.code : advert.code;
+    const scriptUrl = typeof row.script_url === 'string' && row.script_url.trim() ? row.script_url : advert.scriptUrl;
+    return { ...advert, ...(code ? { code } : {}), ...(scriptUrl ? { scriptUrl } : {}) };
+  };
+
+  // New rows: the column carries it even when the JSON lost it.
+  const fromColumn = load({ code: tag, script_url: null, advert_json: JSON.stringify({ code: '\n' }) });
+  assert.equal(fromColumn.code, tag, 'a tag in the column must survive a JSON blob that lost it');
+
+  // Old rows: still readable through the fallback.
+  const fromJson = load({ code: null, script_url: null, advert_json: JSON.stringify({ code: tag }) });
+  assert.equal(fromJson.code, tag, 'pre-existing rows must still load');
+});
 

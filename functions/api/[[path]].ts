@@ -575,8 +575,8 @@ async function saveAdvert(request: Request, env: SiteCmsEnv, id: string, actor: 
   const advert = validateAdvert(raw, id);
   const db = await ensureSiteCmsSchema(env);
   await db.prepare(`
-    INSERT INTO cms_adverts(id,status,kind,placement,priority,starts_at,ends_at,advert_json)
-    VALUES(?,?,?,?,?,?,?,?)
+    INSERT INTO cms_adverts(id,status,kind,placement,priority,starts_at,ends_at,advert_json,code,script_url)
+    VALUES(?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET
       status=excluded.status,
       kind=excluded.kind,
@@ -585,8 +585,15 @@ async function saveAdvert(request: Request, env: SiteCmsEnv, id: string, actor: 
       starts_at=excluded.starts_at,
       ends_at=excluded.ends_at,
       advert_json=excluded.advert_json,
+      code=excluded.code,
+      script_url=excluded.script_url,
       updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-  `).bind(advert.id, advert.status, advert.kind, advert.placement, advert.priority, advert.startsAt || null, advert.endsAt || null, JSON.stringify(advert)).run();
+  `).bind(
+    advert.id, advert.status, advert.kind, advert.placement, advert.priority,
+    advert.startsAt || null, advert.endsAt || null, JSON.stringify(advert),
+    /* Same statement, same transaction: the tag is written as a plain string. */
+    advert.code || null, advert.scriptUrl || null,
+  ).run();
   /**
    * Read the row back from the database, and do not substitute the in-memory
    * object when the read looks short.
