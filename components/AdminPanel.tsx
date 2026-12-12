@@ -16,6 +16,7 @@ import {
   advertHasDeliverableTag,
   promoteBareTagUrl,
   advertSupersededBy,
+  getAdvertSaveHistory,
   saveAdvert as saveAdvertApi, saveCmsProfileRecord, saveMediaLockerUrl, scrapeProfileUrl, slugifyProfileId,
   type AdminSession, type ScrapeResult,
 } from '../services/cms';
@@ -180,6 +181,7 @@ export const AdminPanel = () => {
   const bulkCancelRef = useRef(false);
 
   const [editingAdvert, setEditingAdvert] = useState<Advert | null>(null);
+  const [saveHistory, setSaveHistory] = useState<Awaited<ReturnType<typeof getAdvertSaveHistory>>['saves']>([]);
   const codeFieldRef = useRef<HTMLTextAreaElement | null>(null);
   const [advertQuery, setAdvertQuery] = useState('');
   const [advertStatusFilter, setAdvertStatusFilter] = useState<'all' | AdvertStatus>('all');
@@ -205,6 +207,9 @@ export const AdminPanel = () => {
       setScrapeMaxItems(current => Math.min(current, data.config.scraperMaxItems));
       setScrapeMaxPages(current => Math.min(current, data.config.scraperMaxPages));
       await refreshCmsContent();
+      // Populate the save diagnostics as soon as the panel opens, so the last
+      // round trip is visible without saving again.
+      getAdvertSaveHistory().then(result => setSaveHistory(result.saves)).catch(() => {});
     } catch (error) {
       setNotice({ tone: 'error', message: errorText(error) });
     } finally {
@@ -707,11 +712,38 @@ export const AdminPanel = () => {
     }
     setAdvertBusy('save');
     try {
+      const typedCode = (codeFieldRef.current?.value ?? advert.code ?? '').trim();
       const saved = await saveAdvertApi(advert);
       replaceAdvert(saved.advert);
       setEditingAdvert(saved.advert);
       await refreshCmsContent();
-      setNotice({ tone: 'success', message: `Advert “${saved.advert.title}” saved.` });
+
+      /* Read the tag back from the server's own copy.
+         Every advert on this site was saved "successfully" while storing a space
+         or a newline, and the panel reported each one as fine. A save that
+         silently drops the tag is worse than a failed save, so compare what was
+         typed with what came back and fail loudly on a mismatch. */
+      const storedCode = (saved.advert.code || '').trim();
+      if (typedCode && !storedCode) {
+        setNotice({
+          tone: 'error',
+          message: `The server stored an empty tag even though the box held ${typedCode.length} characters. Your tag was NOT saved — this is a bug in this panel, not your paste.`,
+        });
+        return;
+      }
+      if (typedCode && storedCode.length !== typedCode.length) {
+        setNotice({
+          tone: 'error',
+          message: `The stored tag is ${storedCode.length} characters but ${typedCode.length} were in the box — part of it was cut off. Do not rely on this advert until it matches.`,
+        });
+        return;
+      }
+      setNotice({
+        tone: 'success',
+        message: `Advert “${saved.advert.title}” saved${typedCode ? ` — tag stored (${storedCode.length} characters)` : ''}.`,
+      });
+      // Record the round trip so it can be inspected without DevTools.
+      getAdvertSaveHistory().then(result => setSaveHistory(result.saves)).catch(() => {});
     } catch (error) {
       setNotice({ tone: 'error', message: errorText(error) });
     } finally {
@@ -1327,7 +1359,15 @@ export const AdminPanel = () => {
   };
 
   const renderAdverts = () => {
-    if (editingAdvert) return renderAdvertEditor();
+    if (editingAdvert) {
+      /* Keyed by id.
+         The editor is one component reused for every advert, and it reads the
+         textarea on save. Without a key, opening advert B after advert A keeps
+         the same DOM node - so B's box could hold A's text, or nothing at all,
+         while the form looked normal. Keying it forces a fresh element per
+         advert, which is what "edit this advert" is supposed to mean. */
+      return <React.Fragment key={editingAdvert.id}>{renderAdvertEditor()}</React.Fragment>;
+    }
     return (
       <div className="space-y-6">
         {pendingAdvertDelete && (
@@ -1341,6 +1381,44 @@ export const AdminPanel = () => {
           <select value={advertStatusFilter} onChange={e => setAdvertStatusFilter(e.target.value as typeof advertStatusFilter)} className="rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-white"><option value="all">All statuses</option><option value="active">Active</option><option value="draft">Draft</option><option value="disabled">Disabled</option></select>
           <button onClick={() => { setEditingAdvert(emptyAdvert()); codeFieldRef.current = null; }} className={`${buttonCls} bg-red-600 text-white`}><Plus size={17} /> New advert</button>
         </div>
+
+        {/* The last saves, as the worker recorded them.
+            This is the diagnostic that replaces DevTools: it shows what each
+            save delivered next to what was stored. Equal numbers mean the tag
+            survived; sent > 0 with stored 0 means the worker dropped it; both 0
+            means the browser sent nothing. */}
+        {saveHistory.length > 0 && (
+          <div className={`${panelCls} p-5`}>
+            <p className="text-sm font-black text-white">Recent saves — did the tag survive?</p>
+            <p className="mt-1 text-xs leading-relaxed text-gray-500">
+              “Sent” is what the server received in the request. “Stored” is what it wrote to the database.
+              If Sent is more than 0 and Stored is 0, the tag reached us and we dropped it — a bug in this site.
+              If both are 0, the browser sent an empty box.
+            </p>
+            <div className="mt-3 space-y-1.5">
+              {saveHistory.slice(0, 5).map((save, index) => {
+                const sent = save.sentToServer ?? 0;
+                const stored = save.storedInDatabase ?? 0;
+                const verdict = sent > 0 && stored === 0
+                  ? { tone: 'text-rose-300', text: 'tag reached us and was dropped by our server' }
+                  : sent === 0 && stored === 0
+                    ? { tone: 'text-amber-300', text: 'the browser sent an empty box' }
+                    : stored < sent
+                      ? { tone: 'text-amber-300', text: 'only part of the tag was stored' }
+                      : { tone: 'text-emerald-300', text: 'stored intact' };
+                return (
+                  <div key={`${save.at}-${index}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-black/40 px-3 py-2 font-mono text-[11px] text-gray-400">
+                    <span className="text-gray-500">{new Date(save.at).toLocaleString()}</span>
+                    <span className="text-white">{save.advertId}</span>
+                    <span>sent {sent}</span>
+                    <span>stored {stored}</span>
+                    <span className={verdict.tone}>{verdict.text}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredAdverts.map(advert => (
@@ -1356,6 +1434,10 @@ export const AdminPanel = () => {
                 {/* An "active" advert that injects nothing looks identical to a
                     broken slot from the outside. Say which it is. */}
                 {(() => {
+                  /* What the database actually holds, as distinct from what the
+                     form showed. A "Live" badge over an empty record is how this
+                     stayed broken for so long. */
+                  const storedLength = (advert.code || '').trim().length;
                   const issue = advertDeliveryIssue(advert);
                   if (issue) {
                     return (
@@ -1375,6 +1457,9 @@ export const AdminPanel = () => {
                   return (
                     <p className="mt-2 rounded-xl border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs font-bold text-emerald-300">
                       Live — serving on {advertPlacementLabels[advert.placement]}
+                      <span className="ml-1 font-normal text-emerald-300/70">
+                        · {advert.scriptUrl ? 'script URL stored' : `${storedLength} characters of code stored`}
+                      </span>
                     </p>
                   );
                 })()}

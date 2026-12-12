@@ -218,7 +218,12 @@ test('advertDeliveryIssue explains why an active advert shows nothing', () => {
   // An active advert with no code renders an empty container, which is
   // indistinguishable from a broken slot unless the panel says what is wrong.
   assert.match(advertDeliveryIssue({ ...base, code: '' }) || '', /no script URL or code/);
-  assert.match(advertDeliveryIssue({ ...base, code: '   ' }) || '', /no script URL or code/);
+  // Whitespace is reported with its length. A record holding a single newline
+  // was labelled "Live" for hours while serving nothing, because presence and
+  // content were being treated as the same question.
+  assert.match(advertDeliveryIssue({ ...base, code: '   ' }) || '', /3 characters of whitespace/);
+  assert.match(advertDeliveryIssue({ ...base, code: '\n' }) || '', /1 character of whitespace/);
+  assert.match(advertDeliveryIssue({ ...base, code: '\n\n' }) || '', /2 characters of whitespace/);
   // Adsterra native banners are two scripts; atOptions alone injects nothing.
   assert.match(advertDeliveryIssue({ ...base, code: "<script>atOptions={}</script>" }) || '', /invoke\.js/);
   assert.equal(

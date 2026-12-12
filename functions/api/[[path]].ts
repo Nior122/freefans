@@ -523,7 +523,18 @@ async function saveProfile(request: Request, env: SiteCmsEnv, id: string, actor:
 
 async function saveAdvert(request: Request, env: SiteCmsEnv, id: string, actor: string): Promise<Response> {
   requireAdminMutationHeader(request);
-  const advert = validateAdvert(await readJson(request, 256 * 1024), id);
+  const raw = await readJson(request, 256 * 1024);
+  /* Report what actually arrived.
+     A save that stored an empty tag while the panel reported success left the
+     cause unprovable in both directions: the browser could not show what it
+     sent, and nothing recorded what the worker received. The audit log is the
+     only place both halves can be compared afterwards without DevTools, so the
+     received length and the first characters are recorded with the save.
+     Deliberately not the whole tag - it is third-party script and belongs only
+     in advert_json. */
+  const receivedCode = typeof raw.code === 'string' ? raw.code : '';
+  const receivedScript = typeof raw.scriptUrl === 'string' ? raw.scriptUrl : '';
+  const advert = validateAdvert(raw, id);
   const db = await ensureSiteCmsSchema(env);
   await db.prepare(`
     INSERT INTO cms_adverts(id,status,kind,placement,priority,starts_at,ends_at,advert_json)
@@ -539,7 +550,15 @@ async function saveAdvert(request: Request, env: SiteCmsEnv, id: string, actor: 
       updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
   `).bind(advert.id, advert.status, advert.kind, advert.placement, advert.priority, advert.startsAt || null, advert.endsAt || null, JSON.stringify(advert)).run();
   const saved = (await loadCmsAdverts(env)).find(item => item.id === advert.id) || advert;
-  await writeCmsAudit(env, actor, 'save_advert', 'advert', advert.id, { status: advert.status, kind: advert.kind, placement: advert.placement });
+  await writeCmsAudit(env, actor, 'save_advert', 'advert', advert.id, {
+    status: advert.status,
+    kind: advert.kind,
+    placement: advert.placement,
+    receivedCodeLength: receivedCode.trim().length,
+    receivedCodePreview: receivedCode.trim().slice(0, 40),
+    receivedScriptUrl: receivedScript ? 'yes' : 'no',
+    storedCodeLength: (advert.code || '').trim().length,
+  });
   return json({ advert: saved });
 }
 
@@ -613,6 +632,36 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       requireAdminMutationHeader(request);
       await writeCmsAudit(env, actor, 'logout', 'session');
       return json({ ok: true }, 200, { 'set-cookie': clearedSessionCookie(request) });
+    }
+
+    /* Recent advert saves, as the worker recorded them.
+       This is the check the operator can run instead of opening DevTools: it
+       shows what each save actually delivered (receivedCodeLength) next to what
+       was stored (storedCodeLength). Equal numbers mean the tag survived; a
+       non-zero received with a zero stored means the worker dropped it; both
+       zero means the browser sent nothing. */
+    if (request.method === 'GET' && parts[2] === 'advert-saves' && parts.length === 3) {
+      if (!config.databaseConfigured) return json({ saves: [], databaseConfigured: false });
+      const db = await ensureSiteCmsSchema(env);
+      const rows = await db.prepare(`
+        SELECT entity_id, details_json, created_at
+        FROM cms_audit_log
+        WHERE action='save_advert'
+        ORDER BY id DESC
+        LIMIT 10
+      `).all<{ entity_id: string; details_json: string; created_at: string }>();
+      const saves = (rows.results || []).map(row => {
+        let details: Record<string, unknown> = {};
+        try { details = JSON.parse(row.details_json || '{}'); } catch { details = {}; }
+        return {
+          advertId: row.entity_id,
+          at: row.created_at,
+          sentToServer: details.receivedCodeLength ?? null,
+          storedInDatabase: details.storedCodeLength ?? null,
+          scriptUrlSent: details.receivedScriptUrl ?? 'unknown',
+        };
+      });
+      return json({ saves, databaseConfigured: true });
     }
 
     if (request.method === 'GET' && (parts[2] === 'content' || parts[2] === 'export') && parts.length === 3) {

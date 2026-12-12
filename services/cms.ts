@@ -103,6 +103,25 @@ export const saveAdvert = (advert: Advert) => api<{ advert: Advert }>(`/api/admi
   method: 'PUT',
   body: JSON.stringify(advert),
 });
+export interface AdvertSaveRecord {
+  advertId: string;
+  at: string;
+  /** Characters of code the worker received in the request body. */
+  sentToServer: number | null;
+  /** Characters of code the worker actually wrote to the database. */
+  storedInDatabase: number | null;
+  scriptUrlSent: string;
+}
+
+/**
+ * What the last few advert saves actually delivered.
+ *
+ * Compares the request the worker received against the row it wrote, so a save
+ * that reported success while storing nothing can be seen after the fact rather
+ * than guessed at.
+ */
+export const getAdvertSaveHistory = () => api<{ saves: AdvertSaveRecord[]; databaseConfigured: boolean }>('/api/admin/advert-saves');
+
 export const deleteAdvert = (id: string) => api<{ ok: boolean }>(`/api/admin/adverts/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const scrapeProfileUrl = (input: {
   url?: string;
@@ -352,7 +371,13 @@ export function advertDeliveryIssue(advert: Advert, now = new Date()): string | 
     return `Expired on ${new Date(advert.endsAt).toLocaleString()}.`;
   }
   if (advert.kind !== 'managed' && !advert.scriptUrl && !(advert.code || '').trim()) {
-    return 'Active, but there is no script URL or code, so it injects nothing.';
+    /* Say how empty, not just that it is empty. A record holding one newline
+       looked identical to a record holding a full tag in this panel, and the
+       operator was told it was live five times over. */
+    const stored = (advert.code || '').length;
+    return stored
+      ? `Active, but the stored tag is only ${stored} character${stored === 1 ? '' : 's'} of whitespace, so it injects nothing.`
+      : 'Active, but there is no script URL or code, so it injects nothing.';
   }
   // An Adsterra native banner is two scripts: atOptions configures it, the
   // invoke.js script is what actually renders. atOptions alone shows nothing,
