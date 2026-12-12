@@ -40,7 +40,14 @@ const NetworkAdvert = ({ advert }: { advert: Advert }) => {
 
     if (advert.scriptUrl) appendScript(null, advert.scriptUrl);
 
-    if (advert.code) {
+    /* Legacy rows stored a bare tag URL in `code`. Injecting it as markup makes
+       a text node, which does nothing - the advert was "live" and invisible.
+       Treat a lone URL as the script URL it clearly is. */
+    const legacyUrl = (advert.code || '').trim();
+    const codeIsBareUrl = Boolean(legacyUrl) && !legacyUrl.includes('<') && !/\s/.test(legacyUrl) && /^https?:\/\//i.test(legacyUrl);
+    if (codeIsBareUrl) {
+      if (!advert.scriptUrl) appendScript(null, legacyUrl);
+    } else if (advert.code) {
       const template = document.createElement('template');
       template.innerHTML = advert.code;
       for (const node of Array.from(template.content.childNodes)) {

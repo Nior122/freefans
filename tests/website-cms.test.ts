@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { DEFAULT_MEDIA_LOCKER_URL } from '../types';
 import type { Advert, CmsProfileRecord, Image, Profile } from '../types';
@@ -170,7 +172,11 @@ test('a tag link pasted into the code box becomes a script URL', () => {
   const url = 'https://pl123.effectivecpmnetwork.com/d8/60/1b/abc.js';
   const promoted = promoteBareTagUrl({ ...base, code: url });
   assert.equal(promoted.scriptUrl, url);
-  assert.equal(promoted.code, '');
+  /* The code box keeps the text.
+     Blanking it here meant the panel's own read-back compared against an empty
+     box, and a save that stored nothing reported success. Nothing the operator
+     pasted should ever be discarded. */
+  assert.equal(promoted.code, url, 'the pasted text must not be blanked by promotion');
   assert.equal(advertDeliveryIssue(promoted), null, 'a promoted URL is live');
 
   // A full snippet is left alone, including newlines and <script> tags.
@@ -846,3 +852,44 @@ test('D1-only profile route fetches the canonical root shell instead of an empty
   assert.equal(hidden.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.match(await hidden.text(), /Missing/);
 });
+test('nothing the operator supplies is silently discarded', () => {
+  const validateSource = fs.readFileSync(
+    path.join(process.cwd(), 'functions', 'api', '[[path]].ts'),
+    'utf8',
+  );
+
+  /* The silent-drop pattern.
+     `...(valid ? {field} : {})` deleted any value that failed validation while
+     returning 200, so the operator lost the tag and was told the save worked.
+     Supplied-but-invalid values must throw instead. */
+  assert.match(
+    validateSource,
+    /These fields could not be saved as supplied, and were not saved at all/,
+    'invalid supplied values must fail the request, not be dropped',
+  );
+  assert.match(
+    validateSource,
+    /if \(rejected\.length\) \{\s*throw new HttpError/,
+    'a rejected field must throw',
+  );
+
+  /* The bare-URL promotion must not blank the code it just moved. */
+  assert.doesNotMatch(
+    validateSource,
+    /raw = \{ \.\.\.raw, scriptUrl: loneUrl, code: '' \}/,
+    'promotion must not clear the pasted code',
+  );
+
+  /* The save diagnostic must read the row back from the database. `|| advert`
+     substituted the in-memory value, so a write that persisted nothing was
+     reported as "stored intact". */
+  assert.match(validateSource, /const reloaded = \(await loadCmsAdverts\(env\)\)\.find/, 'must re-read the row');
+  assert.match(validateSource, /storedCodeLength: persistedCodeLength/, 'audit must report the persisted length');
+  assert.doesNotMatch(
+    validateSource,
+    /storedCodeLength: \(advert\.code \|\| ''\)\.trim\(\)\.length/,
+    'audit must not report the in-memory length as stored',
+  );
+  assert.match(validateSource, /tag_not_persisted/, 'a write that drops the tag must fail loudly');
+});
+

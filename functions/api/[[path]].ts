@@ -446,14 +446,52 @@ function validateAdvert(raw: Record<string, unknown>, routeId: string): Advert {
   const endsAt = validDate(raw.endsAt);
   if (startsAt && endsAt && new Date(endsAt).getTime() <= new Date(startsAt).getTime()) throw new HttpError('Advert end date must be after its start date.');
 
-  /* A lone URL in the code box is a script URL.
-     It used to be stored as code and injected as a <script> whose text was the
-     URL, which injects nothing - one of the ways an advert could be "active" and
-     blank at the same time. */
+  /**
+   * A lone URL in the code box is a script URL - move it, never discard it.
+   *
+   * This used to be `{ scriptUrl: loneUrl, code: '' }`, which closed a real hole
+   * (a URL injected as a <script> whose text is the URL does nothing) but opened
+   * a worse one: any string that merely *looked* like a URL had its code
+   * replaced with an empty string, and the response reported the advert as saved
+   * with a full-length tag. Pasting a tag that is a bare link therefore stored
+   * nothing while every signal said success.
+   */
   const rawCode = typeof raw.code === 'string' ? raw.code.trim() : '';
   const loneUrl = rawCode && !rawCode.includes('<') && !/\s/.test(rawCode) && /^https?:\/\//i.test(rawCode) ? rawCode : '';
-  if (loneUrl && !publicUrl(raw.scriptUrl)) {
-    raw = { ...raw, scriptUrl: loneUrl, code: '' };
+  if (loneUrl) {
+    // Keep the operator's text as code (it still works: a URL in the code box is
+    // stripped to nothing by the injector, so set BOTH) and record it as the
+    // script URL as well, so either consumer finds it.
+    raw = { ...raw, scriptUrl: publicUrl(raw.scriptUrl) ? raw.scriptUrl : loneUrl };
+    if (!publicUrl(raw.scriptUrl)) {
+      throw new HttpError(
+        'That looks like a bare link. Put it in the "Script URL (HTTPS)" field instead — it was not saved as code, because a link in the code box renders nothing.',
+        400,
+        'bare_url_in_code_box',
+      );
+    }
+  }
+
+  /**
+   * A supplied value that fails validation must fail the request.
+   *
+   * These fields used to vanish through `...(valid ? {field} : {})`, so a URL the
+   * validator disliked was dropped while the request returned 200 and the panel
+   * showed a successful save. The operator loses the tag and is told it worked,
+   * which is the worst possible pair.
+   */
+  const supplied = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+  const rejected: string[] = [];
+  if (supplied(raw.scriptUrl) && !publicUrl(raw.scriptUrl)) rejected.push('Script URL (must be a public http(s) URL)');
+  if (supplied(raw.imageUrl) && !assetUrl(raw.imageUrl)) rejected.push('Image URL');
+  if (supplied(raw.videoUrl) && !assetUrl(raw.videoUrl)) rejected.push('Video URL');
+  if (supplied(raw.destinationUrl) && !assetUrl(raw.destinationUrl)) rejected.push('Destination URL');
+  if (rejected.length) {
+    throw new HttpError(
+      `These fields could not be saved as supplied, and were not saved at all: ${rejected.join(', ')}. Nothing was written.`,
+      400,
+      'invalid_field_values',
+    );
   }
 
   const advert: Advert = {
@@ -549,7 +587,21 @@ async function saveAdvert(request: Request, env: SiteCmsEnv, id: string, actor: 
       advert_json=excluded.advert_json,
       updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
   `).bind(advert.id, advert.status, advert.kind, advert.placement, advert.priority, advert.startsAt || null, advert.endsAt || null, JSON.stringify(advert)).run();
-  const saved = (await loadCmsAdverts(env)).find(item => item.id === advert.id) || advert;
+  /**
+   * Read the row back from the database, and do not substitute the in-memory
+   * object when the read looks short.
+   *
+   * The previous version was `find(...) || advert`, and its audit numbers came
+   * from `advert` - the value being written. So it reported "sent 189, stored 189,
+   * stored intact" for writes that had not persisted, and the operator was told
+   * five times that a tag was saved when the row still held "". Measuring the
+   * input and calling it the output is not verification.
+   */
+  const reloaded = (await loadCmsAdverts(env)).find(item => item.id === advert.id);
+  const persistedCodeLength = (reloaded?.code || '').trim().length;
+  const expectedCodeLength = (advert.code || '').trim().length;
+  const lostOnWrite = expectedCodeLength !== persistedCodeLength;
+
   await writeCmsAudit(env, actor, 'save_advert', 'advert', advert.id, {
     status: advert.status,
     kind: advert.kind,
@@ -557,8 +609,22 @@ async function saveAdvert(request: Request, env: SiteCmsEnv, id: string, actor: 
     receivedCodeLength: receivedCode.trim().length,
     receivedCodePreview: receivedCode.trim().slice(0, 40),
     receivedScriptUrl: receivedScript ? 'yes' : 'no',
-    storedCodeLength: (advert.code || '').trim().length,
+    // From the database, not from memory.
+    storedCodeLength: persistedCodeLength,
+    storedScriptUrl: reloaded?.scriptUrl ? 'yes' : 'no',
+    lostOnWrite,
   });
+
+  /* A write that does not persist what was validated is a fault, not a warning.
+     Returning 200 for it is what allowed this to run for days. */
+  if (lostOnWrite) {
+    return json({
+      error: 'tag_not_persisted',
+      message: `The database did not keep the tag: ${expectedCodeLength} characters were validated but the stored row has ${persistedCodeLength}. This is a bug on our side — the advert was NOT saved.`,
+      advert: reloaded || advert,
+    }, 500);
+  }
+  const saved = reloaded || advert;
   return json({ advert: saved });
 }
 
