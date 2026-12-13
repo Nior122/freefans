@@ -38,7 +38,7 @@ test('isSafeCreatorUrl only accepts https creator platforms', () => {
 
 test('Subscribe uses the resolved link, else the Telegram fallback', () => {
   const links = { belledelphine: { url: 'https://onlyfans.com/belledelphine', service: 'onlyfans', handle: 'belledelphine' } };
-  const tg = 'https://t.me/KasiQueenbot?start=contact_belledelphine';
+  const tg = 'https://t.me/Amateurbae';
   assert.equal(creatorSubscribeUrl('belledelphine', links, tg), 'https://onlyfans.com/belledelphine');
   assert.equal(creatorSubscribeUrl('unknown', links, tg), tg);
   assert.equal(creatorSubscribeUrl('unknown', null, tg), tg);
@@ -185,10 +185,19 @@ test('the committed creator map only ships safe, self-consistent links', async (
 test('Get videos points at one shared Telegram account', async () => {
   const fs = await import('node:fs');
   const source = fs.readFileSync(new URL('../components/ProfilePage.tsx', import.meta.url), 'utf8');
+  const links = fs.readFileSync(new URL('../services/telegramLinks.ts', import.meta.url), 'utf8');
+
+  // The username is written in exactly one file. Get videos binds that constant
+  // rather than repeating the URL, so there is no second copy that can go stale.
+  assert.match(
+    links,
+    /TELEGRAM_CHANNEL_URL\s*=\s*'https:\/\/t\.me\/Amateurbae'/,
+    'the shared Telegram destination changed',
+  );
   assert.match(
     source,
-    /GET_VIDEOS_URL\s*=\s*'https:\/\/t\.me\/instagrammake'/,
-    'the Get videos destination changed',
+    /GET_VIDEOS_URL\s*=\s*TELEGRAM_CHANNEL_URL/,
+    'Get videos stopped using the shared destination and typed its own URL',
   );
   // The button must use that constant, not the per-creator subscribe URL.
   const button = source.slice(source.indexOf('data-testid="get-videos-button"'));
@@ -197,4 +206,37 @@ test('Get videos points at one shared Telegram account', async () => {
   assert.ok(button.length > 0, 'Get videos button marker missing');
   // Subscribe keeps its per-creator behaviour.
   assert.match(source, /href=\{subscribeUrl\}/, 'the Subscribe button lost its per-creator link');
+});
+
+/**
+ * A channel cannot receive a `start` payload.
+ *
+ * Telegram resolves `https://t.me/<channel>?start=x` happily and then throws the
+ * parameter away: the visitor lands on the channel, nothing errors, and whatever
+ * the link was meant to carry is gone. That failure is silent, which is why it is
+ * pinned here instead of being left to review.
+ */
+test('no link anywhere ships a start payload a channel would discard', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const root = new URL('..', import.meta.url).pathname;
+  const watched = [
+    'services/profileLinks.ts',
+    'services/telegramLinks.ts',
+    'components/ProfilePage.tsx',
+    'components/TelegramButton.tsx',
+    'scripts/prerender.mjs',
+    'scripts/lib/prerendered-content.mjs',
+  ];
+  // Comments are stripped first. These files *explain* the discarded-payload
+  // pattern in prose, and a check that matches the explanation instead of the
+  // code fails on a correct file - the same trap as matching a comment that said
+  // a button was deliberately not `position: fixed`.
+  const stripComments = (src) =>
+    src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+  for (const rel of watched) {
+    const source = stripComments(fs.readFileSync(path.join(root, rel), 'utf8'));
+    assert.doesNotMatch(source, /t\.me\/[A-Za-z0-9_]+\?start=/, `${rel} builds a start payload`);
+  }
 });

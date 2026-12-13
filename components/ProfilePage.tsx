@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useMockData } from '../services/mockData';
 import { profileSubscribeUrl } from '../services/profileLinks';
+import { TELEGRAM_CHANNEL_URL } from '../services/telegramLinks';
 import { creatorSubscribeUrl, type CreatorLinkMap } from '../services/creatorLinks';
 import creatorLinks from '../services/creator-links.json';
 import { Lightbox } from './Lightbox';
@@ -30,7 +31,7 @@ import { MediaType, Profile } from '../types';
  * so the button is the same link whichever profile you are looking at. The
  * Subscribe button keeps its per-creator behaviour.
  */
-export const GET_VIDEOS_URL = 'https://t.me/instagrammake';
+export const GET_VIDEOS_URL = TELEGRAM_CHANNEL_URL;
 
 export const ProfilePage = () => {
   const { id } = useParams<{ id: string }>();
@@ -60,7 +61,9 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
   const { user, toggleFavorite, isFavorite, mediaLockerUrl } = useMockData();
   // Subscribe goes to the creator's own platform page (resolved from coomer);
   // profiles without a resolved link keep the Telegram bot.
-  const telegramUrl = profileSubscribeUrl(profile.id, import.meta.env.VITE_TELEGRAM_BOT_USERNAME);
+  // No bot username argument any more: the destination is a channel, so there is
+  // no bot to name and no per-profile payload it could act on.
+  const telegramUrl = profileSubscribeUrl(profile.id);
   const subscribeUrl = creatorSubscribeUrl(
     profile.id,
     (creatorLinks as { links?: CreatorLinkMap }).links,
@@ -450,10 +453,10 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
             rel="noopener noreferrer"
             aria-label={subscribeIsCreatorSite
               ? `Open ${profile.name}'s creator page`
-              : `Subscribe to ${profile.name} on Telegram`}
+              : `Subscribe to ${profile.name} - opens our Telegram channel`}
             title={subscribeIsCreatorSite
               ? `Open ${profile.name}'s creator page`
-              : `Continue with ${profile.name} on Telegram`}
+              : `Subscribe to ${profile.name} - opens our Telegram channel`}
             className="flex-1 bg-red-700 hover:bg-red-600 text-white py-3 rounded-full font-bold text-base shadow-lg shadow-red-900/40 flex items-center justify-center transition-colors"
           >
             Subscribe

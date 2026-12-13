@@ -73,7 +73,7 @@ test('the removal contact is identical everywhere, and it is the Telegram handle
 
   // Counted rather than sampled: one document quietly keeping an old handle is
   // the failure mode, and it only shows up when the counts differ.
-  const mentions = (rendered.match(/dreamgirlteam/g) || []).length;
+  const mentions = (rendered.match(/Amateurbae/g) || []).length;
   assert.ok(mentions >= 6, `expected the removal contact in every document, found ${mentions} mentions`);
 
   for (const doc of documents) {
@@ -84,11 +84,11 @@ test('the removal contact is identical everywhere, and it is the Telegram handle
 
   // A handle this important must not be typed in six places by hand without a
   // check that they agree.
-  const inSource = JSON.stringify(source).match(/@dreamgirlteam/g) || [];
+  const inSource = JSON.stringify(source).match(/@Amateurbae/g) || [];
   assert.ok(inSource.length >= 3, 'the JSON should carry the handle in every document');
   for (const doc of documents) {
     assert.ok(
-      JSON.stringify(doc).includes('t.me/dreamgirlteam'),
+      JSON.stringify(doc).includes('t.me/Amateurbae'),
       `${doc.slug} has removal text without the Telegram link`
     );
   }
@@ -128,8 +128,8 @@ test('inline markup cannot inject HTML, and only https links become anchors', ()
   assert.equal(renderInline('**bold**', config), '<strong>bold</strong>');
   assert.equal(renderInline('`code`', config), '<code>code</code>');
   assert.equal(
-    renderInline('[Telegram](https://t.me/dreamgirlteam)', config),
-    '<a href="https://t.me/dreamgirlteam" rel="noopener noreferrer">Telegram</a>'
+    renderInline('[Telegram](https://t.me/Amateurbae)', config),
+    '<a href="https://t.me/Amateurbae" rel="noopener noreferrer">Telegram</a>'
   );
 });
 
@@ -153,9 +153,9 @@ test('no unfilled placeholder or empty section reaches the page', () => {
  * here.
  *
  * The React page and the prerendered HTML originally parsed markup separately.
- * `**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**` became
+ * `**Contact: [@Amateurbae on Telegram](https://t.me/Amateurbae)**` became
  * a bold run containing a working link in the crawler's copy, and the literal
- * text `[@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)` inside <strong>
+ * text `[@Amateurbae on Telegram](https://t.me/Amateurbae)` inside <strong>
  * on the visitor's copy. The page shipped from a passing test suite, because
  * nothing compared the two.
  *
@@ -212,7 +212,7 @@ test('no markdown reaches a rendered page as literal text', () => {
 
 test('nested markup resolves identically in both directions', () => {
   const cases = [
-    '**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**',
+    '**Contact: [@Amateurbae on Telegram](https://t.me/Amateurbae)**',
     '[**bold label**](https://t.me/x)',
     'plain **bold** and `code` and [link](https://t.me/y)',
   ];
@@ -233,8 +233,8 @@ test('nested markup resolves identically in both directions', () => {
 
   // A link inside bold stays a real link in the HTML, not escaped text.
   assert.equal(
-    renderInline('**Contact: [@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)**', source),
-    '<strong>Contact: <a href="https://t.me/dreamgirlteam" rel="noopener noreferrer">@dreamgirlteam on Telegram</a></strong>'
+    renderInline('**Contact: [@Amateurbae on Telegram](https://t.me/Amateurbae)**', source),
+    '<strong>Contact: <a href="https://t.me/Amateurbae" rel="noopener noreferrer">@Amateurbae on Telegram</a></strong>'
   );
 });
 
@@ -243,10 +243,10 @@ test('the removal contact is a real, clickable link on every page', () => {
     const html = legalContent(doc, source, 'FA');
     // Four places minimum: header, the removal section, the footer, and a second
     // mention. Anything less means a page lost its route to a removal request.
-    const anchors = (html.match(/<a href="https:\/\/t\.me\/dreamgirlteam"/g) || []).length;
+    const anchors = (html.match(/<a href="https:\/\/t\.me\/Amateurbae"/g) || []).length;
     assert.ok(anchors >= 3, `${doc.slug} has only ${anchors} clickable Telegram links`);
     // And it is never shown as raw markdown to a reader.
-    assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\[@dreamgirlteam/);
+    assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\[@Amateurbae/);
   }
 });
 
@@ -273,10 +273,10 @@ test('every prerendered page carries the Telegram button', async () => {
   ];
 
   for (const [index, html] of pages.entries()) {
-    assert.match(html, /href="https:\/\/t\.me\/instagrammake"/, `page ${index} has no Telegram link`);
+    assert.match(html, /href="https:\/\/t\.me\/Amateurbae"/, `page ${index} has no Telegram link`);
     // target="_blank" without rel is a reverse-tabnabbing hole on a page that
     // opens a third-party chat.
-    assert.match(html, /t\.me\/instagrammake" rel="noopener noreferrer"/, `page ${index} Telegram link is missing rel=noopener`);
+    assert.match(html, /t\.me\/Amateurbae" rel="noopener noreferrer"/, `page ${index} Telegram link is missing rel=noopener`);
   }
 });
 
@@ -315,8 +315,23 @@ test('the Telegram button points at the same account as Get videos', () => {
   const telegram = fs.readFileSync(path.join(ROOT, 'components', 'TelegramButton.tsx'), 'utf8');
   const profile = fs.readFileSync(path.join(ROOT, 'components', 'ProfilePage.tsx'), 'utf8');
 
-  assert.match(telegram, /https:\/\/t\.me\/instagrammake/);
-  assert.match(profile, /GET_VIDEOS_URL = 'https:\/\/t\.me\/instagrammake'/);
+  const links = fs.readFileSync(path.join(ROOT, 'services', 'telegramLinks.ts'), 'utf8');
+
+  // Asserted as "both bind the one constant", not as "both contain this string".
+  // The string version passed while three files each carried a hand-typed copy of
+  // a *different* account, which is the bug this is meant to catch.
+  assert.match(links, /TELEGRAM_CHANNEL_URL\s*=\s*'https:\/\/t\.me\/Amateurbae'/, 'the shared destination changed');
+  assert.match(telegram, /TELEGRAM_URL = TELEGRAM_CHANNEL_URL/, 'the top-right button stopped using the shared destination');
+  assert.match(profile, /GET_VIDEOS_URL = TELEGRAM_CHANNEL_URL/, 'Get videos stopped using the shared destination');
+
+  // No component may name a Telegram account of its own.
+  const strays = [];
+  for (const rel of ['components/TelegramButton.tsx', 'components/ProfilePage.tsx', 'components/App.tsx']) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const literal = src.match(/t\.me\/[A-Za-z0-9_]+/g) || [];
+    if (literal.length) strays.push(`${rel}: ${literal.join(', ')}`);
+  }
+  assert.deepEqual(strays, [], 'a Telegram account is typed outside services/telegramLinks.ts');
 });
 
 test('the fixed desktop bar cannot overlap the page content beneath it', () => {

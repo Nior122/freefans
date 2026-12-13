@@ -6,9 +6,9 @@
  * The text is rendered twice - once to HTML by scripts/lib/legal-content.mjs for
  * crawlers, once to React nodes by components/LegalPages.tsx for visitors. The
  * first version parsed in each own way, and they disagreed. `**Contact:
- * [@dreamgirlteam](https://t.me/...)**` came out of the prerender as a bold run
+ * [@Amateurbae](https://t.me/...)**` came out of the prerender as a bold run
  * containing a working link, and out of React as the literal markdown text
- * `[@dreamgirlteam](https://t.me/...)` in bold, because the bold pattern matched
+ * `[@Amateurbae](https://t.me/...)` in bold, because the bold pattern matched
  * first and nothing was parsed inside it. Visitors saw the raw markdown; crawlers
  * saw a link.
  *

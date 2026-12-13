@@ -20,6 +20,10 @@
  * harmless if absent - this markup is replaced on mount, it is not styled anew.
  */
 import { cleanCopy, escapeHtml } from './site.mjs';
+// One Telegram account for the whole site. Plain .ts, no build step: Node 22
+// strips the types when this module is loaded by the prerender script, and Vite
+// resolves it normally for the React bundle.
+import { TELEGRAM_CHANNEL_URL } from '../../services/telegramLinks.ts';
 
 const html = escapeHtml;
 
@@ -58,9 +62,12 @@ function aboutSite(siteName) {
  *
  * Plain anchor, no tracking parameter: it is a contact route, and it should not
  * collect anything about the person using it.
+ *
+ * The account comes from services/telegramLinks.ts, the same constant the React
+ * button reads. There is one username in the codebase, not five.
  */
 export function telegramButton() {
-  return `<a href="https://t.me/instagrammake" rel="noopener noreferrer" aria-label="Chat with us on Telegram" style="float:right;display:inline-block;border-radius:9999px;background:#229ED9;color:#fff;font-weight:700;padding:6px 12px;text-decoration:none">Telegram</a>`;
+  return `<a href="${TELEGRAM_CHANNEL_URL}" rel="noopener noreferrer" aria-label="Open our Telegram channel" style="float:right;display:inline-block;border-radius:9999px;background:#229ED9;color:#fff;font-weight:700;padding:6px 12px;text-decoration:none">Telegram</a>`;
 }
 
 /** Navigation that exists in the app itself, emitted as real <a> tags so the

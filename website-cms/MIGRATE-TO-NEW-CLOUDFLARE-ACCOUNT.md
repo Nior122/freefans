@@ -148,7 +148,7 @@ Pages project → **Settings → Variables and Secrets → Production**.
 | `ADMIN_PASSWORD` | Secret | Yes (unless hashing) | New strong admin password. |
 | `ADMIN_SESSION_SECRET` | Secret | Yes | 32+ random characters. |
 | `VITE_CONTACT_BOT_URL` | Text | Only if the bot moved too | e.g. `https://fansleak-contact-bot.<new-subdomain>.workers.dev` |
-| `VITE_TELEGRAM_BOT_USERNAME` | Text | If Subscribe links must point at a different bot | Bot username, no `@`. |
+| ~~`VITE_TELEGRAM_BOT_USERNAME`~~ | — | No longer used. Every Telegram link now opens the `@Amateurbae` channel, set in `services/telegramLinks.ts`. Delete the variable if it is set. | — |
 | `ADMIN_SESSION_HOURS` | Text | No | Default `8`. |
 | `SCRAPER_MAX_ITEMS` / `SCRAPER_MAX_PAGES` / `SCRAPER_USER_AGENT` | Text | No | Scraper tuning; defaults are fine. |
 

@@ -431,18 +431,17 @@ test('media locker URL resolver keeps valid links and falls back to the default'
   assert.equal(resolveMediaLockerUrl(undefined), DEFAULT_MEDIA_LOCKER_URL);
 });
 
-test('profile Subscribe and Get videos links use the same profile-specific Telegram URL', () => {
-  assert.equal(
-    profileSubscribeUrl('creator.name'),
-    'https://t.me/KasiQueenbot?start=contact_creator_dot_name',
-  );
-  assert.equal(
-    profileSubscribeUrl('future-creator', '@FansLeakBot'),
-    'https://t.me/FansLeakBot?start=contact_future-creator',
-  );
-  assert.equal(
-    profileSubscribeUrl('future-creator', '  '),
-    'https://t.me/KasiQueenbot?start=contact_future-creator',
+test('profile Subscribe and Get videos links use the same Telegram channel URL', () => {
+  // The account is a channel, so there is no bot to name and no per-profile
+  // payload Telegram would honour. Emitting `?start=` anyway would ship a link
+  // that resolves and silently drops the parameter, which looks correct and
+  // does nothing - so the assertions below pin the absence, not just the URL.
+  assert.equal(profileSubscribeUrl('creator.name'), 'https://t.me/Amateurbae');
+  assert.equal(profileSubscribeUrl('future-creator'), 'https://t.me/Amateurbae');
+  assert.equal(profileSubscribeUrl('dotted.name_with.dots'), 'https://t.me/Amateurbae');
+  assert.ok(
+    !profileSubscribeUrl('creator.name').includes('start='),
+    'a start parameter cannot be delivered to a channel',
   );
 });
 

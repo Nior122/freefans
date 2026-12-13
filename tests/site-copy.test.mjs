@@ -127,7 +127,7 @@ test('the removal contact still reaches the homepage copy', () => {
   // The homepage prose is the most-read page on the site, so the removal route
   // has to be visible there too, not only on the legal pages.
   const html = sectionContent(copy.pages.home, values, 'FA');
-  assert.match(html, /t\.me\/dreamgirlteam/, 'the homepage prose lost its removal link');
+  assert.match(html, /t\.me\/Amateurbae/, 'the homepage prose lost its removal link');
   assert.match(html, /owns no image or video/i, 'the homepage no longer states that FA owns no media');
   assert.match(html, /removed/i, 'the homepage no longer says content is removed on request');
 });
