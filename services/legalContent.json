@@ -56,32 +56,50 @@
         {
           "heading": "Something is broken",
           "blocks": [
-            { "type": "h3", "text": "An image or video will not load" },
+            {
+              "type": "h3",
+              "text": "An image or video will not load"
+            },
             {
               "type": "p",
               "text": "Most likely the host it comes from is slow or briefly down. The preview loads straight from that host, so if it is down we cannot serve it from somewhere else. Reload, then try again in a few minutes."
             },
-            { "type": "h3", "text": "A whole profile looks empty or broken" },
+            {
+              "type": "h3",
+              "text": "A whole profile looks empty or broken"
+            },
             {
               "type": "p",
               "text": "Reload with the cache cleared — Ctrl+F5, or Cmd+Shift+R on a Mac. If it is still empty, the creator's source page has probably changed. Tell us and we will look."
             },
-            { "type": "h3", "text": "A page shows plain unstyled text for a second" },
+            {
+              "type": "h3",
+              "text": "A page shows plain unstyled text for a second"
+            },
             {
               "type": "p",
               "text": "That is the page rendering before its styles finish loading. It settles on its own, and a reload usually avoids it."
             },
-            { "type": "h3", "text": "The site looks wrong on my phone" },
+            {
+              "type": "h3",
+              "text": "The site looks wrong on my phone"
+            },
             {
               "type": "p",
               "text": "The light and dark switch is in the header. If part of the page is cut off, send us the phone model and a screenshot — that is the fastest way for us to fix it."
             },
-            { "type": "h3", "text": "A profile is out of date, misnamed, or shows the wrong person" },
+            {
+              "type": "h3",
+              "text": "A profile is out of date, misnamed, or shows the wrong person"
+            },
             {
               "type": "p",
               "text": "Send us the profile link and what is wrong. Corrections are welcome."
             },
-            { "type": "h3", "text": "Search does not find a creator I know exists" },
+            {
+              "type": "h3",
+              "text": "Search does not find a creator I know exists"
+            },
             {
               "type": "p",
               "text": "Spellings of handles vary. Try the name without the @, or a single distinctive word. If she genuinely is not here, send us her page and we will consider adding it."
@@ -120,12 +138,18 @@
               "type": "p",
               "text": "**We claim no ownership of any image or video on this site.** All media belongs to its creator and its original publisher. FA is a directory: it holds links, not files."
             },
-            { "type": "h3", "text": "If content involves a minor" },
+            {
+              "type": "h3",
+              "text": "If content involves a minor"
+            },
             {
               "type": "p",
               "text": "Content showing anyone under 18 is never permitted here. If you find any, contact us immediately at the Telegram handle above **and** report it to the relevant authority in your country — for example the NCMEC CyberTipline in the United States, or your national police. We remove it on sight and cooperate fully."
             },
-            { "type": "h3", "text": "If your concern is copyright" },
+            {
+              "type": "h3",
+              "text": "If your concern is copyright"
+            },
             {
               "type": "p",
               "text": "Use the same Telegram contact. A message identifying the work, the FA link, and your authority to act is sufficient — we do not insist on a formal legal notice before taking something down. If you would rather send a formal notice, say so and we will tell you where to send it."
@@ -172,7 +196,10 @@
               "type": "p",
               "text": "You must be **at least 18 years old**, or the age of majority where you live if that is higher. This site contains adult material and links to adult content. By using it you confirm that you meet that requirement and that viewing adult material is legal where you are."
             },
-            { "type": "p", "text": "If you do not meet it, leave now." }
+            {
+              "type": "p",
+              "text": "If you do not meet it, leave now."
+            }
           ]
         },
         {
@@ -351,8 +378,8 @@
       "path": "/privacy",
       "title": "Privacy Policy",
       "metaTitle": "Privacy Policy — FA",
-      "metaDescription": "What FA collects (very little), what stays in your browser, and where third-party adverts fit in.",
-      "lede": "There is no account, no analytics and nothing sold. This page says exactly what is and is not collected.",
+      "metaDescription": "What FA collects, what stays in your browser, what Google Tag Manager records, and where third-party adverts fit in.",
+      "lede": "There is no account and nothing sold. This page says exactly what is collected, including what the analytics tag records.",
       "sections": [
         {
           "heading": "The short version",
@@ -361,7 +388,7 @@
               "type": "ul",
               "items": [
                 "**There is no account.** We do not ask visitors for an email address, name or password that we keep.",
-                "**We run no analytics and no tracking pixels of our own.** No Google Analytics, no heat maps, no session recording.",
+                "**We use Google Tag Manager to measure traffic.** It records page views and basic visit information under Google's policy. We do not run heat maps or session recording, and we do not sell anything to anyone.",
                 "**The only thing stored in your browser by us is your light or dark choice.**",
                 "**Adverts are third-party code.** If they are enabled, the ad network runs its own script and may collect data under its own policy. This page says so rather than pretending otherwise.",
                 "**We sell nothing.** No data broker gets anything from us."
@@ -372,7 +399,10 @@
         {
           "heading": "Information we do not collect",
           "blocks": [
-            { "type": "p", "text": "To be unambiguous, we do not ask for or keep:" },
+            {
+              "type": "p",
+              "text": "To be unambiguous, we do not ask for or keep:"
+            },
             {
               "type": "ul",
               "items": [
@@ -407,6 +437,27 @@
             {
               "type": "p",
               "text": "Because none of this leaves your device, we cannot read it, and there is nothing for us to delete on request."
+            }
+          ]
+        },
+        {
+          "heading": "Analytics and cookies",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "This site uses **Google Tag Manager** (container `GTM-MGLGXW5V`), which loads measurement tags configured by the site operator. In practice that means page views are recorded: which page you opened, roughly when, what site or search brought you here, and basic technical details such as your browser, device type, screen size and approximate location derived from your IP address. Google may set cookies to tell one visit from another."
+            },
+            {
+              "type": "p",
+              "text": "This is ordinary traffic measurement. It is how we find out which profiles and pages people actually use, and which parts of the site are broken. We use it for nothing else: we do not sell information, we do not build advertising profiles of our own, and we do not attempt to identify individual visitors."
+            },
+            {
+              "type": "p",
+              "text": "The data is processed by Google under [Google's Privacy Policy](https://policies.google.com/privacy) and its own retention rules. We do not control how long Google keeps it. Google provides a browser add-on to opt out of measurement across all sites at [tools.google.com/dlpage/gaoptout](https://tools.google.com/dlpage/gaoptout), and a browser's own tracking protection, an ad blocker, or blocking `googletagmanager.com` will also stop it."
+            },
+            {
+              "type": "p",
+              "text": "Separately, the adverts on this site are served by third-party networks with their own scripts and their own policies. Those are covered in the next section, and they are not the same thing as the traffic measurement described here."
             }
           ]
         },
@@ -465,6 +516,7 @@
               "type": "ul",
               "items": [
                 "**Browser settings:** until you clear them.",
+                "**Analytics data:** held by Google for as long as its own retention settings allow; we do not keep a separate copy.",
                 "**Server logs:** only as long as needed for security and operations, then discarded.",
                 "**Removal requests:** if you contact us about content, we keep the message long enough to act on it and to show that we did. We do not publish it or use it for anything else."
               ]
