@@ -48,7 +48,22 @@ function aboutSite(siteName) {
 }
 
 /**
- * Navigation that exists in the app itself, emitted as real <a> tags so the
+ * The Telegram contact link, top-right of every page.
+ *
+ * The React version is the one visitors use after the app mounts. This copy
+ * exists because the prerendered HTML is what is on screen before that - and what
+ * a crawler reads. Without it the button would appear to pop into existence on
+ * every page load, and a visitor on a slow connection would look for it and not
+ * find it.
+ *
+ * Plain anchor, no tracking parameter: it is a contact route, and it should not
+ * collect anything about the person using it.
+ */
+export function telegramButton() {
+  return `<a href="https://t.me/instagrammake" rel="noopener noreferrer" aria-label="Chat with us on Telegram" style="float:right;display:inline-block;border-radius:9999px;background:#229ED9;color:#fff;font-weight:700;padding:6px 12px;text-decoration:none">Telegram</a>`;
+}
+
+/** Navigation that exists in the app itself, emitted as real <a> tags so the
  * crawler can walk the site instead of relying on the sitemap alone.
  */
 function nav(siteName, currentPath) {
@@ -64,7 +79,7 @@ function nav(siteName, currentPath) {
         : `<a href="${item.path}">${html(item.label)}</a>`,
     )
     .join('\n        ');
-  return `<nav aria-label="Primary">\n        <a href="/">${html(siteName)}</a>\n        ${links}\n      </nav>`;
+  return `<nav aria-label="Primary">\n        <a href="/">${html(siteName)}</a>\n        ${links}\n        ${telegramButton()}\n      </nav>`;
 }
 
 /**

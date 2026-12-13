@@ -17,6 +17,7 @@
  */
 import { escapeHtml } from './site.mjs';
 import { parseInline } from './inline-markup.mjs';
+import { telegramButton } from './prerendered-content.mjs';
 
 const html = escapeHtml;
 
@@ -107,6 +108,7 @@ export function legalContent(doc, config, siteName) {
         <a href="/search/">Search</a>
         <a href="/hashtags/">Hashtags</a>
         <a href="/more/">More</a>
+        ${telegramButton()}
       </nav>
       <header>
         <h1>${html(doc.title)}</h1>

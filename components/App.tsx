@@ -10,6 +10,7 @@ import { HelpPage, TermsPage, PrivacyPage } from './LegalPages';
 import { MockDataProvider, useMockData } from '../services/mockData';
 import { AdvertSlot } from './AdvertSlot';
 import { ThemeToggle } from './ThemeToggle';
+import { TelegramButton, TelegramButtonCompact } from './TelegramButton';
 
 // Navigation Component
 const Navbar = () => {
@@ -37,6 +38,9 @@ const Navbar = () => {
           </span>
         </Link>
         <div className="flex items-center gap-1">
+          {/* In the header row rather than floating over the page: a fixed
+              button would sit on top of the advert slot and the menu button. */}
+          <TelegramButtonCompact />
           <ThemeToggle />
           <button onClick={() => setIsOpen(!isOpen)} className="p-2 text-red-500" aria-label={isOpen ? 'Close menu' : 'Open menu'}>
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -134,6 +138,26 @@ const GlobalAdverts = () => {
   return <AdvertSlot placement="global" />;
 };
 
+/**
+ * Desktop-only Telegram button, pinned to the top-right corner.
+ *
+ * Rendered as its own row in the layout rather than inside the sidebar, because
+ * the sidebar is `md:static` and does not own the right edge of the viewport.
+ * Hidden below `md` - the mobile header carries the compact version, and two
+ * buttons at once would be clutter.
+ */
+const DesktopTopBar = () => {
+  const location = useLocation();
+  if (/^\/(admin|auth)(\/|$)/.test(location.pathname)) return null;
+  return (
+    <div className="pointer-events-none fixed left-0 right-0 top-0 z-30 hidden md:block">
+      <div className="flex justify-end pr-4 pt-4 md:pl-64">
+        <TelegramButton className="pointer-events-auto" />
+      </div>
+    </div>
+  );
+};
+
 // Layout Wrapper
 const Layout = ({ children }: { children?: React.ReactNode }) => {
   return (
@@ -150,6 +174,12 @@ const Layout = ({ children }: { children?: React.ReactNode }) => {
      */
     <>
       <GlobalAdverts />
+      {/* Desktop top bar: the Telegram button, top-right, on every page.
+          `right-64` clears the 16rem sidebar so it never lands on the nav.
+          It sits below the sidebar in z-order (z-30 vs z-40) so a slide-over
+          always wins, and it is absent on /admin and /auth where a support
+          link in the operator's workspace is just noise. */}
+      <DesktopTopBar />
       <div className="flex min-h-screen bg-white dark:bg-black">
         <Navbar />
         <main className="flex-1 w-full max-w-full md:max-w-[calc(100vw-16rem)] min-h-screen overflow-x-hidden pt-16 md:pt-0">
