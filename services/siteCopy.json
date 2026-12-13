@@ -5,7 +5,7 @@
       "heading": "What FA is",
       "sections": [
         {
-          "heading": "What FA is",
+          "heading": "A directory, not a platform",
           "blocks": [
             {
               "type": "p",
@@ -88,7 +88,7 @@
       "heading": "How search on FA works",
       "sections": [
         {
-          "heading": "How search on FA works",
+          "heading": "What the search box matches",
           "blocks": [
             {
               "type": "p",
@@ -132,7 +132,7 @@
       "heading": "How the category system works",
       "sections": [
         {
-          "heading": "How the category system works",
+          "heading": "Categories group the directory",
           "blocks": [
             {
               "type": "p",

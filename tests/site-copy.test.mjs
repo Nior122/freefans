@@ -131,3 +131,41 @@ test('the removal contact still reaches the homepage copy', () => {
   assert.match(html, /owns no image or video/i, 'the homepage no longer states that FA owns no media');
   assert.match(html, /removed/i, 'the homepage no longer says content is removed on request');
 });
+
+test('no heading is repeated, and no page shows its own heading twice', () => {
+  // The first version did: the page heading and the first section heading were
+  // the same words, so /search/ read "How search on FA works" then immediately
+  // "How search on FA works" again.
+  for (const [key, page] of Object.entries(copy.pages)) {
+    const headings = [page.heading, ...page.sections.map((section) => section.heading)];
+    const seen = new Set();
+    for (const heading of headings) {
+      const normalised = heading.trim().toLowerCase();
+      assert.ok(!seen.has(normalised), `${key} repeats the heading "${heading}"`);
+      seen.add(normalised);
+    }
+  }
+});
+
+test('section headings are topically different, not near-duplicates', () => {
+  // Two headings that share all but one word read as a mistake even when they
+  // are not identical.
+  const words = (heading) =>
+    new Set(heading.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean));
+
+  for (const [key, page] of Object.entries(copy.pages)) {
+    const sections = page.sections.map((section) => section.heading);
+    for (let i = 0; i < sections.length; i += 1) {
+      for (let j = i + 1; j < sections.length; j += 1) {
+        const a = words(sections[i]);
+        const b = words(sections[j]);
+        const shared = [...a].filter((word) => b.has(word)).length;
+        const smaller = Math.min(a.size, b.size);
+        assert.ok(
+          shared / smaller < 0.6,
+          `${key}: "${sections[i]}" and "${sections[j]}" are near-duplicate headings`,
+        );
+      }
+    }
+  }
+});
