@@ -24,10 +24,44 @@ test('the Google tag is in <head>, exactly once, in the shell', () => {
   assert.equal(occurrences, 1, 'index.html loads the Google tag more than once');
 });
 
+test('the container is injected, not a literal script tag, so private routes can skip it', () => {
+  // A literal <script async src> cannot be skipped by path without a second copy
+  // of the snippet, and removing an executed <script> does not unload it. The tag
+  // is therefore created in code, guarded by the private-route flag.
+  assert.doesNotMatch(
+    shell,
+    /<script[^>]*src="https:\/\/www\.googletagmanager\.com\/gtm\.js/,
+    'the container is written as a literal script tag again - private routes can no longer be skipped',
+  );
+  assert.match(shell, /faGtm\.src = 'https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-MGLGXW5V'/, 'the container is no longer loaded from code');
+  assert.match(shell, /if \(!window\.__faPrivateRoute\)/, 'the private-route guard is missing');
+});
+
+test('private routes are detected before the container loads, and cover admin', () => {
+  const flagAt = shell.indexOf('window.__faPrivateRoute');
+  const loadAt = shell.indexOf('faGtm.src');
+  assert.ok(flagAt !== -1, 'the private-route flag is never set');
+  assert.ok(flagAt < loadAt, 'the flag must be set before the container is loaded');
+
+  // The paths that must never be measured. /admin is the important one: it is
+  // where the operator works, so every admin page view is their own, not a visitor.
+  const pattern = shell.match(/window\.__faPrivateRoute = (\/.*\/)\.test/);
+  assert.ok(pattern, 'could not find the private-route pattern');
+  const regex = new RegExp(pattern[1].slice(1, -1));
+  for (const path of ['/admin', '/admin/', '/admin/profiles', '/auth', '/auth/', '/favorites', '/favorites/']) {
+    assert.ok(regex.test(path), `${path} would still be measured`);
+  }
+  for (const path of ['/', '/search/', '/hashtags/', '/more/', '/help/', '/terms/', '/privacy/', '/profile/hannahowo/', '/administrator']) {
+    assert.ok(!regex.test(path), `${path} would be wrongly excluded from measurement`);
+  }
+});
+
 test('the tag is the snippet that was supplied, not a paraphrase', () => {
-  // The four lines that matter. Changing them changes what Google reports, so
-  // they should only change when the container does.
-  assert.match(shell, /<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-MGLGXW5V"><\/script>/);
+  // The parts that matter, and the container ID. Changing any of these changes
+  // what Google reports, so they should only change when the container does.
+  // The remote script is created in code so private routes can skip it; what
+  // must stay identical is the container ID and the initialisation.
+  assert.match(shell, /GTM-MGLGXW5V/);
   assert.match(shell, /window\.dataLayer = window\.dataLayer \|\| \[\];/);
   assert.match(shell, /window\.gtag = function gtag\(\)\{window\.dataLayer\.push\(arguments\);\}/);
   assert.match(shell, /gtag\('js', new Date\(\)\);/);
@@ -39,9 +73,9 @@ test('gtag() exists before GTM loads, so nothing can throw on it', () => {
   // Anything firing earlier, and any tag inside the container, needs the global
   // to already exist. It is declared explicitly for that reason.
   const declarationAt = shell.indexOf('window.gtag = function gtag()');
-  const remoteAt = shell.indexOf(`gtm.js?id=${GTM_ID}`);
+  const remoteAt = shell.indexOf('faGtm.src');
   assert.ok(declarationAt > -1, 'gtag() is not declared as a global');
-  assert.ok(declarationAt < remoteAt, 'gtag() must be declared before the remote script tag');
+  assert.ok(declarationAt < remoteAt, 'gtag() must be declared before the container is loaded');
 });
 
 test('the privacy policy matches what the tag actually does', () => {

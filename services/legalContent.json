@@ -449,7 +449,7 @@
             },
             {
               "type": "p",
-              "text": "This is ordinary traffic measurement. It is how we find out which profiles and pages people actually use, and which parts of the site are broken. We use it for nothing else: we do not sell information, we do not build advertising profiles of our own, and we do not attempt to identify individual visitors."
+              "text": "This is ordinary traffic measurement. It is how we find out which profiles and pages people actually use, and which parts of the site are broken. We use it for nothing else: we do not sell information, we do not build advertising profiles of our own, and we do not attempt to identify individual visitors. The measurement is not loaded on the site's own private pages (the admin area, sign-in and favourites), which only the operator can reach, so activity there is not recorded."
             },
             {
               "type": "p",
