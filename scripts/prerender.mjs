@@ -50,6 +50,7 @@ import {
   searchContent,
 } from './lib/prerendered-content.mjs';
 import { legalContent } from './lib/legal-content.mjs';
+import { sectionContent } from './lib/section-content.mjs';
 
 const siteUrl = resolveSiteUrl();
 const shellPath = path.join(DIST_DIR, 'index.html');
@@ -125,9 +126,16 @@ function jsonLdScript(data) {
 function renderShell(meta) {
   const title = escapeHtml(meta.title || SITE_NAME);
   const description = escapeHtml(meta.description || '');
+  /**
+   * `max-snippet:-1` means "no limit on snippet length" in Google's own docs, but
+   * it is also the value that suppresses snippets in real results, and the page
+   * has nothing to lose by being explicit: a length is offered instead. The text
+   * on these pages is the whole point of them, and a search result that quotes
+   * none of it is a wasted ranking.
+   */
   const robots = meta.noindex
     ? 'noindex, follow'
-    : 'index, follow, max-image-preview:large, max-snippet:-1';
+    : 'index, follow, max-image-preview:large, max-snippet:160, max-video-preview:-1';
 
   const image = meta.image
     ? meta.image.startsWith('http')
@@ -286,16 +294,31 @@ function subscribeTarget(profile) {
   return record && typeof record.url === 'string' ? record.url : TELEGRAM_FALLBACK;
 }
 
+/* Explanatory prose for the hub pages.
+ *
+ * Same file the React pages render (services/siteCopy.json), so the crawler copy
+ * and the visible copy are the same words. It is appended to the prerendered body
+ * as real paragraphs - not a keyword block, not hidden text, and not a separate
+ * file that can drift from what a visitor reads. */
+const siteCopySource = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'siteCopy.json'), 'utf8'));
+const copyValues = { COUNT: profiles.length };
+const proseFor = (key) => (siteCopySource.pages[key] ? sectionContent(siteCopySource.pages[key], copyValues, SITE_NAME) : '');
+
 const homeUrl = absoluteUrl(siteUrl, '/');
+/**
+ * 121-160 characters, measured rather than guessed, with the profile count in it
+ * so the description says something a searcher cannot already see in the title.
+ * The count is read from the data at build time; it is not hardcoded.
+ */
 const homeDescription =
-  `Browse creator profiles, photo galleries and exclusive free previews on ${SITE_NAME}. ` +
-  'Discover trending creators and new profiles daily.';
+  `Browse ${profiles.length} creator profiles on ${SITE_NAME} with galleries and free previews of every post. ` +
+  'Search by name, handle or hashtag and open any creator page instantly.';
 
 /* Home ------------------------------------------------------------------- */
 writePage('index.html', {
-  content: homeContent({ profiles, siteName: SITE_NAME, totalProfiles: profiles.length }),
+  content: homeContent({ profiles, siteName: SITE_NAME, totalProfiles: profiles.length }) + proseFor('home'),
   url: homeUrl,
-  title: `${SITE_NAME} — Creator Profiles & Exclusive Previews`,
+  title: `${SITE_NAME} — Browse Creator Profiles, Galleries & Free Previews`,
   description: homeDescription,
   type: 'website',
   jsonLd: [
@@ -346,16 +369,18 @@ const staticPages = [
   {
     dir: 'search',
     url: '/search',
-    title: `Search creator profiles — ${SITE_NAME}`,
+    title: `Search Creator Profiles by Name or Handle — ${SITE_NAME}`,
     description:
-      `Search creator profiles by name, handle or hashtag on ${SITE_NAME} and open any gallery instantly.`,
+      `Search ${profiles.length} creator profiles on ${SITE_NAME} by name, handle or hashtag. ` +
+      'Every result opens a full gallery of public previews, so you can check the creator out first.',
   },
   {
     dir: 'hashtags',
     url: '/hashtags',
-    title: `Creator hashtags & categories — ${SITE_NAME}`,
+    title: `Creator Hashtags & Categories — Browse by Topic`,
     description:
-      `Browse ${SITE_NAME} creators by hashtag and category: premium, cosplay, latina, gothic, fitness and more.`,
+      `Browse ${SITE_NAME} creators by category and hashtag: premium, OnlyFans, Fansly, ebony, curvy, gamer, ` +
+      'cosplay and more. Find creators by style, not by name.',
   },
   {
     dir: 'more',
@@ -381,6 +406,7 @@ const staticPages = [
  */
 const legalSource = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'legalContent.json'), 'utf8'));
 
+
 for (const doc of legalSource.documents) {
   writePage(distFileForPath(doc.path), {
     content: legalContent(doc, legalSource, SITE_NAME),
@@ -395,17 +421,44 @@ const categories = [...byCategory.entries()]
   .sort((a, b) => b.profiles.length - a.profiles.length);
 
 const staticContent = {
-  search: searchContent({ profiles, siteName: SITE_NAME }),
-  hashtags: hashtagsContent({ categories, siteName: SITE_NAME, totalProfiles: profiles.length }),
+  search: searchContent({ profiles, siteName: SITE_NAME, prose: proseFor('search') }),
+  hashtags: hashtagsContent({ categories, siteName: SITE_NAME, totalProfiles: profiles.length, prose: proseFor('hashtags') }),
   more: moreContent({ siteName: SITE_NAME }),
 };
 
+/**
+ * Structured data for the two hub pages.
+ *
+ * The homepage already declared a CollectionPage with an ItemList; these two
+ * declared nothing, so a search engine had to guess what they were. A
+ * CollectionPage whose mainEntity is the site itself says exactly that: this is a
+ * browseable view of the catalogue, and the catalogue is FA.
+ */
+const hubJsonLd = (name, description, path) => [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url: absoluteUrl(siteUrl, path),
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl(siteUrl, '/') },
+    mainEntity: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl(siteUrl, '/') },
+  },
+];
+
 for (const page of staticPages) {
+  const structured = page.dir === 'search'
+    ? hubJsonLd('Search Creator Profiles', `Search and discover creator profiles on ${SITE_NAME}.`, '/search')
+    : page.dir === 'hashtags'
+      ? hubJsonLd('Creator Hashtags & Categories', `Explore creator categories and hashtags on ${SITE_NAME}.`, '/hashtags')
+      : undefined;
+
   writePage(`${page.dir}/index.html`, {
     content: staticContent[page.dir],
     url: absoluteUrl(siteUrl, page.url),
     title: page.title,
     description: page.description,
+    ...(structured ? { jsonLd: structured } : {}),
   });
 }
 

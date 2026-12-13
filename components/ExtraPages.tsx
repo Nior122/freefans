@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Hash, ChevronRight, Settings, HelpCircle, FileText, Shield, ArrowRight } from 'lucide-react';
 import { useMockData } from '../services/mockData';
+import { ContentSections } from './ContentSections';
 import { Profile } from '../types';
 
 const SimpleProfileCard: React.FC<{ profile: Profile }> = ({ profile }) => (
@@ -61,6 +62,10 @@ export const SearchPage = () => {
           </div>
         )}
       </div>
+
+      {/* Shown under the results, and only when no query is active: once someone
+          is typing they want results, not an explanation of how search works. */}
+      {!query && <ContentSections page="search" profileCount={profiles.length} />}
     </div>
   );
 };
@@ -102,6 +107,9 @@ export const HashtagsPage = () => {
           </Link>
         ))}
       </div>
+
+      {/* What the categories mean, below the list so the topic links stay first. */}
+      <ContentSections page="hashtags" profileCount={profiles.length} />
     </div>
   );
 };
