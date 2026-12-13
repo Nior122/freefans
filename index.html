@@ -14,6 +14,10 @@
          says, and what stops gtm.js from creating dataLayer itself and losing the
          array we already pushed to.
 
+         The remote script is now injected rather than written as a literal tag, so
+         it can be skipped on /admin, /auth and /favorites - see the comment on
+         __faPrivateRoute. On public pages the result is identical.
+
          scripts/prerender.mjs copies the shell into all 139 prerendered pages and
          rewrites only title/description/canonical/social tags, so this appears
          exactly once per page - never duplicated. scripts/check-seo.mjs and
@@ -29,8 +33,41 @@
          Idempotent: it only creates the function if it is not already there. */
       if (typeof window.gtag !== 'function') window.gtag = function gtag(){window.dataLayer.push(arguments);};
       gtag('js', new Date());
+
+      /**
+       * Never load Tag Manager on the owner's own pages.
+       *
+       * /admin is how the site is operated, and a session there is the operator
+       * working, not a visitor. Counting it pollutes every report with one
+       * person's activity - and on a site this small, one person is a visible
+       * share of the total.
+       *
+       * The tag is not loaded at all on those paths, rather than loaded and then
+       * told to ignore them. A filter downstream leaves the request in Google's
+       * logs and in Google's own reports before it is applied; not loading it
+       * means there is nothing to filter. It also means no cookies are set.
+       *
+       * /auth and /favorites are matched too: both require being signed in, so
+       * the only person who can reach them is the operator.
+       *
+       * This runs before the remote script tag below, and sets a flag that script
+       * tag reads. The script tag is deliberately NOT given an id for another
+       * script to find and delete: removing a <script> that has already executed
+       * does not unload it.
+       */
+      window.__faPrivateRoute = /^\/(admin|auth|favorites)(\/|$)/.test(window.location.pathname);
     </script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGLGXW5V"></script>
+    <script>
+      /* Written as a data-attribute check rather than an if around the tag, because
+         this file is the shell that scripts/prerender.mjs copies into every page
+         and both scripts must stay byte-identical everywhere. */
+      if (!window.__faPrivateRoute) {
+        var faGtm = document.createElement('script');
+        faGtm.async = true;
+        faGtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MGLGXW5V';
+        document.head.appendChild(faGtm);
+      }
+    </script>
     <meta charset="UTF-8" />
     <!-- Google Search Console verification - do not remove -->
     <meta name="google-site-verification" content="W8NUKGvl4cHSmctRzfmeO4Gw1zYinIrgFafJi_mMNa0" />

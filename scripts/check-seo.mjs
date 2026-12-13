@@ -282,10 +282,16 @@ if (!sitemap) {
     const file = path.join(DIST_DIR, relative);
     if (!fs.existsSync(file)) continue;
     const document = fs.readFileSync(file, 'utf8');
+    // The tag is injected from the shell rather than written as a literal <script
+    // src>, so it can be skipped on private routes. Its loader URL still has to
+    // appear exactly once - a second copy doubles every count.
+    //
+    // Counting the loader URL, not the bare container ID: the privacy policy
+    // names GTM-MGLGXW5V in its own text, and that mention is not a second tag.
     const count = (document.match(new RegExp(`googletagmanager\\.com/gtm\\.js\\?id=${gtmId}`, 'g')) || []).length;
     if (count !== 1) {
       failures.push(
-        `analytics: ${relative} loads the Google tag ${count} time(s); expected exactly 1. ` +
+        `analytics: ${relative} references the Google tag container ${count} time(s); expected exactly 1. ` +
           'Two copies double-count every visit.'
       );
     }
