@@ -318,3 +318,21 @@ test('the Telegram button points at the same account as Get videos', () => {
   assert.match(telegram, /https:\/\/t\.me\/instagrammake/);
   assert.match(profile, /GET_VIDEOS_URL = 'https:\/\/t\.me\/instagrammake'/);
 });
+
+test('the fixed desktop bar cannot overlap the page content beneath it', () => {
+  // The bar is out of the layout flow, so something has to reserve its height or
+  // it lands on the first row of text on a narrow desktop window. This happened
+  // once already during review: the bar was added without the matching padding.
+  const app = fs.readFileSync(path.join(ROOT, 'components', 'App.tsx'), 'utf8');
+
+  const bar = app.slice(app.indexOf('const DesktopTopBar'), app.indexOf('// Layout Wrapper'));
+  assert.match(bar, /fixed/, 'the desktop bar is no longer fixed - if this changed, remove the padding rule too');
+
+  // The main column must gain top padding exactly when the bar renders.
+  assert.match(
+    app,
+    /hasTopBar \? 'md:pt-14' : 'md:pt-0'/,
+    'the main column does not reserve space for the fixed bar, so it can overlap content',
+  );
+  assert.match(app, /const hasTopBar = !\/\^\\\/\(admin\|auth\)/, 'the reserved space is not conditional on the bar rendering');
+});

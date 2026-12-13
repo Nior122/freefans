@@ -160,6 +160,14 @@ const DesktopTopBar = () => {
 
 // Layout Wrapper
 const Layout = ({ children }: { children?: React.ReactNode }) => {
+  const location = useLocation();
+  /**
+   * The desktop Telegram bar is fixed, so it is out of the flow and the page
+   * below it does not know it is there. Reserving the height here is what stops
+   * it overlapping the top of the content on a narrow desktop window, where the
+   * main column fills the available width. Only applied where the bar renders.
+   */
+  const hasTopBar = !/^\/(admin|auth)(\/|$)/.test(location.pathname);
   return (
     /**
      * Global adverts render *outside* the flex row.
@@ -182,7 +190,7 @@ const Layout = ({ children }: { children?: React.ReactNode }) => {
       <DesktopTopBar />
       <div className="flex min-h-screen bg-white dark:bg-black">
         <Navbar />
-        <main className="flex-1 w-full max-w-full md:max-w-[calc(100vw-16rem)] min-h-screen overflow-x-hidden pt-16 md:pt-0">
+        <main className={`flex-1 w-full max-w-full md:max-w-[calc(100vw-16rem)] min-h-screen overflow-x-hidden pt-16 ${hasTopBar ? 'md:pt-14' : 'md:pt-0'}`}>
           {children}
         </main>
       </div>
