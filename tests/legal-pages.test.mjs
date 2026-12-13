@@ -249,3 +249,90 @@ test('the removal contact is a real, clickable link on every page', () => {
     assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\[@dreamgirlteam/);
   }
 });
+
+/**
+ * The Telegram button.
+ *
+ * It is one link, but the ways it can go wrong are specific: pointing at the
+ * wrong account, covering a page control, or existing only after React mounts so
+ * a visitor on a slow connection never sees it.
+ */
+test('every prerendered page carries the Telegram button', async () => {
+  const { legalContent } = await import('../scripts/lib/legal-content.mjs');
+  const { homeContent, profileContent, searchContent, hashtagsContent, moreContent, notFoundContent } =
+    await import('../scripts/lib/prerendered-content.mjs');
+
+  const source = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'legalContent.json'), 'utf8'));
+  const pages = [
+    legalContent(source.documents[0], source, 'FA'),
+    homeContent({ profiles: [], siteName: 'FA', totalProfiles: 0 }),
+    searchContent({ profiles: [], siteName: 'FA' }),
+    hashtagsContent({ categories: [], siteName: 'FA', totalProfiles: 0 }),
+    moreContent({ siteName: 'FA' }),
+    notFoundContent({ siteName: 'FA' }),
+  ];
+
+  for (const [index, html] of pages.entries()) {
+    assert.match(html, /href="https:\/\/t\.me\/instagrammake"/, `page ${index} has no Telegram link`);
+    // target="_blank" without rel is a reverse-tabnabbing hole on a page that
+    // opens a third-party chat.
+    assert.match(html, /t\.me\/instagrammake" rel="noopener noreferrer"/, `page ${index} Telegram link is missing rel=noopener`);
+  }
+});
+
+test('the Telegram button is not positioned over page controls', () => {
+  const component = fs.readFileSync(path.join(ROOT, 'components', 'TelegramButton.tsx'), 'utf8');
+  const app = fs.readFileSync(path.join(ROOT, 'components', 'App.tsx'), 'utf8');
+
+  // The button component itself must not be a floating overlay in a corner: a
+  // viewport-anchored button covers whatever is beneath it, and beneath it here
+  // are the advert slot and the mobile menu button.
+  // Matched on class attributes only: the file's own comment explains why it is
+  // NOT fixed, and a naive /fixed/ match hits that prose instead of the code.
+  const classNames = component.match(/className=[{"`][^}"`]*[}"`]/g) || [];
+  const offending = classNames.filter((value) => /\b(fixed|absolute)\b/.test(value));
+  assert.deepEqual(offending, [], `the button pins itself to the viewport: ${offending.join(' | ')}`);
+
+  // On mobile it must live inside the header row, before the menu button, so it
+  // cannot be the thing that hides the only way to open the nav.
+  const mobileHeader = app.slice(app.indexOf('{/* Mobile Header */}'), app.indexOf('{/* Sidebar / Drawer */}'));
+  assert.match(mobileHeader, /<TelegramButtonCompact \/>/, 'the mobile header does not contain the Telegram button');
+  assert.ok(
+    mobileHeader.indexOf('<TelegramButtonCompact />') < mobileHeader.indexOf('Open menu'),
+    'the Telegram button is placed after the menu button',
+  );
+
+  // The desktop bar is desktop-only; the mobile header already has its own.
+  const desktopBar = app.slice(app.indexOf('const DesktopTopBar'), app.indexOf('// Layout Wrapper'));
+  assert.match(desktopBar, /hidden md:block/, 'the desktop button is not hidden below md');
+  assert.match(desktopBar, /pointer-events-none/, 'the desktop bar would swallow clicks across the whole top edge');
+  assert.match(desktopBar, /pointer-events-auto/, 'the desktop button itself is not clickable');
+});
+
+test('the Telegram button points at the same account as Get videos', () => {
+  // Two contact routes to two different accounts is how a visitor ends up
+  // messaging someone who cannot help them.
+  const telegram = fs.readFileSync(path.join(ROOT, 'components', 'TelegramButton.tsx'), 'utf8');
+  const profile = fs.readFileSync(path.join(ROOT, 'components', 'ProfilePage.tsx'), 'utf8');
+
+  assert.match(telegram, /https:\/\/t\.me\/instagrammake/);
+  assert.match(profile, /GET_VIDEOS_URL = 'https:\/\/t\.me\/instagrammake'/);
+});
+
+test('the fixed desktop bar cannot overlap the page content beneath it', () => {
+  // The bar is out of the layout flow, so something has to reserve its height or
+  // it lands on the first row of text on a narrow desktop window. This happened
+  // once already during review: the bar was added without the matching padding.
+  const app = fs.readFileSync(path.join(ROOT, 'components', 'App.tsx'), 'utf8');
+
+  const bar = app.slice(app.indexOf('const DesktopTopBar'), app.indexOf('// Layout Wrapper'));
+  assert.match(bar, /fixed/, 'the desktop bar is no longer fixed - if this changed, remove the padding rule too');
+
+  // The main column must gain top padding exactly when the bar renders.
+  assert.match(
+    app,
+    /hasTopBar \? 'md:pt-14' : 'md:pt-0'/,
+    'the main column does not reserve space for the fixed bar, so it can overlap content',
+  );
+  assert.match(app, /const hasTopBar = !\/\^\\\/\(admin\|auth\)/, 'the reserved space is not conditional on the bar rendering');
+});
