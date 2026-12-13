@@ -39,8 +39,8 @@ export function TelegramButtonCompact({ className = '' }: { className?: string }
       href={TELEGRAM_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on Telegram"
-      title="Chat with us on Telegram"
+      aria-label="Open our Telegram channel"
+      title="Open our Telegram channel"
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#229ED9] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#1c8abf] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] focus-visible:ring-offset-2 ${className}`}
     >
       <Send size={16} aria-hidden="true" />
@@ -62,7 +62,7 @@ export function TelegramButton({ className = '' }: { className?: string }) {
       href={TELEGRAM_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on Telegram (opens in a new tab)"
+      aria-label="Open our Telegram channel (opens in a new tab)"
       className={`inline-flex items-center gap-2 rounded-full bg-[#229ED9] px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#1c8abf] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] focus-visible:ring-offset-2 dark:ring-offset-black ${className}`}
     >
       <Send size={16} aria-hidden="true" />
