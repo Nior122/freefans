@@ -175,9 +175,10 @@ test('the crawler copy and the visitor copy contain the same words', () => {
       .replace(/&#39;/g, "'")
       .replace(/&amp;/g, '&')
       .replace(/\s+/g, ' ')
-      // Stripping tags leaves a space before punctuation ("old , or"). That is an
-      // artefact of this comparison, not of the page.
-      .replace(/\s+([,.!?;:])/g, '$1')
+      // Stripping tags leaves a space before punctuation and before closing
+      // brackets ("old , or", "GTM-XXX )"). That is an artefact of this
+      // comparison, not of the page.
+      .replace(/\s+([,.!?;:)\]])/g, '$1')
       .trim();
 
     // Visible text of the React page: the same token list flattened.

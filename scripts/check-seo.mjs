@@ -268,6 +268,37 @@ if (!sitemap) {
    * source, so a prerender that silently skipped one fails the build.
    */
   /**
+   * Google Tag Manager: exactly one tag per page, inside <head>.
+   *
+   * Google's own instruction is not to add more than one, and a second copy
+   * double-counts every visit - which produces traffic numbers that are wrong in
+   * the direction of looking better. Two ways that could happen here: someone
+   * pastes the snippet into a prerendered page, or the shell ends up with it
+   * twice after a bad merge. Both are caught by counting.
+   */
+  const gtmId = 'GTM-MGLGXW5V';
+  const pagesToCheck = ['index.html', 'search/index.html', 'hashtags/index.html', 'help/index.html', 'terms/index.html', 'privacy/index.html'];
+  for (const relative of pagesToCheck) {
+    const file = path.join(DIST_DIR, relative);
+    if (!fs.existsSync(file)) continue;
+    const document = fs.readFileSync(file, 'utf8');
+    const count = (document.match(new RegExp(`googletagmanager\\.com/gtm\\.js\\?id=${gtmId}`, 'g')) || []).length;
+    if (count !== 1) {
+      failures.push(
+        `analytics: ${relative} loads the Google tag ${count} time(s); expected exactly 1. ` +
+          'Two copies double-count every visit.'
+      );
+    }
+    // It has to be in <head>, and before the body: Tag Manager is supposed to
+    // see the whole page load, not the tail of it.
+    const headEnd = document.indexOf('</head>');
+    const tagAt = document.indexOf(`gtm.js?id=${gtmId}`);
+    if (tagAt !== -1 && (headEnd === -1 || tagAt > headEnd)) {
+      failures.push(`analytics: ${relative} loads the Google tag outside <head>.`);
+    }
+  }
+
+  /**
    * Hub pages need prose, and it has to be in the source HTML rather than only
    * after the app boots. Counted from the emitted file: a prerender that stops
    * including the copy fails here rather than silently going thin.

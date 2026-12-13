@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <!-- Google Tag Manager (container GTM-MGLGXW5V).
+         Deliberately the first thing in <head>: Tag Manager should see every page
+         view, and a tag configured inside the container should not miss the app
+         booting.
+
+         Order matters and is not the order the snippet was pasted in. The pasted
+         version put the remote <script async> first, then the dataLayer block.
+         An async script can execute as soon as it is fetched, so that order races:
+         gtm.js may run while window.gtag does not exist yet. The initialisation
+         must come first - which is also what Google's own installation guidance
+         says, and what stops gtm.js from creating dataLayer itself and losing the
+         array we already pushed to.
+
+         scripts/prerender.mjs copies the shell into all 139 prerendered pages and
+         rewrites only title/description/canonical/social tags, so this appears
+         exactly once per page - never duplicated. scripts/check-seo.mjs and
+         tests/google-tag.test.mjs verify that, because Google asks for one tag per
+         page and two would double-count every visit.
+
+         Privacy Policy: services/legalContent.json -> Privacy Policy ->
+         "Analytics and cookies". Changing what runs here means updating that page. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      /* Declared before the remote script loads, so a tag inside the container can
+         call gtag() at any moment and nothing throws on an undefined function.
+         Idempotent: it only creates the function if it is not already there. */
+      if (typeof window.gtag !== 'function') window.gtag = function gtag(){window.dataLayer.push(arguments);};
+      gtag('js', new Date());
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGLGXW5V"></script>
     <meta charset="UTF-8" />
     <!-- Google Search Console verification - do not remove -->
     <meta name="google-site-verification" content="W8NUKGvl4cHSmctRzfmeO4Gw1zYinIrgFafJi_mMNa0" />
