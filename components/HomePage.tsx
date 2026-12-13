@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMockData } from '../services/mockData';
+import { ContentSections } from './ContentSections';
 import { Profile } from '../types';
 import { AdvertSlot } from './AdvertSlot';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
@@ -222,6 +223,13 @@ export const HomePage = ({ showFavoritesOnly }: { showFavoritesOnly?: boolean })
             </button>
           </div>
         )}
+
+        {/* Explanatory copy, below everything else on purpose: the cards stay
+            the first thing a visitor sees, and a crawler still gets a real
+            description of the site instead of a bare list of names.
+            Not shown on the favourites view - that page is a personal shortlist,
+            and the directory description is the wrong thing to put under it. */}
+        {!showFavoritesOnly && <ContentSections page="home" profileCount={profiles.length} />}
       </div>
     </div>
   );

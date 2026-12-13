@@ -267,6 +267,43 @@ if (!sitemap) {
    * find the removal route. Checked from the actual emitted files, not from the
    * source, so a prerender that silently skipped one fails the build.
    */
+  /**
+   * Hub pages need prose, and it has to be in the source HTML rather than only
+   * after the app boots. Counted from the emitted file: a prerender that stops
+   * including the copy fails here rather than silently going thin.
+   *
+   * The floors are deliberately below the copy's actual length (832/352/334
+   * words) so a reasonable edit does not break the build, while the failure it
+   * guards against - text vanishing entirely - is still caught.
+   */
+  const hubFloors = { 'index.html': 500, 'search/index.html': 250, 'hashtags/index.html': 250 };
+  for (const [relative, floor] of Object.entries(hubFloors)) {
+    const file = path.join(DIST_DIR, relative);
+    if (!fs.existsSync(file)) continue; // a missing file is reported by the page checks above
+    const document = fs.readFileSync(file, 'utf8');
+    const body = document.split('<body')[1] || '';
+    const visible = body
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z#0-9]+;/gi, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+    if (visible.length < floor) {
+      failures.push(
+        `hub copy: ${relative} has ${visible.length} words of crawlable text, expected at least ${floor}. ` +
+          'The explanatory copy is missing from the prerendered page.'
+      );
+    }
+    // A snippet limit of -1 suppresses the snippet that this text exists to earn.
+    if (/max-snippet:-1/.test(document)) {
+      failures.push(
+        `hub copy: ${relative} still sets max-snippet:-1, which suppresses the text snippet ` +
+          'the page copy was written for.'
+      );
+    }
+  }
+
   const requiredPages = ['help/index.html', 'terms/index.html', 'privacy/index.html'];
   const missingLegal = requiredPages.filter((relative) => !fs.existsSync(path.join(DIST_DIR, relative)));
   if (missingLegal.length) {

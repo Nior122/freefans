@@ -227,7 +227,7 @@ export function profileContent({ profile, siteName, subscribeUrl, subscribeIsCre
 
 /* Static pages ----------------------------------------------------------- */
 
-export function searchContent({ profiles, siteName }) {
+export function searchContent({ profiles, siteName, prose = '' }) {
   return `<div class="max-w-[600px] mx-auto px-4 py-6">
       ${nav(siteName, '/search/')}
       <header>
@@ -236,10 +236,11 @@ export function searchContent({ profiles, siteName }) {
       </header>
       ${browseList(profiles.slice(0, 40), siteName, 'Creators you can search for', 'A sample of the directory. Use the search box to filter the full list by name or handle.')}
       ${aboutSite(siteName)}
+      ${prose}
     </div>`;
 }
 
-export function hashtagsContent({ categories, siteName, totalProfiles }) {
+export function hashtagsContent({ categories, siteName, totalProfiles, prose = '' }) {
   const groups = categories
     .map(({ category, profiles }) => {
       const links = profiles
@@ -258,6 +259,7 @@ export function hashtagsContent({ categories, siteName, totalProfiles }) {
       </header>
       ${groups}
       ${aboutSite(siteName)}
+      ${prose}
     </div>`;
 }
 

@@ -1,0 +1,176 @@
+{
+  "_comment": "Prose for the three hub pages. Rendered twice from this one file: visibly by React (components/ContentSections.tsx) and into the prerendered HTML by scripts/lib/section-content.mjs. Edit here, not in either renderer. {{COUNT}} is replaced with the real profile count at render time, so the copy never claims a number the site does not have.",
+  "pages": {
+    "home": {
+      "heading": "What FA is",
+      "sections": [
+        {
+          "heading": "A directory, not a platform",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FA is a free, browsable directory of {{COUNT}} creator profiles. Each entry collects what a creator has made public — her name, handle, category, bio, and a gallery of preview images from her posts — and puts it on one page so you can find out who she is before you decide to subscribe anywhere. Think of it as an index rather than a platform: we do not host the photos or videos, we do not sell subscriptions, and we are not affiliated with any creator or platform we link to."
+            },
+            {
+              "type": "p",
+              "text": "That distinction matters for how you use the site. When you open a profile you get the previews that are already visible on a creator's public pages, organised into pages of twenty items, with a count at the top so you know how much there is. If a creator catches your eye, her profile links onward to her own page, where the actual subscription lives. FA is the map, not the destination."
+            }
+          ]
+        },
+        {
+          "heading": "How galleries and previews work",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Every profile sets out its media as a gallery: thumbnail previews in a grid, newest first, twenty per page. The heading tells you how many items that creator has and which page you are on, so a profile with ninety-seven posts reads as page one of five rather than a single endless scroll. Clicking a preview opens it larger without leaving the page."
+            },
+            {
+              "type": "p",
+              "text": "Preview images load straight from the service that hosts them, which keeps the site free and fast, and also explains the occasional broken tile: if the host is briefly down, we cannot serve that image from anywhere else. Reloading in a few minutes usually fixes it. Videos work the same way, played from the host rather than re-uploaded."
+            },
+            {
+              "type": "p",
+              "text": "Full-resolution media and videos behind a lock are handled by an external locker page owned by a third party. The unlock button takes you to that page — it is not part of FA, and we cannot unlock, reset, or troubleshoot it for you. FA itself never asks for a card number or a password."
+            }
+          ]
+        },
+        {
+          "heading": "Ways to browse the directory",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "There are three routes into the catalogue, and they suit different questions. If you already know who you are looking for, use search: it matches a creator's name, her handle, or a phrase in her bio, so a half-remembered handle still tends to find her. If you know the style you want but not the name, browse the categories instead — the directory is grouped into topics such as premium, OnlyFans, Fansly, ebony, curvy, gamer, cosplay, alternative and lifestyle, each listing the creators that belong to it. If you would rather see what is new, the homepage lists the most recently updated profiles first, which is where newly added creators surface."
+            },
+            {
+              "type": "p",
+              "text": "You can also keep a shortlist. Tapping the heart on a profile adds it to your favourites for that visit, which is handy when you are comparing a few creators side by side. Favourites are remembered in your browser only: they are not an account, nothing is sent to a server, and they will not follow you to another device."
+            }
+          ]
+        },
+        {
+          "heading": "What you will and will not find here",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Profiles on FA are assembled from what is publicly visible about a creator. That means the directory can be useful, but it is never authoritative: a bio may be out of date, a category is often a judgement call, and a creator may have changed her handle since a page was built. Treat a profile as a starting point and check the creator's own page for anything you would act on."
+            },
+            {
+              "type": "p",
+              "text": "What you will not find here is anything that is not already public, or any attempt to bypass a creator's own paywall. Preview images are exactly that — previews. If you want the full catalogue a creator offers, that is what her own page is for."
+            }
+          ]
+        },
+        {
+          "heading": "Adults only, and free to use",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FA is an adult site and is intended for adults. By using it you confirm that you are at least eighteen, or the age of majority where you live if that is higher, and that viewing adult material is legal where you are."
+            },
+            {
+              "type": "p",
+              "text": "Using the directory costs nothing. There is no account to create and no paywall on this site. The site carries advertising to cover its costs, clearly separated from the directory itself, and some profiles contain affiliate links to creator pages. Neither affects what you can browse: every profile, gallery and preview is available without paying anything."
+            }
+          ]
+        },
+        {
+          "heading": "Corrections and content removal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FA owns no image or video on this site. All media belongs to the creator who made it and the service that publishes it, and we claim no rights over any of it. If you are a creator or a rights holder and you want a profile, image, video or link removed, ask and it will be removed — no lawyer, no form, no argument required. Message **[@dreamgirlteam on Telegram](https://t.me/dreamgirlteam)** with the FA link and confirmation that the content is yours, and it will be taken down. The same contact handles corrections to a profile that is misnamed, out of date, or showing the wrong person."
+            }
+          ]
+        }
+      ]
+    },
+    "search": {
+      "heading": "How search on FA works",
+      "sections": [
+        {
+          "heading": "What the search box matches",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The search box matches what a creator is called. It looks at three things on every profile: her display name, her handle, and the text of her bio. Results update as you type, so there is nothing to submit and no separate results page to wait for."
+            },
+            {
+              "type": "p",
+              "text": "That covers more than exact handles. If you remember a creator as a name but not an @, type the name. If you remember part of a handle, type the part you are sure of. If you only remember how she described herself — a phrase from a bio, a niche, a pet name she uses — the bio match will often find her. Handles are the least reliable thing to search on your own, because spellings vary: underscores, dots, doubled letters, and numbers at the end all get mistyped or misremembered."
+            }
+          ]
+        },
+        {
+          "heading": "When search does not find someone",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Use the shortest distinctive fragment you are confident about. Searching one unusual word from a bio beats searching a guessed handle, and a single distinctive syllable often beats the full name, since one wrong letter breaks an exact match. Drop the @ and search without it."
+            },
+            {
+              "type": "p",
+              "text": "If a creator genuinely is not in the directory, searching will not invent her. The site lists {{COUNT}} profiles, and new ones are added over time. You can send a link to her page through the contact channel and it will be considered. Searching returns profiles, not posts: to see what a creator has actually posted, open her profile, where the gallery is."
+            }
+          ]
+        },
+        {
+          "heading": "Finding creators by topic instead",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Search only helps when you know something about the person. When you know the kind of content you want but not the name, categories are the better tool: they group creators by topic — premium, OnlyFans, Fansly, ebony, curvy, gamer, cosplay, alternative, lifestyle and more — and each group lists everyone in it. That route is browsable rather than query-driven, which suits the case where you are exploring rather than looking for one specific person."
+            },
+            {
+              "type": "p",
+              "text": "The two work well together. Browse a category to narrow the field, note a few names that look promising, then search each one to jump straight to their profile."
+            }
+          ]
+        }
+      ]
+    },
+    "hashtags": {
+      "heading": "How the category system works",
+      "sections": [
+        {
+          "heading": "Categories group the directory",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Every profile in the directory carries a category, and this page groups the catalogue by those categories. It exists for the case where you know the style of content you are in the mood for but not the name of anyone who makes it. Rather than scrolling a flat list of {{COUNT}} profiles, you pick a topic and see only the creators filed under it."
+            },
+            {
+              "type": "p",
+              "text": "Categories fall into two rough kinds. Some describe the platform a creator is best known on — OnlyFans and Fansly — and some describe the creator or the style of her work, such as premium, ebony, curvy, gamer, cosplay, alternative, cute or lifestyle. A few mark editorial groupings like featured or trending. Each group lists the creators inside it as links, so one click takes you from a topic to a profile."
+            }
+          ]
+        },
+        {
+          "heading": "Why some creators appear in more than one place",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A creator can reasonably belong to more than one grouping — someone might be a cosplay creator who is also known on Fansly — and where that is true she is listed in each. Categories are a way of finding things, not a strict taxonomy, and a single label rarely captures a whole catalogue."
+            },
+            {
+              "type": "p",
+              "text": "They are also a judgement call. A category reflects how a creator presents herself publicly, and reasonable people would file the same person differently. If a grouping looks wrong for a creator, that is worth telling us about; corrections are welcome."
+            }
+          ]
+        },
+        {
+          "heading": "Categories, hashtags, and which to use",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Think of categories as shelves and hashtags as labels on individual posts. The shelf is broad and stable, which makes it the right starting point when you are exploring. The labels on a post are narrower and can be more specific — useful once you have found a creator you like and want to see how her content is described. Both routes lead to profile pages; neither requires an account."
+            },
+            {
+              "type": "p",
+              "text": "If browsing by topic is not getting you anywhere, try search instead: it matches a creator's name, handle or bio directly, which is faster when you already know who you are after."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
