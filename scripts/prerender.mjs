@@ -50,6 +50,7 @@ import {
   searchContent,
 } from './lib/prerendered-content.mjs';
 import { legalContent } from './lib/legal-content.mjs';
+import { TELEGRAM_CHANNEL_URL } from '../services/telegramLinks.ts';
 import { sectionContent } from './lib/section-content.mjs';
 
 const siteUrl = resolveSiteUrl();
@@ -113,9 +114,10 @@ function resolveShell() {
 const shell = resolveShell();
 fs.writeFileSync(pristineShellPath, shell, 'utf8');
 
-// Where the app sends a visitor when no creator page could be confirmed. Kept in
-// step with components/ProfilePage.tsx.
-const TELEGRAM_FALLBACK = 'https://t.me/KasiQueenbot';
+// Where the app sends a visitor when no creator page could be confirmed. Imported
+// rather than typed, so it cannot disagree with the React page - it used to be a
+// hand-copied constant "kept in step" by comment, which is not a guarantee.
+const TELEGRAM_FALLBACK = TELEGRAM_CHANNEL_URL;
 
 function jsonLdScript(data) {
   if (!data) return '';

@@ -139,9 +139,10 @@ from this repo. Take and verify a backup first:
 [`website-cms/BACKUP-AND-RESTORE.md`](website-cms/BACKUP-AND-RESTORE.md),
 checked with `node scripts/restore-contact-bot.mjs --dir <backup>`.
 
-Optional build-time variables: `VITE_CONTACT_BOT_URL` (contact-bot worker base URL;
-defaults to the original host) and `VITE_TELEGRAM_BOT_USERNAME` (Subscribe links).
-Both are compiled into the bundle, so changing one needs a new deployment.
+Optional build-time variable: `VITE_CONTACT_BOT_URL` (contact-bot worker base URL;
+defaults to the original host). It is compiled into the bundle, so changing it needs
+a new deployment. `VITE_TELEGRAM_BOT_USERNAME` used to control the Subscribe links;
+it is gone, because the destination is now a fixed channel rather than a bot.
 
 ## Crawling on Cloudflare Pages
 
@@ -293,6 +294,11 @@ website CMS deliberately uses a different D1 database from the Telegram bot.
 
 ## Telegram contact requests
 
-The red **Subscribe** button on each profile opens `@KasiQueenbot` with that profile's ID and starts the selected profile's request flow. The site build generates the static `public/contact-catalogue.json` from bundled visible profiles. When the website CMS D1 binding is configured, a Pages Function also merges published D1 profiles into `/contact-catalogue.json` and removes hidden/deleted entries without changing any bot code. Optionally set `VITE_TELEGRAM_BOT_USERNAME` in Cloudflare Pages; it defaults to `KasiQueenbot`.
+Every Telegram link on the site opens one account, `@Amateurbae`, defined once in `services/telegramLinks.ts`. That account is a **channel**, not a bot, which has two consequences worth knowing before changing anything here:
+
+- The red **Subscribe** button on each profile opens the channel. It no longer carries the profile's ID, because Telegram discards `?start=` payloads aimed at a channel — the link would resolve and silently drop the parameter. The per-profile request flow that the old bot ran therefore does not exist behind this button any more.
+- `VITE_TELEGRAM_BOT_USERNAME` is no longer read by the site. Remove it from Cloudflare Pages if it is still set; it does nothing.
+
+The site build still generates the static `public/contact-catalogue.json` from bundled visible profiles, and when the website CMS D1 binding is configured a Pages Function merges published D1 profiles into it and removes hidden/deleted entries without changing any bot code. The bot Worker itself is unaffected by this change and keeps working with its own `/start` links.
 
 The configurable bot Worker, Selar payment webhooks, manual admin payment verification, creator-consent gating, D1 schema/migrations, tests, and deployment instructions are in [`contact-bot/README.md`](contact-bot/README.md). Payments are never verified automatically. The Worker must be separately deployed/configured; the website button alone does not activate payment processing.

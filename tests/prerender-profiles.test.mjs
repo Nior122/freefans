@@ -40,7 +40,7 @@ const render = (overrides = {}) =>
   profileContent({
     profile,
     siteName: 'FA',
-    subscribeUrl: 'https://t.me/KasiQueenbot',
+    subscribeUrl: 'https://t.me/Amateurbae',
     subscribeIsCreator: false,
     related: [],
     totalImages: 12,
@@ -83,7 +83,7 @@ test('every profile in the repository renders its own heading', () => {
     const html = profileContent({
       profile: item,
       siteName: 'FA',
-      subscribeUrl: 'https://t.me/KasiQueenbot',
+      subscribeUrl: 'https://t.me/Amateurbae',
       subscribeIsCreator: false,
       related: [],
       totalImages: 1,
@@ -272,7 +272,7 @@ test('the prerendered body carries no light-theme utilities', async () => {
     profileContent({
       profile,
       siteName: 'FA',
-      subscribeUrl: 'https://t.me/KasiQueenbot',
+      subscribeUrl: 'https://t.me/Amateurbae',
       subscribeIsCreator: false,
       related: [],
       totalImages: 1,

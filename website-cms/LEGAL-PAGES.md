@@ -36,7 +36,7 @@ Supported inline markup, and nothing else:
 
 ## The removal route
 
-**@dreamgirlteam on Telegram**, asserted to be identical across all three documents by `tests/legal-pages.test.mjs`. If the handle changes, change `contactHandle`/`contactUrl` **and** the inline mentions in the section text — the test fails if they disagree.
+**@Amateurbae on Telegram**, asserted to be identical across all three documents by `tests/legal-pages.test.mjs`. The single source of truth is `services/telegramLinks.ts`; `scripts/lib/legal-content.mjs` re-exports it so the prerendered pages and the React pages cannot disagree. If the handle changes, change that file **and** the `contactHandle`/`contactUrl` values plus the inline mentions in `services/legalContent.json` and `services/siteCopy.json` — the test fails if they disagree.
 
 ## Checks
 

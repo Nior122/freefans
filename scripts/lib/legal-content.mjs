@@ -17,19 +17,23 @@
  */
 import { escapeHtml } from './site.mjs';
 import { parseInline } from './inline-markup.mjs';
+import { TELEGRAM_CHANNEL_HANDLE, TELEGRAM_CHANNEL_URL } from '../../services/telegramLinks.ts';
 import { telegramButton } from './prerendered-content.mjs';
 
 const html = escapeHtml;
 
 /**
- * The one Telegram handle removal requests go to.
+ * The one Telegram account removal requests go to.
  *
  * Duplicated across three documents by necessity - it appears in each - so it is
  * asserted to be consistent by tests/legal-pages.test.mjs, and rewritten here so
  * a changed handle cannot leave one document pointing at a dead account.
+ *
+ * Re-exported from services/telegramLinks.ts rather than typed again. This is now
+ * the same account as the top-right button and the Subscribe button: there is one
+ * Telegram destination on the site, and this file used to name a different one.
  */
-export const CONTACT_HANDLE = '@dreamgirlteam';
-export const CONTACT_URL = 'https://t.me/dreamgirlteam';
+export { TELEGRAM_CHANNEL_HANDLE as CONTACT_HANDLE, TELEGRAM_CHANNEL_URL as CONTACT_URL } from '../../services/telegramLinks.ts';
 
 /**
  * Inline markup, rendered from the shared token list (scripts/lib/inline-markup.mjs).
@@ -113,13 +117,13 @@ export function legalContent(doc, config, siteName) {
       <header>
         <h1>${html(doc.title)}</h1>
         <p class="text-sm text-gray-400">${renderInline(doc.lede, config)}</p>
-        <p class="text-sm text-gray-400">Effective date: ${html(config.effectiveDate)}. Contact: <a href="${CONTACT_URL}" rel="noopener noreferrer">${html(CONTACT_HANDLE)}</a> on Telegram.</p>
+        <p class="text-sm text-gray-400">Effective date: ${html(config.effectiveDate)}. Contact: <a href="${TELEGRAM_CHANNEL_URL}" rel="noopener noreferrer">${html(TELEGRAM_CHANNEL_HANDLE)}</a> on Telegram.</p>
       </header>
       <main>
         ${sections}
       </main>
       <footer>
-        <p class="text-sm text-gray-400">FA owns no image or video on this site. Media is linked from the services that publish it, and any of it will be removed on request to <a href="${CONTACT_URL}" rel="noopener noreferrer">${html(CONTACT_HANDLE)}</a> on Telegram.</p>
+        <p class="text-sm text-gray-400">FA owns no image or video on this site. Media is linked from the services that publish it, and any of it will be removed on request to <a href="${TELEGRAM_CHANNEL_URL}" rel="noopener noreferrer">${html(TELEGRAM_CHANNEL_HANDLE)}</a> on Telegram.</p>
         <nav aria-label="Other policies">
         ${otherPages}
         </nav>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Send } from 'lucide-react';
+import { TELEGRAM_CHANNEL_URL } from '../services/telegramLinks';
 
 /**
  * The Telegram button in the top-right corner, on every page.
@@ -22,8 +23,14 @@ import { Send } from 'lucide-react';
  * to dominate the one thing the page is for - the directory.
  */
 
-/** The Telegram account this button points at. */
-export const TELEGRAM_URL = 'https://t.me/instagrammake';
+/**
+ * The Telegram channel this button points at.
+ *
+ * Re-exported rather than typed here so the top-right button, the Get videos
+ * button and the removal contact cannot end up on three different accounts,
+ * which is exactly what had happened.
+ */
+export const TELEGRAM_URL = TELEGRAM_CHANNEL_URL;
 
 /** Compact, for the mobile header where the row is tight. */
 export function TelegramButtonCompact({ className = '' }: { className?: string }) {
