@@ -173,7 +173,10 @@ function browseList(profiles, siteName, heading, intro) {
 /* Home ------------------------------------------------------------------- */
 
 export function homeContent({ profiles, siteName, totalProfiles }) {
-  const featured = profiles.slice(0, 60);
+  // Every profile, not a first-60 sample: profiles past the slice were
+  // discoverable only through the sitemap, with no internal link pointing at
+  // them, which is exactly the set Google left unindexed.
+  const featured = profiles;
   const categories = [...new Set(profiles.map((p) => p.category).filter(Boolean))].slice(0, 12);
   const categoryText = categories.length ? ` Categories include ${categories.join(', ')}.` : '';
 
@@ -183,7 +186,7 @@ export function homeContent({ profiles, siteName, totalProfiles }) {
         <h1>Creator profiles, galleries &amp; free previews</h1>
         <p>${html(siteName)} lists <strong>${totalProfiles}</strong> creator profiles with their public details, handles and gallery previews. Browse the directory, search by name or handle, or open a profile to see what each creator shares.${html(categoryText)}</p>
       </header>
-      ${browseList(featured, siteName, 'Latest updated creators', `The most recently updated profiles in the ${siteName} directory.`)}
+      ${browseList(featured, siteName, 'All creators', `Every creator profile in the ${siteName} directory.`)}
       <section aria-labelledby="how-heading">
         <h2 id="how-heading">How ${html(siteName)} works</h2>
         <p>Every profile page shows the creator's handle, a short description and a preview of their gallery. Where the creator publishes on OnlyFans or Fansly, their page is linked from that profile. Where we could not confirm an official page, the profile points to our contact channel instead, so you are never sent to an account that might not be the creator.</p>
@@ -317,7 +320,7 @@ export function searchContent({ profiles, siteName, prose = '' }) {
         <h1>Search creator profiles</h1>
         <p>Search ${html(siteName)} by creator name, handle or hashtag. Every result opens a profile page with that creator's public details and gallery previews.</p>
       </header>
-      ${browseList(profiles.slice(0, 40), siteName, 'Creators you can search for', 'A sample of the directory. Use the search box to filter the full list by name or handle.')}
+      ${browseList(profiles, siteName, 'Creators you can search for', 'The full directory. Use the search box to filter it by name or handle.')}
       ${aboutSite(siteName)}
       ${prose}
     </div>`;
@@ -326,8 +329,9 @@ export function searchContent({ profiles, siteName, prose = '' }) {
 export function hashtagsContent({ categories, siteName, totalProfiles, prose = '' }) {
   const groups = categories
     .map(({ category, profiles }) => {
+      // All of them: slicing to 12 per category left most profiles with no
+      // hub-page link at all.
       const links = profiles
-        .slice(0, 12)
         .map((p) => `<a href="/profile/${encodeURIComponent(p.id)}/">${html(displayName(p))}</a>`)
         .join(', ');
       return `<section>\n        <h2>${html(category)} creators</h2>\n        <p>${links}</p>\n      </section>`;

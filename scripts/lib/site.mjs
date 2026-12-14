@@ -102,69 +102,336 @@ export function resolveSiteUrl() {
   return DEFAULT_SITE_URL;
 }
 
-/** Reads the PROFILES array out of services/mockData.tsx. */
+/**
+ * Reads the PROFILES array out of services/mockData.tsx.
+ *
+ * Why this is a small expression resolver and not a regex: profiles declare
+ * their galleries in at least six shapes in that file -
+ *
+ *   images: ANAIMIYA_IMAGES,                       (const = (json as any[]).map(...))
+ *   images: fanslyData as Image[],                 (direct JSON import)
+ *   images: (queenTahshaarData as any[]).map(...), (direct JSON import, mapped)
+ *   images: URBABYDOLLXO_IMAGES,                   (const = URLS.map((url) => ...))
+ *   images: [ { ... }, { ... } ],                  (inline object literal)
+ *   images: MOCK_IMAGES.slice(5, 15),              (slice of a shared const)
+ *   images: lovebyelenitaData,                     (imported .ts data module)
+ *
+ * - and three profiles are not object literals at all but references
+ * (MEENFOX_PROFILE, THORRIANDJAX_PROFILE, BUNNI_EMMIE_PROFILE) spread into
+ * the array. The previous parser understood exactly one shape
+ * (`images: SOME_CONST` where the const mapped over a JSON import), so 92 of
+ * 128 profiles prerendered with no gallery at all - name, handle, bio and
+ * "the full gallery loads in the app" - and the three referenced profiles
+ * were missing from the prerender and the sitemap entirely, so their URLs
+ * served a real 404. Google crawled those thin stubs and declined to index
+ * them ("Crawled - currently not indexed"), which is what this fixes: the
+ * gallery the app shows a visitor is now in the HTML a crawler reads, for
+ * every profile that has one.
+ *
+ * The resolver follows identifiers to their const initializer or import,
+ * unwraps `as` casts, `.map(...)` and `.slice(...)`, and parses inline
+ * array/object literals. It only ever reads data files already in the repo;
+ * it does not evaluate arbitrary code.
+ */
+
+/** Scan `source` from `start`, calling `visit(char, index, depth)` outside strings/comments. */
+function scanCode(source, start, visit) {
+  let depth = 0;
+  let i = start;
+  while (i < source.length) {
+    const char = source[i];
+    const next = source[i + 1] || '';
+    if (char === '/' && next === '/') {
+      const end = source.indexOf('\n', i);
+      i = end === -1 ? source.length : end;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end === -1 ? source.length : end + 2;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') {
+      i += 1;
+      while (i < source.length && source[i] !== char) {
+        if (source[i] === '\\') i += 1;
+        i += 1;
+      }
+      i += 1;
+      continue;
+    }
+    if ('([{'.includes(char)) depth += 1;
+    else if (')]}'.includes(char)) depth -= 1;
+    if (visit(char, i, depth) === false) return i;
+    i += 1;
+  }
+  return i;
+}
+
+/** The initializer text of `const NAME ... = <initializer>;` in `source`, or null. */
+function constInitializer(source, name) {
+  const pattern = new RegExp(`^const\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b[^=;]*=`, 'm');
+  const match = source.match(pattern);
+  if (!match) return null;
+  const start = match.index + match[0].length;
+  let end = source.length;
+  scanCode(source, start, (char, index, depth) => {
+    if (char === ';' && depth === 0) {
+      end = index;
+      return false;
+    }
+    return true;
+  });
+  return source.slice(start, end).trim();
+}
+
+/** Split a comma-separated list at bracket depth 0 (strings/comments respected). */
+function splitTopLevel(text) {
+  const parts = [];
+  let partStart = 0;
+  scanCode(text, 0, (char, index, depth) => {
+    if (char === ',' && depth === 0) {
+      parts.push(text.slice(partStart, index));
+      partStart = index + 1;
+    }
+    return true;
+  });
+  parts.push(text.slice(partStart));
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** Unwrap one layer of balanced outer parentheses, if the whole text is wrapped. */
+function unwrapParens(text) {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('(') || !trimmed.endsWith(')')) return trimmed;
+  let closesAt = -1;
+  scanCode(trimmed, 0, (char, index, depth) => {
+    if (char === ')' && depth === 0) {
+      closesAt = index;
+      return false;
+    }
+    return true;
+  });
+  return closesAt === trimmed.length - 1 ? trimmed.slice(1, -1).trim() : trimmed;
+}
+
+const unquote = (value) => value.replace(/\\(['"`\\])/g, '$1');
+
+/** A string field (`key: '...'` / `key: "..."`) from an object literal, or ''. */
+function stringField(block, key) {
+  const match = block.match(
+    new RegExp(`(?:^|[,{\\n])\\s*${key}:\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)")`),
+  );
+  return match ? unquote(match[1] ?? match[2] ?? '') : '';
+}
+
+/**
+ * One gallery item, normalised to the shape the prerender/sitemap consume.
+ * Accepts the full Image object, the compact `{ i, t, u, dt }` records some
+ * data constants use, and bare URL strings from `*_URLS` arrays.
+ */
+function normalizeImage(item) {
+  if (!item) return null;
+  if (typeof item === 'string') {
+    return { url: item, thumbnailUrl: item, caption: '', isVisible: true };
+  }
+  const thumbnailUrl = item.thumbnailUrl || item.url || item.u || '';
+  if (!thumbnailUrl) return null;
+  return {
+    id: item.id || item.i || '',
+    url: item.url || item.u || thumbnailUrl,
+    thumbnailUrl,
+    caption: item.caption || item.t || '',
+    width: item.width || undefined,
+    height: item.height || undefined,
+    isVisible: item.isVisible !== false,
+    mediaType: item.mediaType || 'image',
+    createdAt: item.createdAt || item.dt || '',
+  };
+}
+
+/** Parse an inline object literal (`{ id: 'x', thumbnailUrl: '...', ... }`). */
+function parseObjectLiteral(text, templateVars = {}) {
+  const object = {};
+  for (const key of ['id', 'i', 'url', 'u', 'thumbnailUrl', 'caption', 't', 'createdAt', 'dt', 'mediaType']) {
+    const value = stringField(text, key);
+    if (value) object[key] = value;
+  }
+  // Template-literal URLs (`${BASE}/ab/cd/...jpg`) from the .ts data modules.
+  if (!object.thumbnailUrl || !object.url) {
+    const template = text.match(/thumbnailUrl:\s*`([^`]+)`/) || text.match(/\burl:\s*`([^`]+)`/);
+    if (template) {
+      const resolved = template[1].replace(/\$\{(\w+)\}/g, (whole, name) => templateVars[name] ?? whole);
+      object.thumbnailUrl = object.thumbnailUrl || resolved;
+      object.url = object.url || resolved;
+    }
+  }
+  if (/\bisVisible:\s*false\b/.test(text)) object.isVisible = false;
+  const width = text.match(/\bwidth:\s*(\d+)/);
+  const height = text.match(/\bheight:\s*(\d+)/);
+  if (width) object.width = Number(width[1]);
+  if (height) object.height = Number(height[1]);
+  return object;
+}
+
 export function readProfiles() {
   const source = fs.readFileSync(MOCK_DATA_FILE, 'utf8').replace(/\r\n/g, '\n');
-  const start = source.indexOf('const PROFILES: Profile[] = [');
-  if (start === -1) throw new Error(`Could not find the PROFILES array in ${MOCK_DATA_FILE}`);
-  const end = source.indexOf('\n];', start);
-  if (end === -1) throw new Error('Could not find the end of the PROFILES array');
+  const servicesDir = path.dirname(MOCK_DATA_FILE);
 
-  const body = source.slice(start, end);
-  const unquote = (value) => value.replace(/\\(['"`\\])/g, '$1');
-  const field = (block, key) => {
-    const match = block.match(new RegExp(`^ {4}${key}:\\s*'((?:[^'\\\\]|\\\\.)*)'`, 'm'));
-    return match ? unquote(match[1]) : '';
-  };
-
-  /**
-   * Resolve a profile's `images: SOME_CONST` reference to the JSON it maps over.
-   *
-   * Every profile in mockData writes `images: KITTYXKUM_IMAGES`, and each of
-   * those constants is `(someData as any[]).map(...)` over a JSON file. The
-   * images were therefore invisible to this parser, which is why the prerendered
-   * page had no gallery in it: the walk never had the images to emit. Follow the
-   * reference to its JSON import rather than duplicating 128 profile definitions
-   * here.
-   */
-  const readProfileImages = (block) => {
-    const declared = block.match(/^ {4}images:\s*([A-Za-z0-9_]+)/m);
-    if (!declared) return [];
-    const constant = declared[1];
-    const constMatch = source.match(
-      new RegExp(`const ${constant}\\s*:\\s*Image\\[\\]\\s*=\\s*\\(\\s*([A-Za-z0-9_]+)\\s+as\\s+any\\[\\]\\s*\\)`),
-    );
-    if (!constMatch) return [];
-    const importMatch = source.match(
-      new RegExp(`^import\\s+${constMatch[1]}\\s+from\\s+'([^']+\.json)';`, 'm'),
-    );
-    if (!importMatch) return [];
-    const jsonPath = path.join(path.dirname(MOCK_DATA_FILE), importMatch[1]);
-    try {
-      const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const profiles = [];
-  for (const block of body.split(/\n {2}\{\n/).slice(1)) {
-    const id = field(block, 'id');
-    if (!id) continue;
-
-    profiles.push({
-      id,
-      name: field(block, 'name'),
-      handle: field(block, 'handle'),
-      bio: field(block, 'bio'),
-      avatarUrl: field(block, 'avatarUrl'),
-      category: field(block, 'category'),
-      isVisible: !/^ {4}isVisible:\s*false\b/m.test(block),
-      images: readProfileImages(block),
-    });
+  const imports = new Map();
+  for (const match of source.matchAll(/^import\s+([^\s]+)\s+from\s+'([^']+)';/gm)) {
+    imports.set(match[1], match[2]);
   }
 
+  const cache = new Map();
+  const resolving = new Set();
+
+  /** Load an imported data module: a JSON array, or a .ts file's exported array. */
+  function loadImport(name) {
+    const specifier = imports.get(name);
+    if (!specifier || !specifier.startsWith('.')) return null;
+    const base = path.join(servicesDir, specifier);
+    const candidates = specifier.endsWith('.json')
+      ? [base]
+      : [`${base}.ts`, `${base}.tsx`, `${base}.json`, base];
+    for (const file of candidates) {
+      if (!fs.existsSync(file)) continue;
+      try {
+        if (file.endsWith('.json')) {
+          const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+          return Array.isArray(parsed) ? parsed : [];
+        }
+        const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+        const templateVars = {};
+        for (const match of text.matchAll(/^const\s+(\w+)\s*=\s*'([^']*)';/gm)) {
+          templateVars[match[1]] = match[2];
+        }
+        const exported = text.match(/export default\s+(\w+)\s*;/);
+        const initializer = exported ? constInitializer(text, exported[1]) : null;
+        return initializer ? resolveExpression(initializer, text, templateVars) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  }
+
+  /**
+   * Resolve a gallery expression to a normalised image array. `scope` is the
+   * source text const lookups run against (mockData.tsx, or a .ts data file).
+   */
+  function resolveExpression(rawExpression, scope = source, templateVars = {}) {
+    let expression = unwrapParens(String(rawExpression || '').trim().replace(/,$/, ''));
+    // Drop TypeScript casts: `fanslyData as Image[]`, `(x as any[])`.
+    expression = expression.replace(/\s+as\s+[A-Za-z_$][\w$]*(?:\[\])?/g, '').trim();
+    expression = unwrapParens(expression);
+    if (!expression || expression === '[]') return [];
+
+    // EXPR.slice(a, b) optionally followed by .map(...)
+    const sliceMatch = expression.match(/^([\s\S]+)\.slice\(\s*(\d+)?\s*(?:,\s*(\d+)\s*)?\)(?:\.map\([\s\S]*\))?$/);
+    if (sliceMatch && !expression.startsWith('[')) {
+      const base = resolveExpression(sliceMatch[1], scope, templateVars);
+      return base.slice(
+        sliceMatch[2] ? Number(sliceMatch[2]) : undefined,
+        sliceMatch[3] ? Number(sliceMatch[3]) : undefined,
+      );
+    }
+
+    // EXPR.map(...) - the callback only reshapes items (mediaType casts, or
+    // compact records to Image objects); normalisation below does the same.
+    const mapMatch = expression.match(/^([\s\S]+)\.map\([\s\S]*\)$/);
+    if (mapMatch && !expression.startsWith('[')) {
+      return resolveExpression(mapMatch[1], scope, templateVars);
+    }
+
+    // Inline array literal: objects, strings, and spreads of other expressions.
+    if (expression.startsWith('[')) {
+      const inner = expression.slice(1, expression.lastIndexOf(']'));
+      const items = [];
+      for (const element of splitTopLevel(inner)) {
+        if (element.startsWith('...')) {
+          items.push(...resolveExpression(element.slice(3), scope, templateVars));
+        } else if (element.startsWith('{')) {
+          const image = normalizeImage(parseObjectLiteral(element, templateVars));
+          if (image) items.push(image);
+        } else if (/^['"`]/.test(element)) {
+          const image = normalizeImage(unquote(element.slice(1, -1)));
+          if (image) items.push(image);
+        } else {
+          items.push(...resolveExpression(element, scope, templateVars));
+        }
+      }
+      return items;
+    }
+
+    // A bare identifier: an imported data module or a const in scope.
+    if (/^[^\s.()[\]{},]+$/.test(expression)) {
+      const cacheKey = `${scope === source ? 'mockData' : 'module'}:${expression}`;
+      if (cache.has(cacheKey)) return cache.get(cacheKey);
+      if (resolving.has(cacheKey)) return [];
+      resolving.add(cacheKey);
+      let resolved = [];
+      if (scope === source && imports.has(expression)) {
+        resolved = (loadImport(expression) || []).map(normalizeImage).filter(Boolean);
+      } else {
+        const initializer = constInitializer(scope, expression);
+        if (initializer) resolved = resolveExpression(initializer, scope, templateVars);
+      }
+      resolving.delete(cacheKey);
+      cache.set(cacheKey, resolved);
+      return resolved;
+    }
+
+    return [];
+  }
+
+  /** The `images:` expression inside a profile object literal. */
+  function imagesExpression(block) {
+    const match = block.match(/(?:^|[,{\n])\s*images:\s*/);
+    if (!match) return '';
+    const start = match.index + match[0].length;
+    let end = block.length;
+    scanCode(block, start, (char, index, depth) => {
+      if (char === ',' && depth === 0) {
+        end = index;
+        return false;
+      }
+      return true;
+    });
+    return block.slice(start, end);
+  }
+
+  function parseProfile(block) {
+    const id = stringField(block, 'id');
+    if (!id) return null;
+    const tagsBlock = block.match(/\btags:\s*\[([^\]]*)\]/);
+    return {
+      id,
+      name: stringField(block, 'name'),
+      handle: stringField(block, 'handle'),
+      bio: stringField(block, 'bio'),
+      avatarUrl: stringField(block, 'avatarUrl'),
+      heroUrl: stringField(block, 'heroUrl'),
+      category: stringField(block, 'category'),
+      tags: tagsBlock
+        ? [...tagsBlock[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((m) => m[1] ?? m[2]).filter(Boolean)
+        : [],
+      isVisible: !/\bisVisible:\s*false\b/.test(block),
+      images: resolveExpression(imagesExpression(block)),
+    };
+  }
+
+  const profilesInitializer = constInitializer(source, 'PROFILES');
+  if (!profilesInitializer) throw new Error(`Could not find the PROFILES array in ${MOCK_DATA_FILE}`);
+
+  const profiles = [];
+  for (const element of splitTopLevel(profilesInitializer.slice(1, profilesInitializer.lastIndexOf(']')))) {
+    // Object literals, plus referenced profile constants (MEENFOX_PROFILE...).
+    const block = element.startsWith('{') ? element : constInitializer(source, element);
+    if (!block) continue;
+    const profile = parseProfile(block);
+    if (profile) profiles.push(profile);
+  }
   return profiles;
 }
 

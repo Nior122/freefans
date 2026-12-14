@@ -17,6 +17,10 @@
 
 /search
   Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex, follow
+
+/search/*
+  X-Robots-Tag: noindex, follow
 
 /hashtags
   Cache-Control: public, max-age=0, must-revalidate

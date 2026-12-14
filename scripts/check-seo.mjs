@@ -124,6 +124,45 @@ if (!sitemap) {
 
   notes.push(`sitemap.xml: ${locs.length} URLs on ${siteUrl}, trailing-slash form`);
 
+  /**
+   * The gallery must reach the sitemap and the page, for every profile.
+   *
+   * readProfiles() once understood only one of the six shapes profiles use to
+   * declare `images:` in mockData.tsx, so 92 of 128 profiles shipped as thin
+   * stubs (no gallery in the HTML, no image entries here) and three more
+   * profiles were missing entirely. Google crawled the stubs and declined to
+   * index them. These checks fail the build if that regresses.
+   * `emma_ruby` is the one genuine exception: `images: []`, 0 posts.
+   */
+  const NO_MEDIA_PROFILES = new Set(['emma_ruby']);
+  if (locs.some((loc) => loc.endsWith('/search/'))) {
+    failures.push('sitemap.xml: /search/ is listed but prerendered noindex - remove it from the sitemap.');
+  }
+  const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1].trim());
+  if (lastmods.length === locs.length && new Set(lastmods).size === 1) {
+    failures.push(
+      'sitemap.xml: every URL carries the same <lastmod> - that is a build date, not a ' +
+        'modification date, and Google discounts the whole sitemap for it. Omit it or use real dates.',
+    );
+  }
+  const sitemapBlocks = sitemap.split(/<url>/).slice(1);
+  const profilesWithoutSitemapImages = [];
+  for (const block of sitemapBlocks) {
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1] || '';
+    const profileMatch = loc.match(/\/profile\/([^/]+)\/$/);
+    if (!profileMatch || NO_MEDIA_PROFILES.has(profileMatch[1])) continue;
+    if (!block.includes('<image:image>')) profilesWithoutSitemapImages.push(profileMatch[1]);
+  }
+  if (profilesWithoutSitemapImages.length) {
+    failures.push(
+      `sitemap.xml: ${profilesWithoutSitemapImages.length} profile(s) have no image entries ` +
+        `(e.g. ${profilesWithoutSitemapImages.slice(0, 3).join(', ')}). Their galleries are not ` +
+        'reaching the build - check readProfiles() against how they declare `images:`.',
+    );
+  } else {
+    notes.push('sitemap.xml: every profile with media carries image entries');
+  }
+
   const missingPages = [];
   const badCanonicals = [];
 
@@ -152,6 +191,11 @@ if (!sitemap) {
     }
     if (/<meta name="robots" content="noindex/.test(html)) {
       badCanonicals.push(`${relative} -> is noindex but listed in the sitemap`);
+    }
+    // One robots directive per page: the shell's index,follow used to survive
+    // alongside the per-page one, so noindex pages carried both.
+    if ((html.match(/<meta name="robots"/g) || []).length !== 1) {
+      badCanonicals.push(`${relative} -> does not carry exactly one robots meta`);
     }
   }
 
@@ -215,6 +259,10 @@ if (!sitemap) {
      * in Google's eyes.
      */
     if (!/^\/profile\//.test(routePath)) continue;
+    const profileId = routePath.split('/')[2];
+    if (!NO_MEDIA_PROFILES.has(profileId) && !/gallery previews<\/h2>/.test(body)) {
+      wrongProfileBody.push(`${relative} -> no gallery section in the prerendered HTML`);
+    }
     const pageTitle = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
     const pageName = pageTitle.split(' — ')[0].trim();
     const h1 = (body.match(/<h1[^>]*>([^<]*)<\/h1>/) || [])[1] || '';
@@ -340,6 +388,11 @@ if (!sitemap) {
           'the page copy was written for.'
       );
     }
+  }
+
+  const searchPage = read(path.join(DIST_DIR, 'search/index.html'));
+  if (searchPage && !/<meta name="robots" content="noindex, follow"/.test(searchPage)) {
+    failures.push('search/index.html: must be noindex, follow (utility page, out of the sitemap).');
   }
 
   const requiredPages = ['help/index.html', 'terms/index.html', 'privacy/index.html'];

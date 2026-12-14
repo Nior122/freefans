@@ -463,3 +463,86 @@ test('the inline home advert is a sibling of the profile cards, not inside their
   assert.match(source, /displayProfiles\.slice\(4\)/, 'cards after the slot must be a stable slice');
   assert.match(source, /date=\{formatDate\(index \+ 4\)\}/, 'dates after the slot must keep their original index');
 });
+
+/**
+ * Profiles declare `images:` in at least six shapes in mockData.tsx (JSON-map
+ * constants, direct JSON imports, URL-array maps, inline literals, slices,
+ * .ts data modules) and three profiles are referenced constants, not object
+ * literals. readProfiles() once understood one shape, so 92 of 128 profiles
+ * prerendered as thin stubs with no gallery and the three referenced
+ * profiles 404'd. Google crawled the stubs and declined to index them.
+ */
+test('every profile gallery resolves, whatever shape declares it', () => {
+  const profiles = readProfiles().filter((p) => p.isVisible);
+  assert.ok(profiles.length >= 131, `expected all bundled profiles, got ${profiles.length}`);
+
+  // The three referenced-constant profiles must be present, not 404s.
+  for (const id of ['meenfox', 'thorriandjax', 'bunni.emmie']) {
+    const profile = profiles.find((p) => p.id === id);
+    assert.ok(profile, `${id} is missing from readProfiles()`);
+    assert.ok(profile.images.length > 0, `${id} resolved no gallery images`);
+  }
+
+  // One representative of each declaration shape.
+  for (const id of [
+    'anaimiya', // const = (json as any[]).map(...)
+    'fansly_star', // images: fanslyData as Image[]
+    'queen_tahshaar', // images: (data as any[]).map(...)
+    'urbabydollxo', // const = URLS.map((url) => ...)
+    'rosebeck', // inline array literal
+    'profile-2', // MOCK_IMAGES.slice(...)
+    'lovebyelenita', // imported .ts data module
+    'emmafiore', // .ts data module with template-literal URLs
+  ]) {
+    const profile = profiles.find((p) => p.id === id);
+    assert.ok(profile, `${id} is missing from readProfiles()`);
+    assert.ok(profile.images.length > 0, `${id} resolved no gallery images`);
+    assert.ok(
+      profile.images.every((image) => /^https:\/\//.test(image.thumbnailUrl)),
+      `${id} has gallery images without usable thumbnail URLs`,
+    );
+  }
+
+  // emma_ruby genuinely has no media (`images: []`, 0 posts); she is the
+  // only profile allowed to prerender without a gallery.
+  const empty = profiles.filter((p) => !p.images.length).map((p) => p.id);
+  assert.deepEqual(empty, ['emma_ruby']);
+});
+
+test('a previously-stub profile prerenders its gallery with named alt text', () => {
+  const rosebeck = readProfiles().find((p) => p.id === 'rosebeck');
+  const html = profileContent({
+    profile: rosebeck,
+    siteName: 'FA',
+    subscribeUrl: 'https://example.com/x',
+    subscribeIsCreator: true,
+    related: [],
+    totalImages: rosebeck.images.length,
+  });
+  assert.match(html, /RoseBeck gallery previews<\/h2>/);
+  assert.ok((html.match(/<img /g) || []).length > 10, 'gallery <img> elements missing');
+  assert.match(html, /alt="[^"]*RoseBeck on FA"/, 'alt text must name the creator');
+  assert.ok(galleryImageObjects(rosebeck, 'FA').length > 0, 'ImageObject data missing');
+});
+
+test('hub pages link every profile, not a first-N sample', async () => {
+  const { homeContent, hashtagsContent } = await import('../scripts/lib/prerendered-content.mjs');
+  const profiles = readProfiles().filter((p) => p.isVisible);
+  const home = homeContent({ profiles, siteName: 'FA', totalProfiles: profiles.length });
+  const byCategory = new Map();
+  for (const profile of profiles) {
+    const category = profile.category || 'Other';
+    if (!byCategory.has(category)) byCategory.set(category, []);
+    byCategory.get(category).push(profile);
+  }
+  const hashtags = hashtagsContent({
+    categories: [...byCategory.entries()].map(([category, list]) => ({ category, profiles: list })),
+    siteName: 'FA',
+    totalProfiles: profiles.length,
+  });
+  for (const profile of profiles) {
+    const href = `/profile/${encodeURIComponent(profile.id)}/`;
+    assert.ok(home.includes(`href="${href}"`), `homepage does not link ${profile.id}`);
+    assert.ok(hashtags.includes(`href="${href}"`), `hashtags page does not link ${profile.id}`);
+  }
+});
