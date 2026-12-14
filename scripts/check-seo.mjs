@@ -178,10 +178,11 @@ if (!sitemap) {
     const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
     const body = bodyMatch ? bodyMatch[1] : '';
     /**
-     * The crawler copy ships inside <noscript> so it is never painted over the
-     * app (it used to sit in #root and fill the screen for ~800ms on a slow
-     * connection). Search engines read <noscript> content, so it still counts
-     * as crawlable - the tags are stripped here, not the text.
+     * The prerendered copy is visible content, in normal flow at the end of the
+     * body. It used to be inside <noscript>, aria-hidden, and display:none, which
+     * meant Google's renderer saw an empty #root and had to rebuild every page
+     * from React. The tags are stripped here so the copy's *text* is measured,
+     * which is what a crawler reads.
      */
     const text = body
       .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -479,27 +480,48 @@ if (shellHtml) {
   }
 
   /**
-   * The crawler copy must never be painted.
+   * The crawler copy must be visible to a renderer - this is the inversion of the
+   * rule that used to live here, and the inversion is the fix.
    *
-   * It used to live in `#root` and stay on screen until React replaced the whole
-   * element: on a slow connection that was ~800ms of a plain text column filling
-   * the viewport on every refresh. Two separate things hid it, and both have to
-   * hold - it sits outside `#root` behind `<noscript>` (so React never swaps it
-   * and a browser never paints it), and the rule that would reveal it if it were
-   * in the body is inline in <head>, so it cannot depend on index.css arriving.
+   * The old guard failed the build if the copy was NOT hidden by an inline
+   * `display: none`. That guard was doing its job: it kept a plain-text flash off
+   * the screen. But hiding the copy is also what left Google's renderer with an
+   * empty `#root` on 136 pages, and "Crawled - currently not indexed" is the
+   * result. The flash is now prevented by styling the copy inline instead of
+   * hiding it, so the checks below assert the opposite of what they used to.
    */
   if (/<div id="root">\s*<div class="prerender-content"/.test(shellHtml)) {
     failures.push(
       'dist/index.html: the prerendered copy is inside #root. React replaces that whole ' +
-        'element, so the copy is painted for as long as the bundle takes to load - that is ' +
-        'the plain-HTML flash on refresh. Move it into <noscript> outside #root.',
+        'element on mount, so the copy would disappear and be re-rendered - it must stay ' +
+        'outside #root.',
     );
   }
   const headPart = shellHtml.slice(0, shellHtml.search(/<\/head>/i));
-  if (!/\[data-prerender\][^<]*\{[^}]*display:\s*none/.test(headPart)) {
+  if (/\[data-prerender\][^<]*\{[^}]*display:\s*none/.test(headPart)) {
     failures.push(
-      'dist/index.html: no inline rule hiding [data-prerender] in <head>. The hide must not ' +
-        'wait on index.css, which first paint can outrun on a slow connection.',
+      'dist/index.html: [data-prerender] is hidden with display:none again. That leaves ' +
+        "Google's renderer with an empty #root and no visible text on every page.",
+    );
+  }
+  if (/<noscript>\s*<div class="prerender-content"/.test(shellHtml)) {
+    failures.push(
+      'dist/index.html: the prerendered copy is back inside <noscript>. A renderer does not ' +
+        'display <noscript>, so the page has no visible body text without running React.',
+    );
+  }
+  if (/<div class="prerender-content"[^>]*aria-hidden/.test(shellHtml)) {
+    failures.push(
+      'dist/index.html: the prerendered copy carries aria-hidden, which marks the only body ' +
+        'text on the page as decorative.',
+    );
+  }
+  // Styled inline, so no external stylesheet has to arrive before first paint.
+  if (!/\.prerender-content\{display:block/.test(shellHtml)) {
+    failures.push(
+      'dist/index.html: the prerendered copy has no inline styles. Its look would then ' +
+        'depend on index.css arriving, which is the flash this markup was moved out of ' +
+        '#root to avoid.',
     );
   }
 }

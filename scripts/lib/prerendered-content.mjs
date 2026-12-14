@@ -28,6 +28,67 @@ import { TELEGRAM_CHANNEL_URL } from '../../services/telegramLinks.ts';
 const html = escapeHtml;
 
 /**
+ * The styles the prerendered copy needs, inline in the page that contains it.
+ *
+ * This is the fix for "hidden from Google's renderer", and it is deliberately
+ * NOT done by reusing Tailwind utilities.
+ *
+ * Before this, the copy had three marks against it: it sat inside `<noscript>`,
+ * it carried `aria-hidden="true"`, and a rule in <head> gave it
+ * `display: none !important`. The first two meant Google's renderer had no
+ * visible body text at all on 136 pages - what it saw was an empty `#root`,
+ * which it then had to rebuild from React. That is the classic route to
+ * "Crawled - currently not indexed".
+ *
+ * Why inline and not in index.css: the flash this markup was moved out of `#root`
+ * to avoid happened because the *stylesheet* arrived after first paint. Reusing
+ * Tailwind here would reintroduce exactly that - and worse, Tailwind's `content`
+ * globs (tailwind.config.js) do not scan this file, so most of the utilities used
+ * below would not even be compiled into index.css. A stylesheet that always
+ * arrives with the markup it styles removes both problems at once.
+ *
+ * The copy is a plain, static document: one narrow column, real headings, a list
+ * of links, and nothing that needs a utility class. ~1.5 KB, inlined once per
+ * page, which a crawler and a phone both prefer to an external request.
+ */
+export function prerenderStyles() {
+  return `<style>
+      /* The contract this block is built on: it sits at the end of the page body,
+         in normal flow. React only ever renders inside #root, which is above it,
+         so the app cannot overlap it. An earlier design put an absolutely-
+         positioned overlay on top of this copy, and the app's own z-indexed
+         layers (adverts, social bar) painted over the overlay, leaving hidden
+         text between a visitor and the page they came for. In flow there is
+         nothing on top of anything.
+         (No angle-bracketed tag names in this comment: a style block is not a
+         place to put them, and a naive parser reading the document for tag
+         boundaries can mistake one for the real thing.) */
+      .prerender-content{display:block;max-width:640px;margin:0 auto;padding:24px 16px;
+        font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+        /* Both themes are declared so this needs no class on <html>, which the
+           theme bootstrap may not have set yet when a crawler renders. */
+        background:#fff;color:#111}
+      @media (prefers-color-scheme:dark){.prerender-content{background:#000;color:#f3f4f6}}
+      .prerender-content h1{font-size:1.75rem;line-height:1.2;font-weight:700;margin:0 0 12px}
+      .prerender-content h2{font-size:1.25rem;font-weight:700;margin:24px 0 8px}
+      .prerender-content p{margin:0 0 12px;line-height:1.6}
+      .prerender-content ul{list-style:none;margin:0 0 16px;padding:0;
+        display:flex;flex-wrap:wrap;gap:8px 16px}
+      .prerender-content li{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+      .prerender-content img{border-radius:8px;object-fit:cover}
+      .prerender-content a{color:#b91c1c;text-decoration:underline}
+      .prerender-content nav{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px;
+        padding:0 0 12px;border-bottom:1px solid rgba(128,128,128,.35)}
+      .prerender-content header{margin:0 0 16px}
+      .prerender-content dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}
+      .prerender-content dt{font-weight:600}
+      .prerender-content dd{margin:0}
+      .prerender-content footer{margin-top:24px;padding-top:12px;
+        border-top:1px solid rgba(128,128,128,.35);font-size:.875rem}
+    </style>`;
+}
+
+/**
  * A creator's display name, with fallbacks.
  *
  * Some names in the source data are mojibake - `ruri` is stored as `銉儶馃拵` -

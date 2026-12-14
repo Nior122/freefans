@@ -110,7 +110,18 @@ test('the prerendered prose is real HTML with headings and links, not one blob',
   for (const [key, page] of Object.entries(copy.pages)) {
     const html = sectionContent(page, values, 'FA');
     assert.match(html, /<div class="prose" data-site-copy="1">/, `${key} prose block is not marked`);
-    assert.match(html, /<h1>/, `${key} prose has no heading`);
+    /**
+     * An `<h2>`, not an `<h1>`.
+     *
+     * This block is appended to a page that already has its own `<h1>` - the
+     * directory heading on the homepage, "Search creator profiles", "Help &
+     * Support" - so an `<h1>` here gave those pages two, and the prerendered
+     * outline disagreed with the one React renders (components/ContentSections.tsx
+     * has always used `<h2>` for this). A page cannot have two headings at the
+     * top level.
+     */
+    assert.match(html, /<h2>/, `${key} prose has no heading`);
+    assert.doesNotMatch(html, /<h1>/, `${key} prose starts a second <h1> on a page that already has one`);
 
     // More than one <h2> means the text is broken into readable sections, which
     // is what makes it usable as snippet material.

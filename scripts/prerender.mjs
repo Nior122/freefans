@@ -48,6 +48,7 @@ import {
   galleryImageObjects,
   profileContent,
   searchContent,
+  prerenderStyles,
 } from './lib/prerendered-content.mjs';
 import { legalContent } from './lib/legal-content.mjs';
 import { TELEGRAM_CHANNEL_URL } from '../services/telegramLinks.ts';
@@ -198,44 +199,57 @@ function renderShell(meta) {
    * makes the theme correct on the very first frame; this rule only makes sure
    * the colour does not wait for the stylesheet.
    */
+  /**
+   * The crawler copy is NOT hidden here any more.
+   *
+   * There used to be a second inline rule in the head:
+   *
+   *   [data-prerender] { display: none !important; }
+   *
+   * It was one of three layers hiding the copy from every visitor and from
+   * Google's renderer, and it is the one that decided whether the text was
+   * visible at all. The flash it was defending against is now handled by styling
+   * the copy inline (prerenderStyles) rather than by hiding it - a stylesheet
+   * shipped inside the markup cannot arrive late.
+   *
+   * Only the page background is set here, so the first frame has the right colour
+   * before index.css loads.
+   */
   html = html.replace(
     '</head>',
-    '  <style>html{background:#000;color:#fff}html:not(.dark){background:#fff;color:#111}</style>\n' +
-      // Hide the crawler copy until the app is on screen. This has to be inline
-      // and in <head>: index.css is a separate request, and on a slow connection
-      // it arrived after first paint, so the plain markup was visible for the
-      // first ~800ms of every refresh. `:has()` lets one rule cover every
-      // indicator of "React has rendered", with `:not(:has(...))` as the
-      // fallback (no `:has()` support just means the block stays hidden).
-      '  <style>\n' +
-      '      /* Crawler copy: never painted while the app is coming. */\n' +
-      '      [data-prerender] { display: none !important; }\n' +
-      '    </style>\n  </head>',
+    '  <style>html{background:#000;color:#fff}html:not(.dark){background:#fff;color:#111}</style>\n  </head>',
   );
 
   // Replace the empty SPA mount point with real, crawlable markup. React takes
   // over the element on mount, so the static HTML is what a crawler reads.
   /**
-   * The crawler copy must not sit between the ad script and document.body.
+   * The prerendered copy is the page, not a hidden fallback.
    *
-   * Adsterra's tags (and most provider snippets) look up `document.body` and
-   * append their layer to it at execution time. The markup below ships in a
-   * <noscript> *ahead* of #root, so a provider tag without an explicit defer
-   * ran while `document.body` did not exist yet - `body.appendChild` threw, the
-   * tag died silently, and the social bar never appeared. It only ever showed
-   * up because <noscript> is inert (unparsed) them; the same position would
-   * break every other network snippet too.
+   * It used to ship inside `<noscript>`, carrying `aria-hidden="true"`, with a
+   * rule in <head> giving it `display: none !important`. All three were there to
+   * stop a plain-text flash while the bundle loaded - and the cost was the thing
+   * this file exists to prevent: Google's renderer saw an empty `#root` and no
+   * visible text on 136 pages, so it had nothing to index without running React.
    *
-   * The crawler copy moves to the END of the body, after the module script.
-   * Order is irrelevant to a crawler (it reads the whole document) and it is
-   * inert to a browser, which is all this markup ever needed to be.
+   * What replaced it: the copy is real, visible content in normal flow at the end
+   * of <body>, no `aria-hidden`, no `display: none`, and styled by a <style> that
+   * ships inside the copy itself (prerenderStyles) so no external request can
+   * arrive after first paint. React mounts into `#root` above it and the app's
+   * layout covers it - an app that renders a page is never shorter than the
+   * crawler summary, and where it is, the summary below is still the page rather
+   * than a hole.
+   *
+   * Position is unchanged and still load-bearing: after `#root` and after the
+   * module script. Adsterra's tags look up `document.body` and append to it when
+   * they execute; markup ahead of them made `body` null and silently killed the
+   * tag, which is why the social bar once vanished.
    */
   if (meta.content) {
-    const block = `<div class="prerender-content" aria-hidden="true" data-prerender>${meta.content}</div>`;
+    const block = `<div class="prerender-content" data-prerender>${meta.content}</div>`;
     html = html.replace(
       /(<div id="root"><\/div>)(\s*)(<script type="module"[^>]*><\/script>)?/,
       (match, mount, gap, moduleScript) =>
-        `${mount}${gap}${moduleScript || ''}\n    <noscript>${block}</noscript>`,
+        `${mount}${gap}${moduleScript || ''}\n    ${prerenderStyles()}\n    ${block}`,
     );
 
     if (!html.includes('data-prerender')) {

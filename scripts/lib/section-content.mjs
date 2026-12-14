@@ -47,8 +47,18 @@ export function sectionContent(page, values, siteName = 'FA') {
     )
     .join('\n      ');
 
+  /**
+   * This prose block's heading is an <h2>, not an <h1>.
+   *
+   * Every page that uses it already has its own <h1> - the directory heading on
+   * the homepage, "Search creator profiles", "Help & Support" and so on - so an
+   * <h1> here gave those pages two. React's version of this same block has always
+   * rendered it as an <h2> (components/ContentSections.tsx), which means the
+   * prerendered copy and the app disagreed about the document outline; only the
+   * prerendered one was ever read by a crawler without JS.
+   */
   return `<div class="prose" data-site-copy="1">
-      <h1>${escapeHtml(fillCopy(page.heading, values))}</h1>
+      <h2>${escapeHtml(fillCopy(page.heading, values))}</h2>
       ${sections}
     </div>`;
 }
