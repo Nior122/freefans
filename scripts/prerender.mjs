@@ -173,6 +173,10 @@ function renderShell(meta) {
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${description}" />`)
     // Drop shell-level canonical so per-page canonical is the only one present.
     .replace(/\s*<link rel="canonical"[^>]*>/g, '')
+    // Same for robots: the shell says index,follow, so without this every
+    // page carried two robots metas - and noindex pages (search, admin,
+    // auth) carried a conflicting index directive alongside their noindex.
+    .replace(/\s*<meta name="robots"[^>]*>/g, '')
     // Drop shell-level social tags so per-page tags are the only ones present.
     .replace(/\s*<meta property="og:(?!site_name)[^>]*>/g, '')
     .replace(/\s*<meta name="twitter:[^>]*>/g, '');
@@ -344,11 +348,9 @@ writePage('index.html', {
       name: SITE_NAME,
       url: homeUrl,
       description: homeDescription,
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${siteUrl}/search/?q={search_term_string}`,
-        'query-input': 'required name=search_term_string',
-      },
+      // No SearchAction: /search/ is noindex (a utility page), and declaring
+      // a sitelinks search box invites Google to index parameterised
+      // /search/?q=... duplicates of the directory.
     },
     {
       '@context': 'https://schema.org',
@@ -474,6 +476,9 @@ for (const page of staticPages) {
     url: absoluteUrl(siteUrl, page.url),
     title: page.title,
     description: page.description,
+    // Search is a utility page with no unique content; keep it crawlable
+    // for its links (follow) but out of the index and the sitemap.
+    ...(page.dir === 'search' ? { noindex: true } : {}),
     ...(structured ? { jsonLd: structured } : {}),
   });
 }

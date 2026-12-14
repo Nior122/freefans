@@ -53,19 +53,24 @@ function imageEntries(profile, siteUrl, limit = 24) {
   const blocks = images
     .map((image) => {
       const caption = String(image.caption || '').trim().slice(0, 120);
+      // Caption plus creator name: captions repeat across creators, so the
+      // name is what makes the image attributable to this profile.
+      const title = caption ? `${caption} — ${name}` : `${name} gallery preview`;
       return `    <image:image>
       <image:loc>${escapeXml(image.thumbnailUrl)}</image:loc>
-      <image:title>${escapeXml(caption || `${name} gallery preview`)}</image:title>
+      <image:title>${escapeXml(title)}</image:title>
     </image:image>`;
     })
     .join('\n');
   return `\n${blocks}`;
 }
 
-function buildSitemap(siteUrl, profiles, lastmod) {
+function buildSitemap(siteUrl, profiles) {
   const pages = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
-    { path: '/search', priority: '0.6', changefreq: 'weekly' },
+    // /search/ is deliberately absent: it is a utility page, prerendered
+    // noindex, and listing it spent crawl budget on a page with no unique
+    // content while inviting parameterised duplicates (?q=...).
     { path: '/hashtags', priority: '0.5', changefreq: 'weekly' },
     { path: '/more', priority: '0.3', changefreq: 'monthly' },
     // Support and policy pages. Included because a creator looking for the
@@ -90,9 +95,11 @@ function buildSitemap(siteUrl, profiles, lastmod) {
       return true;
     })
     .map(
+      // No <lastmod>: it used to be the build date stamped on every URL,
+      // which Google learns to ignore as untrustworthy. An omitted lastmod
+      // is honest; a fabricated one actively discounts the sitemap.
       (page) => `  <url>
     <loc>${escapeXml(absoluteUrl(siteUrl, page.path))}</loc>
-    <lastmod>${lastmod}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>${page.images || ''}
   </url>`
@@ -155,10 +162,9 @@ Sitemap: ${siteUrl}/sitemap.xml
 const siteUrl = resolveSiteUrl();
 const profiles = readProfiles().filter((profile) => profile.isVisible && /^[A-Za-z0-9._-]+$/.test(profile.id));
 const hidden = readProfiles().filter((profile) => !profile.isVisible).length;
-const lastmod = new Date().toISOString().slice(0, 10);
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
-fs.writeFileSync(SITEMAP_FILE, buildSitemap(siteUrl, profiles, lastmod), 'utf8');
+fs.writeFileSync(SITEMAP_FILE, buildSitemap(siteUrl, profiles), 'utf8');
 fs.writeFileSync(ROBOTS_FILE, buildRobots(siteUrl), 'utf8');
 
 if (siteUrl === DEFAULT_SITE_URL && !process.env.SITE_URL) {

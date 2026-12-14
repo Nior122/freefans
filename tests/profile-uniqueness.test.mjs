@@ -2,9 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
+import { readProfiles } from '../scripts/lib/site.mjs';
+
 const ROOT = new URL('..', import.meta.url);
-const source = fs.readFileSync(new URL('services/mockData.tsx', ROOT), 'utf8');
-const ids = [...source.matchAll(/\n    id: '([^']+)',/g)].map((match) => match[1]);
+// readProfiles(), not a regex over mockData.tsx: three profiles are referenced
+// constants (MEENFOX_PROFILE...) and one id is double-quoted, so an
+// `id: '...'` regex silently undercounts the bundle - which is how those
+// profiles went missing from the sitemap, prerender and catalogue.
+const ids = readProfiles().map((profile) => profile.id);
 
 // A profile id is the public URL and the CMS key: two entries for one id means
 // the second silently shadows the first (its media never renders) and the
