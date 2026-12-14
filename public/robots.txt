@@ -1,6 +1,9 @@
 # crawlers: everything public is allowed, private app routes are not
+# /api/ is blocked EXCEPT /api/public/, which the app fetches on every page load.
+# Blocking it stopped Googlebot rendering the page data - see scripts/check-seo.mjs.
 User-agent: *
 Allow: /
+Allow: /api/public/
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites
@@ -8,6 +11,7 @@ Disallow: /api/
 
 User-agent: Googlebot
 Allow: /
+Allow: /api/public/
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites
@@ -15,6 +19,7 @@ Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Allow: /api/public/
 Disallow: /admin
 Disallow: /auth
 Disallow: /favorites

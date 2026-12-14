@@ -516,7 +516,35 @@ if (!robots) {
   if (/^\s*Disallow:\s*\/\s*$/m.test(robots)) {
     failures.push('robots.txt: contains "Disallow: /" which blocks every crawler');
   }
-  notes.push('robots.txt OK');
+  /**
+   * `/api/public/` must stay crawlable.
+   *
+   * The app calls it on every page load to merge CMS profiles and live adverts.
+   * While `Disallow: /api/` was in this file, Googlebot's renderer could not make
+   * that call, Search Console's URL Inspection reported the blocked subresource,
+   * and pages rendered without their data. A blanket `/api/` block is the failure
+   * this catches, so a future edit cannot reintroduce it silently.
+   */
+  const publicApiAllow = /^\s*Allow:\s*\/api\/public\/\s*$/m.test(robots);
+  if (!publicApiAllow) {
+    failures.push(
+      'robots.txt: missing "Allow: /api/public/". The app fetches that endpoint on ' +
+        'every page and Googlebot cannot render a page whose data call is blocked.',
+    );
+  }
+  // Every agent group must carry the Allow. A crawler reading the `Googlebot`
+  // group ignores `User-agent: *` entirely, so the rule has to be repeated there.
+  const groups = robots.split(/^\s*$/m).filter((g) => /User-agent:/i.test(g));
+  for (const group of groups) {
+    const agent = (group.match(/User-agent:\s*(.+)/i) || [])[1]?.trim() || 'unknown';
+    if (!/^\s*Allow:\s*\/api\/public\/\s*$/m.test(group)) {
+      failures.push(`robots.txt: the ${agent} group does not allow /api/public/`);
+    }
+    if (/^\s*Allow:\s*\/api\/public\/\s*$/m.test(group) && !/^\s*Disallow:\s*\/api\/\s*$/m.test(group)) {
+      failures.push(`robots.txt: the ${agent} group opened /api/ wider than /api/public/`);
+    }
+  }
+  notes.push(`robots.txt OK (${groups.length} agent groups, /api/public/ allowed)`);
 }
 
 /* 5. Home page metadata ---------------------------------------------------- */

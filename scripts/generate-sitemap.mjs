@@ -107,28 +107,46 @@ ${urls}
 `;
 }
 
+/**
+ * One agent group, repeated for each crawler we name explicitly.
+ *
+ * A crawler that matches a named group ignores `User-agent: *` entirely, so the
+ * rules are built once and repeated rather than hand-copied - three copies of the
+ * same six lines is how one of them quietly loses a rule.
+ */
+function robotsGroup(agent) {
+  return `User-agent: ${agent}
+Allow: /
+Allow: /api/public/
+Disallow: /admin
+Disallow: /auth
+Disallow: /favorites
+Disallow: /api/`;
+}
+
 function buildRobots(siteUrl) {
+  /**
+   * `/api/public/` is allowed, and that is the whole point of this file.
+   *
+   * It used to be blocked by a blanket `Disallow: /api/`. The app fetches
+   * `/api/public/content` on every page load to merge CMS profiles and live
+   * adverts, so Googlebot's renderer could not make that call. Search Console
+   * reported it in URL Inspection as "XHR - .../api/public/content  Googlebot
+   * blocked by robots.txt", and a page rendered without its data is the usual
+   * "Crawled - currently not indexed". The endpoint is public - no session, no
+   * auth - so blocking it bought nothing.
+   *
+   * The admin API stays blocked: the Allow names `/api/public/` specifically and
+   * the broader Disallow still covers everything else under `/api/`.
+   */
   return `# crawlers: everything public is allowed, private app routes are not
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /auth
-Disallow: /favorites
-Disallow: /api/
+# /api/ is blocked EXCEPT /api/public/, which the app fetches on every page load.
+# Blocking it stopped Googlebot rendering the page data - see scripts/check-seo.mjs.
+${robotsGroup('*')}
 
-User-agent: Googlebot
-Allow: /
-Disallow: /admin
-Disallow: /auth
-Disallow: /favorites
-Disallow: /api/
+${robotsGroup('Googlebot')}
 
-User-agent: Bingbot
-Allow: /
-Disallow: /admin
-Disallow: /auth
-Disallow: /favorites
-Disallow: /api/
+${robotsGroup('Bingbot')}
 
 Sitemap: ${siteUrl}/sitemap.xml
 `;
