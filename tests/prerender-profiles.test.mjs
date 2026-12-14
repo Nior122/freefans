@@ -184,29 +184,50 @@ test('the built shell is themed for both modes before React mounts', () => {
   assert.match(html, /<style>[^<]*html\{[^<]*background:#000/, 'no inline background');
 
   // The prerendered copy must NOT be inside #root: React replaces that element
-  // wholesale, so anything in it is painted for as long as the bundle takes to
-  // load. That was the plain-text flash on every refresh (~800ms, full screen).
+  // wholesale on mount, so the copy would vanish before it could be read.
   assert.doesNotMatch(
     html,
     /<div id="root">\s*<div class="prerender-content"/,
-    'the prerendered copy is back inside #root, so it will be painted until React mounts',
+    'the prerendered copy is inside #root, where React replaces it',
   );
-  // It lives in <noscript> outside #root: read by crawlers, never painted by a
-  // browser that is going to boot the app.
-  assert.match(html, /<noscript><div class="prerender-content"[^>]*data-prerender>/);
+
+  /**
+   * The copy must be visible content - this is the fix, and it inverts the
+   * assertions that used to live here.
+   *
+   * It used to be asserted INTO `<noscript>`, behind an inline
+   * `display: none !important`, with `aria-hidden="true"`. All three kept a
+   * plain-text flash off the screen, and all three meant Google's renderer saw an
+   * empty `#root` and no visible body text on 136 pages. The flash is now handled
+   * by styling the copy inline, so the copy itself has to stay visible.
+   */
+  assert.doesNotMatch(html, /<noscript>/, 'the copy is inside <noscript>, which a renderer does not display');
+  assert.doesNotMatch(
+    html,
+    /<div class="prerender-content"[^>]*aria-hidden/,
+    'the copy is marked aria-hidden, which tells a renderer the only body text is decorative',
+  );
+  const headPart = html.slice(0, html.indexOf('</head>'));
+  assert.doesNotMatch(
+    headPart,
+    /\[data-prerender\][^<]*\{[^}]*display:\s*none/,
+    'the copy is hidden with display:none again - that is the indexing bug returning',
+  );
+  // Its styles ship inside the copy, so no external stylesheet can arrive late
+  // and leave it unstyled on first paint.
+  assert.match(html, /\.prerender-content\{display:block/, 'the copy has no inline styles of its own');
+  assert.match(
+    html,
+    /<div class="prerender-content"[^>]*data-prerender/,
+    'the copy lost its data-prerender marker',
+  );
+
   // It must come AFTER #root, not before. Provider ad tags look up document.body
   // and append to it when they execute; markup ahead of them made body null and
   // silently killed the tag (the social bar never appeared).
   assert.ok(
-    html.indexOf('<noscript>') > html.indexOf('<div id="root">'),
+    html.indexOf('prerender-content') > html.indexOf('<div id="root">'),
     'the prerendered copy must follow the mount point, or it breaks document.body for ad tags',
-  );
-  // And the rule that hides it is inline in <head>, so it cannot wait on index.css.
-  const headPart = html.slice(0, html.indexOf('</head>'));
-  assert.match(
-    headPart,
-    /\[data-prerender\][^<]*\{[^}]*display:\s*none/,
-    'no inline hide rule in <head>',
   );
 });
 
@@ -304,4 +325,50 @@ test('AdvertSlot skips network adverts that inject nothing', () => {
   );
   // Injected provider scripts must not be async: they measure the slot on run.
   assert.match(source, /script\.async = false/, 'injected advert scripts must not be async');
+});
+
+/**
+ * What a renderer that does not execute React sees.
+ *
+ * This is the test for the indexing bug, written from the outside in: take the
+ * emitted HTML, throw away scripts and styles the way a text extractor would, and
+ * require real content. Before the fix every page failed this - the only body
+ * text was inside <noscript>, hidden by an inline `display: none !important` and
+ * marked aria-hidden, so the extractor produced nothing and Google had to rebuild
+ * the page from React.
+ */
+test('a page has visible text without running the app bundle', () => {
+  const dist = path.join(process.cwd(), 'dist');
+  if (!fs.existsSync(dist)) return;
+
+  const visibleText = (html) => {
+    const body = html.split(/<body/i)[1] || '';
+    return body
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z#0-9]+;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  const pages = ['index.html', 'search/index.html', 'hashtags/index.html', 'help/index.html', 'profile/anaimiya/index.html'];
+  for (const relative of pages) {
+    const file = path.join(dist, relative);
+    if (!fs.existsSync(file)) continue;
+    const html = fs.readFileSync(file, 'utf8');
+
+    // Everything below is about the copy being *visible*, so all three of the old
+    // hiding mechanisms have to be gone.
+    assert.ok(!/<noscript/i.test(html), `${relative} still wraps the copy in <noscript>`);
+    assert.doesNotMatch(html, /\[data-prerender\][^<]*\{[^}]*display:\s*none/, `${relative} still hides the copy with CSS`);
+    assert.doesNotMatch(html, /class="prerender-content"[^>]*aria-hidden/, `${relative} marks the copy aria-hidden`);
+
+    const text = visibleText(html);
+    assert.ok(text.length > 400, `${relative} exposes only ${text.length} characters of text to a renderer`);
+    // A heading and a walkable link, which is what makes it a page rather than a blob.
+    assert.match(html, /<h1[^>]*>[^<]{3,}<\/h1>/, `${relative} has no <h1>`);
+    assert.ok((html.match(/href="\//g) || []).length >= 3, `${relative} has too few internal links`);
+  }
 });
