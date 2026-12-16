@@ -35,6 +35,8 @@ export interface Profile {
   bio: string;
   avatarUrl: string;
   heroUrl: string;
+  /** Verified creator-platform URL used by the profile Subscribe button. */
+  creatorUrl?: string;
   tags: string[];
   category: string;
   images: Image[];

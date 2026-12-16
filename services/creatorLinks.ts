@@ -67,13 +67,15 @@ export function isSafeCreatorUrl(value: unknown): value is string {
 
 /**
  * Pick the URL for the Subscribe button.
- * Order: verified creator link from the generated map, then the Telegram bot.
+ * Order: profile-specific imported URL, verified generated-map link, then Telegram.
  */
 export function creatorSubscribeUrl(
   profileId: string,
   links: CreatorLinkMap | null | undefined,
   telegramFallback: string,
+  profileUrl?: string,
 ): string {
+  if (isSafeCreatorUrl(profileUrl)) return profileUrl;
   const record = links ? links[profileId] : undefined;
   if (record && isSafeCreatorUrl(record.url)) return record.url;
   return telegramFallback;

@@ -68,6 +68,7 @@ const ProfilePageContent = ({ profile }: { profile: Profile }) => {
     profile.id,
     (creatorLinks as { links?: CreatorLinkMap }).links,
     telegramUrl,
+    profile.creatorUrl,
   );
   const subscribeIsCreatorSite = subscribeUrl !== telegramUrl;
   const [activeTab, setActiveTab] = useState<'all' | 'image' | 'video' | 'tags'>('all');

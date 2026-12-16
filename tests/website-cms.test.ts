@@ -340,6 +340,7 @@ test('website CMS scraper uses the Coomer API for post media, videos, name and b
     assert.equal(result.draftProfile.images[0]?.caption, 'First post');
     assert.ok(result.draftProfile.tags.includes('cosplay'));
     assert.equal(result.draftProfile.avatarUrl, 'https://img.coomer.st/icons/onlyfans/testcreator');
+    assert.equal(result.draftProfile.creatorUrl, 'https://onlyfans.com/testcreator');
   } finally {
     globalThis.fetch = originalFetch;
   }

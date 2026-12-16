@@ -42,6 +42,9 @@ test('Subscribe uses the resolved link, else the Telegram fallback', () => {
   assert.equal(creatorSubscribeUrl('belledelphine', links, tg), 'https://onlyfans.com/belledelphine');
   assert.equal(creatorSubscribeUrl('unknown', links, tg), tg);
   assert.equal(creatorSubscribeUrl('unknown', null, tg), tg);
+  assert.equal(creatorSubscribeUrl('unknown', null, tg, 'https://onlyfans.com/imported'), 'https://onlyfans.com/imported');
+  assert.equal(creatorSubscribeUrl('known', links, tg, 'https://fansly.com/creator'), 'https://fansly.com/creator', 'an imported profile URL takes precedence over the generated map');
+  assert.equal(creatorSubscribeUrl('unknown', null, tg, 'https://evil.example/creator'), tg, 'unsafe per-profile URLs are ignored');
   // A tampered/unsafe entry must not be used.
   assert.equal(creatorSubscribeUrl('bad', { bad: { url: 'javascript:alert(1)', service: 'onlyfans', handle: 'x' } }, tg), tg);
 });
