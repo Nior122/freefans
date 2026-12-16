@@ -1,4 +1,5 @@
 import type { Image, MediaType, Profile } from '../../types';
+import { buildCreatorUrl } from '../../services/creatorLinks';
 import { clampInteger, siteCmsConfig, type SiteCmsEnv } from './siteCms';
 
 export class ScrapeError extends Error {
@@ -694,6 +695,8 @@ export async function scrapeProfileSource(input: ScrapeInput, env: SiteCmsEnv): 
     ? `${coomer.root.replace('://', '://img.')}/icons/${encodeURIComponent(coomer.service)}/${encodeURIComponent(coomer.username)}`
     : firstPage.image || firstImage?.url || selected[0].thumbnailUrl;
   const heroUrl = firstPage.image || firstImage?.url || avatarUrl;
+  const creatorUrl = coomer ? buildCreatorUrl(coomer.service, coomer.username) : null;
+  if (coomer && !creatorUrl) warnings.push(`Could not safely map this ${coomer.service} handle to a creator-platform URL; the Subscribe button will use the site fallback until you add a verified link.`);
   const genericBio = `${name} — exclusive creator previews, photos and videos 🔥 | Subscribe for the full experience ✨`;
   const serviceLabel = coomer ? prettify(coomer.service).replace('Onlyfans', 'OnlyFans') : '';
   const coomerBio = coomer
@@ -729,6 +732,7 @@ export async function scrapeProfileSource(input: ScrapeInput, env: SiteCmsEnv): 
     bio,
     avatarUrl,
     heroUrl,
+    ...(creatorUrl ? { creatorUrl } : {}),
     tags,
     category,
     images,

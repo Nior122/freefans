@@ -7,6 +7,7 @@ import {
   Upload, Users, Video, Wand2, X,
 } from 'lucide-react';
 import { useMockData } from '../services/mockData';
+import { isSafeCreatorUrl } from '../services/creatorLinks';
 import {
   AdminProfileEntry, applyProfileRecord, buildCmsProfileRecord, BULK_SCRAPE_MAX_PROFILES, CmsApiError,
   DEFAULT_MEDIA_LOCKER_URL, deleteAdvert as deleteAdvertApi, downloadJson, emptyAdvert, emptyProfile,
@@ -361,6 +362,7 @@ export const AdminPanel = () => {
     const errors: string[] = [];
     if (!/^[a-z0-9][a-z0-9._-]{1,63}$/.test(id) || RESERVED_IDS.has(id)) errors.push('Profile ID must be a valid 2–64 character slug and cannot be a reserved route.');
     if (editingProfile.isNew && profileEntries.some(entry => entry.profile.id === id)) errors.push('That profile ID already exists. Edit the existing profile or append scraped media to it.');
+    if (profile.creatorUrl?.trim() && !isSafeCreatorUrl(profile.creatorUrl)) errors.push('Creator subscription URL must be an HTTPS OnlyFans, Fansly, or Candfans profile link.');
     if (!editingProfile.isNew && editingProfile.profile.id !== (editingProfile.original?.id || editingProfile.profile.id) && editingProfile.origin === 'builtin') errors.push('Built-in profile IDs cannot be renamed in D1 because the bundled media file uses the original ID.');
     if (status === 'published') {
       if (!profile.name.trim()) errors.push('Published profiles need a display name.');
@@ -926,6 +928,9 @@ export const AdminPanel = () => {
               <Field label="Category"><input value={profile.category} onChange={e => updateEditingProfile(p => ({ ...p, category: e.target.value }))} className={inputCls} /></Field>
               <Field label="Price / month"><input type="number" min="0" step="0.01" value={profile.pricePerMonth || 0} onChange={e => updateEditingProfile(p => ({ ...p, pricePerMonth: Number(e.target.value) }))} className={inputCls} /></Field>
             </div>
+            <Field label="Creator subscription URL" hint="The profile Subscribe button uses this public OnlyFans/Fansly/Candfans link when present. Coomer imports derive it from the imported service and handle; other sources can be filled in here.">
+              <input value={profile.creatorUrl || ''} onChange={e => updateEditingProfile(p => ({ ...p, creatorUrl: e.target.value.trim() }))} className={inputCls} placeholder="https://onlyfans.com/creator" inputMode="url" />
+            </Field>
             <Field label="Access mode"><input value={profile.access_mode || ''} onChange={e => updateEditingProfile(p => ({ ...p, access_mode: e.target.value }))} className={inputCls} placeholder="cached_preview" /></Field>
             <div className="flex flex-wrap gap-4 text-sm text-gray-300">
               <label className="flex items-center gap-2"><input type="checkbox" checked={profile.isVerified} onChange={e => updateEditingProfile(p => ({ ...p, isVerified: e.target.checked }))} className="h-4 w-4 accent-red-600" /> Verified badge</label>

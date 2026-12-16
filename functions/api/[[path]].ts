@@ -18,6 +18,7 @@ import {
 import { assertPublicHttpUrl, ScrapeError, scrapeProfileSource } from '../_lib/scraper';
 import { INDEXNOW_KEY, indexNowKeyPath, submitIndexNow } from '../_lib/indexNow';
 import { canonicalOrigin } from '../_lib/siteOrigin';
+import { isSafeCreatorUrl } from '../../services/creatorLinks';
 
 interface PagesContext {
   request: Request;
@@ -325,6 +326,8 @@ function validateProfile(raw: unknown, strict: boolean): Profile {
   const statsRaw = item.stats && typeof item.stats === 'object' ? item.stats as Record<string, unknown> : {};
   const avatarUrl = optionalAssetUrl(item.avatarUrl, 'Avatar');
   const heroUrl = optionalAssetUrl(item.heroUrl, 'Hero') || avatarUrl || images.find(image => image.mediaType === 'image')?.url || '';
+  const creatorUrl = cleanString(item.creatorUrl, 300);
+  if (creatorUrl && !isSafeCreatorUrl(creatorUrl)) throw new HttpError('Creator URL must be an HTTPS profile URL on OnlyFans, Fansly, or Candfans.', 400, 'invalid_creator_url');
   if (strict && (!avatarUrl || !heroUrl)) throw new HttpError('Published profiles require avatar and hero URLs (public http(s) or same-origin /path).');
 
   let handle = cleanString(item.handle, 80) || `@${id}`;
@@ -337,6 +340,7 @@ function validateProfile(raw: unknown, strict: boolean): Profile {
     bio,
     avatarUrl,
     heroUrl,
+    ...(creatorUrl ? { creatorUrl } : {}),
     tags: Array.isArray(item.tags) ? [...new Set(item.tags.map(tag => cleanString(tag, 40).toLowerCase()).filter(Boolean))].slice(0, 12) : [],
     category: cleanString(item.category, 40) || 'Creator',
     images,
