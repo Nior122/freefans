@@ -1035,14 +1035,23 @@ export const AdminPanel = () => {
           </div>
         )}
 
-        <div className={`${panelCls} grid gap-3 p-4 lg:grid-cols-[1fr_auto_auto_auto]`}>
-          <div className="relative"><Search className="absolute left-3 top-3 text-gray-600" size={18} /><input value={profileQuery} onChange={e => setProfileQuery(e.target.value)} className={`${inputCls} pl-10`} placeholder="Search name, handle, ID, category, tag…" /></div>
-          <select value={profileStatusFilter} onChange={e => setProfileStatusFilter(e.target.value as typeof profileStatusFilter)} className="rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-white"><option value="all">All statuses</option>{Object.entries(profileStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          <select value={profileOriginFilter} onChange={e => setProfileOriginFilter(e.target.value as typeof profileOriginFilter)} className="rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-white"><option value="all">All sources</option><option value="builtin">Built-in</option><option value="cms">D1 CMS</option></select>
-          <button onClick={() => startCreateProfile()} className={`${buttonCls} bg-red-600 text-white hover:bg-red-500`}><Plus size={17} /> New profile</button>
+        <div className={`${panelCls} grid min-w-0 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto]`}>
+          <div className="relative min-w-0"><Search className="absolute left-3 top-3 text-gray-600" size={18} /><input value={profileQuery} onChange={e => setProfileQuery(e.target.value)} className={`${inputCls} min-w-0 pl-10`} placeholder="Search name, handle, ID, category, tag…" /></div>
+          <select value={profileStatusFilter} onChange={e => setProfileStatusFilter(e.target.value as typeof profileStatusFilter)} className="w-full min-w-0 rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-white"><option value="all">All statuses</option>{Object.entries(profileStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+          <select value={profileOriginFilter} onChange={e => setProfileOriginFilter(e.target.value as typeof profileOriginFilter)} className="w-full min-w-0 rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-white"><option value="all">All sources</option><option value="builtin">Built-in</option><option value="cms">D1 CMS</option></select>
+          <button onClick={() => startCreateProfile()} className={`${buttonCls} w-full bg-red-600 text-white hover:bg-red-500`}><Plus size={17} /> New profile</button>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {profileEntries.some(entry => entry.status === 'draft') && (
+          <button
+            onClick={() => { setProfileQuery(''); setProfileStatusFilter('draft'); setProfileOriginFilter('all'); }}
+            className={`${buttonCls} w-full whitespace-normal border border-amber-400/30 bg-amber-400/10 text-amber-200 sm:w-auto`}
+          >
+            <Eye size={16} /> Show drafts ({profileEntries.filter(entry => entry.status === 'draft').length})
+          </button>
+        )}
+
+        <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredProfiles.map(entry => (
             <article key={entry.profile.id} className={`${panelCls} overflow-hidden`}>
               <div className="relative h-36 bg-black">
@@ -1090,8 +1099,8 @@ export const AdminPanel = () => {
     const bulkPercent = bulkItems.length ? Math.round((bulkDone / bulkItems.length) * 100) : 0;
 
     return (
-      <div className="grid gap-6 xl:grid-cols-[430px_1fr]">
-        <div className="space-y-6">
+      <div className="grid min-w-0 gap-4 sm:gap-6 xl:grid-cols-[minmax(0,430px)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           <section className={`${panelCls} space-y-4 p-6`}>
             <div className="flex items-start gap-3">
               <div className="rounded-2xl bg-red-500/10 p-3 text-red-400"><Wand2 size={22} /></div>
@@ -1174,7 +1183,7 @@ export const AdminPanel = () => {
                   ))}
                 </div>
                 {!bulkRunning && bulkSavedCount > 0 && (
-                  <button onClick={() => { setProfileStatusFilter('draft'); setActiveTab('profiles'); }} className={`${buttonCls} w-full border border-amber-400/30 bg-amber-400/10 text-amber-200`}><Eye size={16} /> Review saved drafts</button>
+                  <button onClick={() => { setProfileQuery(''); setProfileStatusFilter('draft'); setProfileOriginFilter('all'); setActiveTab('profiles'); }} className={`${buttonCls} w-full whitespace-normal border border-amber-400/30 bg-amber-400/10 text-amber-200`}><Eye size={16} /> Review saved drafts</button>
                 )}
               </div>
             )}
@@ -1718,8 +1727,8 @@ export const AdminPanel = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#070709] px-4 py-6 text-white md:px-6">
-      <div className="mx-auto max-w-[1500px]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#070709] px-3 py-4 text-white sm:px-4 sm:py-6 md:px-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1500px]">
         <header className={`${panelCls} flex flex-wrap items-center justify-between gap-4 p-5`}>
           <div className="flex items-center gap-4">
             
@@ -1744,7 +1753,7 @@ export const AdminPanel = () => {
           </div>
         )}
 
-        <main className="mt-6 pb-10">
+        <main className="mt-6 min-w-0 pb-10">
           {contentLoading && !content ? (
             <div className={`${panelCls} flex items-center justify-center p-16 text-gray-400`}><Loader2 className="mr-3 animate-spin" /> Loading website CMS…</div>
           ) : !content ? (
