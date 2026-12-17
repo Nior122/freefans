@@ -7,6 +7,20 @@ interface PagesContext {
   params?: { id?: string | string[] };
 }
 
+/**
+ * Placeholder profile slugs renamed to handle slugs on 2026-12-17.
+ * Checked before static assets and before any CMS record, so the permanent
+ * redirect wins over a stale D1 overlay or a leftover prerendered page for
+ * the old id. public/_redirects carries the same rules for requests that do
+ * not invoke this Function.
+ */
+const RENAMED_PROFILE_SLUGS: Record<string, string> = {
+  fansly_star: 'calistamelissa',
+  'profile-1': 'zara_sky',
+  'profile-2': 'lunaray_x',
+  'profile-3': 'pixel_vixen',
+};
+
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -30,6 +44,20 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   const { request, env } = context;
   const rawId = Array.isArray(context.params?.id) ? context.params.id[0] : context.params?.id;
   const id = String(rawId || '').trim();
+
+  const renamedTo = RENAMED_PROFILE_SLUGS[id];
+  if (renamedTo) {
+    const target = new URL(`/profile/${renamedTo}/`, request.url);
+    target.search = new URL(request.url).search;
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: target.toString(),
+        'cache-control': 'public, max-age=86400',
+      },
+    });
+  }
+
   const assetResponse = await staticAsset(context, request);
 
   let record = null;

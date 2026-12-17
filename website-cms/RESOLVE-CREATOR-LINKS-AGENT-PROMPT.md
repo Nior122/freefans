@@ -106,11 +106,13 @@ not a failure.
 
    - `sweetiefox` may resolve to `sweetiefox_of`. That is correct — coomer
      indexed her under that handle. Leave it.
-   - `fansly_star` has two entries (Fansly `CalistaMelissa`, OnlyFans
+   - `calistamelissa` has two entries (Fansly `CalistaMelissa`, OnlyFans
      `freecalistamelissa`). The resolver prefers an exact-id match; if it picks
      the wrong one, correct `services/creator-links.json` for that id.
-   - `profile-1`, `profile-2`, `profile-3` are placeholder profiles, not real
-     creators. They must end up unresolved, not mapped to a real person.
+   - `zara_sky`, `lunaray_x`, `pixel_vixen` are placeholder profiles (renamed
+     2026-12-17 from `profile-1`/`profile-2`/`profile-3`, which 301-redirect to
+     them), not real creators. They must end up unresolved, not mapped to a
+     real person.
    - Any profile whose `service` is `fansly` with a **numeric** handle is
      deliberately rejected (no public equivalent). Leave it unresolved.
 
@@ -153,7 +155,7 @@ not a failure.
    curl -s https://fansleak.pages.dev/profile/belledelphine/ | grep -o 'https://onlyfans.com/[a-z0-9._-]*' | head -1
 
    # c) an unresolved profile: Subscribe must still be the bot
-   curl -s https://fansleak.pages.dev/profile/profile-1/ | grep -o 'https://t.me/[^"]*' | head -1
+   curl -s https://fansleak.pages.dev/profile/zara_sky/ | grep -o 'https://t.me/[^"]*' | head -1
 
    # d) the deployed link map matches the committed file
    curl -s https://fansleak.pages.dev/assets/ >/dev/null; \
