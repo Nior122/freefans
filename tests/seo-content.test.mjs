@@ -486,11 +486,11 @@ test('every profile gallery resolves, whatever shape declares it', () => {
   // One representative of each declaration shape.
   for (const id of [
     'anaimiya', // const = (json as any[]).map(...)
-    'fansly_star', // images: fanslyData as Image[]
+    'calistamelissa', // images: fanslyData as Image[]
     'queen_tahshaar', // images: (data as any[]).map(...)
     'urbabydollxo', // const = URLS.map((url) => ...)
     'rosebeck', // inline array literal
-    'profile-2', // MOCK_IMAGES.slice(...)
+    'lunaray_x', // MOCK_IMAGES.slice(...)
     'lovebyelenita', // imported .ts data module
     'emmafiore', // .ts data module with template-literal URLs
   ]) {

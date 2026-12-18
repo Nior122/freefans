@@ -8,3 +8,16 @@
 # Real files (sitemap.xml, robots.txt, assets) are served as-is; <route>/ resolves
 # to <route>/index.html and <route> is 308-redirected to <route>/ by Pages, which
 # is why every canonical and sitemap URL uses the trailing-slash form.
+#
+# Placeholder profile slugs renamed to handle slugs on 2026-12-17. Permanent
+# redirects so any indexed/linked old URL moves to the canonical new URL.
+# functions/profile/[id].ts carries the same map, because /profile/* invokes
+# the Pages Function and the redirect must win over any stale CMS overlay.
+/profile/fansly_star  /profile/calistamelissa/  301
+/profile/fansly_star/  /profile/calistamelissa/  301
+/profile/profile-1  /profile/zara_sky/  301
+/profile/profile-1/  /profile/zara_sky/  301
+/profile/profile-2  /profile/lunaray_x/  301
+/profile/profile-2/  /profile/lunaray_x/  301
+/profile/profile-3  /profile/pixel_vixen/  301
+/profile/profile-3/  /profile/pixel_vixen/  301

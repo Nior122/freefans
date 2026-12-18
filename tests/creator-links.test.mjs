@@ -69,8 +69,8 @@ test('chooseMatch prefers an exact handle and refuses to guess', () => {
     { service: 'fansly', handle: 'CalistaMelissa', favourites: 12526 },
     { service: 'onlyfans', handle: 'freecalistamelissa', favourites: 976 },
   ];
-  assert.equal(chooseMatch('fansly_star', results).record, null, 'no match for the wrong id');
-  assert.equal(chooseMatch('fansly_star', results).reason, 'ambiguous');
+  assert.equal(chooseMatch('wrong_id', results).record, null, 'no match for the wrong id');
+  assert.equal(chooseMatch('wrong_id', results).reason, 'ambiguous');
 
   const exact = chooseMatch('CalistaMelissa', results);
   assert.equal(exact.record.handle, 'CalistaMelissa');

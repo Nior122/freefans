@@ -798,6 +798,30 @@ test('website CMS API preserves same-origin bundled media paths and rejects prot
   }
 });
 
+test('renamed placeholder profile slugs 301 to their handle slugs', async () => {
+  const env = testEnv(new FakeD1());
+  const expected: Record<string, string> = {
+    fansly_star: 'calistamelissa',
+    'profile-1': 'zara_sky',
+    'profile-2': 'lunaray_x',
+    'profile-3': 'pixel_vixen',
+  };
+  for (const [oldId, newId] of Object.entries(expected)) {
+    for (const suffix of ['', '/']) {
+      const response = await handleProfileRequest({
+        env,
+        params: { id: oldId },
+        request: new Request(`https://fans.amateurbae.com/profile/${oldId}${suffix}`),
+      } as any);
+      assert.equal(response.status, 301, `${oldId}${suffix} must permanently redirect`);
+      assert.equal(
+        response.headers.get('location'),
+        `https://fans.amateurbae.com/profile/${newId}/`,
+      );
+    }
+  }
+});
+
 test('D1-only profile route fetches the canonical root shell instead of an empty /index.html redirect', async () => {
   const db = new FakeD1();
   const cmsProfile = profile('testcreator');

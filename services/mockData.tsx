@@ -10405,7 +10405,7 @@ const PROFILES: Profile[] = [
     isVisible: true
   },
   {
-    id: 'fansly_star',
+    id: 'calistamelissa',
     name: 'CalistaMelissa',
     handle: '@calistamelissa',
     bio: 'CalistaMelissa — Fansly model bringing you exclusive premium content 🔥 | 5,927 posts of pure desire | Your next obsession starts here 💋✨',
@@ -10494,7 +10494,7 @@ const PROFILES: Profile[] = [
     pricePerMonth: 19.99
   },
   {
-    id: 'profile-1',
+    id: 'zara_sky',
     name: 'Zara Sky',
     handle: '@zara_sky',
     bio: 'Digital princess 馃憫 | Cosplay & Gaming 馃幃 | Exclusive content below 馃憞',
@@ -10509,7 +10509,7 @@ const PROFILES: Profile[] = [
     pricePerMonth: 9.99
   },
   {
-    id: 'profile-2',
+    id: 'lunaray_x',
     name: 'Luna Ray',
     handle: '@lunaray_x',
     bio: 'Your midnight muse 馃寵鉁�',
@@ -10524,7 +10524,7 @@ const PROFILES: Profile[] = [
     pricePerMonth: 0
   },
   {
-    id: 'profile-3',
+    id: 'pixel_vixen',
     name: 'Pixel Vixen',
     handle: '@pixel_vixen',
     bio: 'High score in cuteness 馃懢',
