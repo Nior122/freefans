@@ -1137,3 +1137,226 @@ test('the admin IndexNow endpoint is admin-only and reports the endpoint status'
     globalThis.fetch = originalFetch;
   }
 });
+
+/* ---------------------------------------------------------------------------
+   CMS profile prerendering + sitemap image entries
+   ---------------------------------------------------------------------------
+   Repo profiles are prerendered at build time; CMS profiles exist only in
+   D1. Before this fix they were served the homepage shell with its generic
+   directory block as the body and appended to the sitemap as bare URLs
+   with no image entries, so they read as thin homepage duplicates.
+--------------------------------------------------------------------------- */
+
+function cmsShell(): string {
+  return '<!doctype html><html><head><title>FA — Browse Creator Profiles</title>'
+    + '<meta name="description" content="Browse creator profiles on FA" />'
+    + '<meta name="robots" content="index, follow" />'
+    + '<link rel="canonical" href="http://127.0.0.1:8788/" />'
+    + '<meta property="og:type" content="website" />'
+    + '<meta property="og:url" content="http://127.0.0.1:8788/" />'
+    + '<meta property="og:title" content="FA — Browse Creator Profiles" />'
+    + '<meta property="og:description" content="Browse creator profiles on FA" />'
+    + '<meta property="og:image" content="https://example.com/og.jpg" />'
+    + '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Homepage directory"}</script>'
+    + '</head><body><div id="root"></div><script type="module" src="/assets/index.js"></script>'
+    + '<style>.prerender-content{display:block}</style>'
+    + '<div class="prerender-content" data-prerender><div><h1>Creator profiles, galleries &amp; free previews</h1>'
+    + '<p>FA lists <strong>131</strong> creator profiles with their public details.</p><div><p>All creators</p></div></div></div>'
+    + '</body></html>';
+}
+
+function cmsEnvWith(db: FakeD1, sitemapXml = ''): SiteCmsEnv {
+  return {
+    ...testEnv(db),
+    ASSETS: {
+      async fetch(request: Request) {
+        const path = new URL(request.url).pathname;
+        if (path === '/') return new Response(cmsShell(), { headers: { 'content-type': 'text/html' } });
+        if (path === '/sitemap.xml') {
+          return new Response(sitemapXml, { headers: { 'content-type': 'application/xml' } });
+        }
+        if (path === '/404') return new Response('<h1>Missing</h1>', { status: 200, headers: { 'content-type': 'text/html' } });
+        return new Response('<h1>Missing</h1>', { status: 404, headers: { 'content-type': 'text/html' } });
+      },
+    },
+  };
+}
+
+function seedCmsProfile(db: FakeD1, record: CmsProfileRecord): void {
+  db.profiles.set(record.id, {
+    id: record.id,
+    status: record.status,
+    origin: record.origin,
+    record_json: JSON.stringify(record),
+    created_at: '2026-12-16T00:00:00.000Z',
+    updated_at: '2026-12-16T00:00:00.000Z',
+  });
+}
+
+test('published CMS profile renders profile-specific body, gallery and JSON-LD instead of the homepage shell copy', async () => {
+  const db = new FakeD1();
+  const images = [
+    ...Array.from({ length: 30 }, (_, i) => media(`cmscreator-${String(i + 1).padStart(3, '0')}`)),
+    media('cmscreator-hidden', { isVisible: false }),
+    media('cmscreator-video', { mediaType: 'video', url: 'https://example.com/clip.mp4', thumbnailUrl: 'https://example.com/clip.mp4' }),
+    media('cmscreator-mp4thumb', { thumbnailUrl: 'https://example.com/thumb.mp4' }),
+  ];
+  seedCmsProfile(db, {
+    id: 'cmscreator',
+    status: 'published',
+    origin: 'cms',
+    profile: profile('cmscreator', {
+      name: 'CMS Creator',
+      handle: '@cmscreator',
+      bio: 'A CMS-only creator bio that Google should read.',
+      category: 'Cosplay',
+      images,
+    }),
+  });
+
+  const response = await handleProfileRequest({
+    env: cmsEnvWith(db),
+    params: { id: 'cmscreator' },
+    request: new Request('http://127.0.0.1:8788/profile/cmscreator/'),
+  } as any);
+  const html = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-robots-tag'), 'index, follow');
+  // React mount and module script survive; the generic homepage copy does not.
+  assert.match(html, /<div id="root"><\/div>/);
+  assert.match(html, /<script type="module" src="\/assets\/index\.js"><\/script>/);
+  assert.doesNotMatch(html, /Creator profiles, galleries/);
+  assert.doesNotMatch(html, /lists <strong>131<\/strong> creator profiles/);
+  assert.doesNotMatch(html, /Homepage directory/);
+  // Profile-specific body: H1, handle, category, bio, avatar, gallery count.
+  assert.match(html, /<h1>CMS Creator<\/h1>/);
+  assert.match(html, /@cmscreator · Cosplay/);
+  assert.match(html, /A CMS-only creator bio that Google should read\./);
+  assert.match(html, /alt="CMS Creator profile picture on FA"/);
+  assert.match(html, /<dt>Gallery previews<\/dt><dd>32<\/dd>/);
+  // Gallery: first 24 visible image-type items as real imgs with caption alt.
+  const galleryImgs = html.match(/gallery preview|Caption cmscreator-/g) || [];
+  assert.ok(galleryImgs.length >= 24, 'gallery alt text present');
+  assert.equal((html.match(/width="300" height="300"/g) || []).length, 24, 'gallery capped at 24');
+  assert.match(html, /alt="Caption cmscreator-001 — CMS Creator on FA"/);
+  assert.doesNotMatch(html, /cmscreator-hidden/);
+  assert.doesNotMatch(html, /clip\.mp4/);
+  assert.doesNotMatch(html, /thumb\.mp4/);
+  // Canonical, robots and social tags describe this profile, once each.
+  assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
+  assert.match(html, /<link rel="canonical" href="http:\/\/127\.0\.0\.1:8788\/profile\/cmscreator\/" \/>/);
+  assert.equal((html.match(/name="robots"/g) || []).length, 1);
+  assert.match(html, /<meta name="robots" content="index, follow/);
+  assert.match(html, /<meta property="og:type" content="profile" \/>/);
+  assert.match(html, /<meta property="og:url" content="http:\/\/127\.0\.0\.1:8788\/profile\/cmscreator\/" \/>/);
+  // JSON-LD: ProfilePage + ImageGallery of ImageObjects for the same 24.
+  const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ld, 'JSON-LD present');
+  const structured = JSON.parse(ld[1]);
+  assert.deepEqual(structured.map((item: any) => item['@type']), ['ProfilePage', 'BreadcrumbList', 'ImageGallery']);
+  assert.equal(structured[0].mainEntity.name, 'CMS Creator');
+  assert.equal(structured[0].mainEntity.alternateName, '@cmscreator');
+  assert.equal(structured[2].numberOfItems, 24);
+  assert.equal(structured[2].image[0]['@type'], 'ImageObject');
+  assert.equal(structured[2].image[0].contentUrl, 'https://example.com/cmscreator-001.jpg');
+});
+
+test('hidden, deleted and invisible CMS profiles still 404 with noindex', async () => {
+  for (const status of ['hidden', 'deleted'] as const) {
+    const db = new FakeD1();
+    seedCmsProfile(db, { id: 'gone', status, origin: 'cms', profile: profile('gone') });
+    const response = await handleProfileRequest({
+      env: cmsEnvWith(db),
+      params: { id: 'gone' },
+      request: new Request('http://127.0.0.1:8788/profile/gone/'),
+    } as any);
+    assert.equal(response.status, 404, status);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  }
+
+  const db = new FakeD1();
+  seedCmsProfile(db, {
+    id: 'invisible',
+    status: 'published',
+    origin: 'cms',
+    profile: profile('invisible', { isVisible: false }),
+  });
+  const response = await handleProfileRequest({
+    env: cmsEnvWith(db),
+    params: { id: 'invisible' },
+    request: new Request('http://127.0.0.1:8788/profile/invisible/'),
+  } as any);
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+});
+
+test('sitemap adds CMS image entries, caps at 24, skips video/hidden media and never duplicates a URL', async () => {
+  const { onRequest: handleSitemapRequest } = await import('../functions/sitemap.xml.ts');
+  const db = new FakeD1();
+  const images = [
+    ...Array.from({ length: 30 }, (_, i) => media(`cmscreator-${String(i + 1).padStart(3, '0')}`)),
+    media('cmscreator-hidden', { isVisible: false }),
+    media('cmscreator-video', { mediaType: 'video', thumbnailUrl: 'https://example.com/clip.mp4' }),
+    media('cmscreator-mp4thumb', { thumbnailUrl: 'https://example.com/thumb.mp4' }),
+    media('cmscreator-nothumb', { thumbnailUrl: '' }),
+  ];
+  seedCmsProfile(db, {
+    id: 'cmscreator',
+    status: 'published',
+    origin: 'cms',
+    profile: profile('cmscreator', { name: 'CMS Creator', images }),
+  });
+  seedCmsProfile(db, { id: 'hiddenone', status: 'hidden', origin: 'cms', profile: profile('hiddenone') });
+  seedCmsProfile(db, {
+    id: 'invisible',
+    status: 'published',
+    origin: 'cms',
+    profile: profile('invisible', { isVisible: false }),
+  });
+
+  const staticSitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>http://127.0.0.1:8788/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8788/profile/hiddenone/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8788/profile/invisible/</loc>
+    <priority>0.8</priority>
+  </url>
+</urlset>
+`;
+  const response = await handleSitemapRequest({
+    env: cmsEnvWith(db, staticSitemap),
+    request: new Request('http://127.0.0.1:8788/sitemap.xml'),
+  } as any);
+  const xml = await response.text();
+  assert.equal(response.status, 200);
+  assert.equal((xml.match(/<loc>http:\/\/127\.0\.0\.1:8788\/profile\/cmscreator\/<\/loc>/g) || []).length, 1);
+  assert.equal((xml.match(/<image:image>/g) || []).length, 24, 'image entries capped at 24');
+  assert.match(xml, /<image:loc>https:\/\/example\.com\/cmscreator-001\.jpg<\/image:loc>/);
+  assert.match(xml, /<image:title>Caption cmscreator-001 — CMS Creator<\/image:title>/);
+  assert.doesNotMatch(xml, /cmscreator-hidden|clip\.mp4|thumb\.mp4|cmscreator-nothumb/);
+  assert.doesNotMatch(xml, /profile\/hiddenone\//);
+  assert.doesNotMatch(xml, /profile\/invisible\//);
+
+  // An existing bare entry for the same URL gains images in place, once.
+  const bareSitemap = staticSitemap.replace('</urlset>', `  <url>
+    <loc>http://127.0.0.1:8788/profile/cmscreator/</loc>
+    <priority>0.6</priority>
+  </url>
+</urlset>`);
+  const second = await handleSitemapRequest({
+    env: cmsEnvWith(db, bareSitemap),
+    request: new Request('http://127.0.0.1:8788/sitemap.xml'),
+  } as any);
+  const secondXml = await second.text();
+  assert.equal((secondXml.match(/<loc>http:\/\/127\.0\.0\.1:8788\/profile\/cmscreator\/<\/loc>/g) || []).length, 1);
+  assert.equal((secondXml.match(/<image:image>/g) || []).length, 24);
+});
