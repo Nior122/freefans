@@ -1,5 +1,6 @@
 import { canonicalOrigin } from './_lib/siteOrigin';
 import { loadCmsProfileRecords, siteCmsConfig, type SiteCmsEnv } from './_lib/siteCms';
+import { cmsSitemapImageEntries, escapeXml } from './_lib/cmsProfileSeo';
 
 interface PagesContext {
   request: Request;
@@ -8,10 +9,6 @@ interface PagesContext {
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function escapeXml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
 export async function onRequest(context: PagesContext): Promise<Response> {
@@ -61,18 +58,37 @@ export async function onRequest(context: PagesContext): Promise<Response> {
 
   try {
     const records = await loadCmsProfileRecords(env);
+    const seen = new Set<string>();
     for (const record of records) {
+      if (seen.has(record.id)) continue;
+      seen.add(record.id);
       const profilePath = `/profile/${record.id}/`;
-      if (record.status === 'hidden' || record.status === 'deleted') {
+      const profileHidden = record.origin === 'cms' && record.profile?.isVisible === false;
+      if (record.status === 'hidden' || record.status === 'deleted' || profileHidden) {
         const pattern = new RegExp(`\\s*<url>\\s*<loc>[^<]*${escapeRegex(profilePath)}</loc>[\\s\\S]*?</url>`, 'g');
         xml = xml.replace(pattern, '');
         continue;
       }
-      if (record.status !== 'published' || record.origin !== 'cms') continue;
+      if (record.status !== 'published' || record.origin !== 'cms' || !record.profile) continue;
       const loc = `${siteUrl}${profilePath}`;
-      if (xml.includes(`<loc>${escapeXml(loc)}</loc>`)) continue;
+      // Up to 24 visible image-type thumbnails, matching the gallery the
+      // profile Function renders. A bare <loc> told Google the page exists
+      // but nothing about its images, unlike every repo profile entry.
+      const images = cmsSitemapImageEntries(record.profile);
+      const existing = new RegExp(
+        `(<url>\\s*<loc>${escapeRegex(escapeXml(loc))}</loc>[\\s\\S]*?)(</url>)`,
+      );
+      const existingMatch = xml.match(existing);
+      if (existingMatch) {
+        // Never duplicate the URL. If the static sitemap already carries it
+        // without image entries, add them to that entry in place.
+        if (images && !existingMatch[1].includes('<image:image>')) {
+          xml = xml.replace(existing, `$1${images}\n  $2`);
+        }
+        continue;
+      }
       const lastmod = (record.updatedAt || new Date().toISOString()).slice(0, 10);
-      xml = xml.replace('</urlset>', `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n</urlset>`);
+      xml = xml.replace('</urlset>', `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>${images}\n  </url>\n</urlset>`);
     }
   } catch {
     // The static sitemap remains valid if the optional CMS is unavailable.
