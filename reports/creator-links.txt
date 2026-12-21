@@ -6,6 +6,7 @@ urbabydollxo -> https://onlyfans.com/urbabydollxo
 mankoprincess -> https://onlyfans.com/mankoprincess
 redheadwinter -> https://onlyfans.com/redheadwinter
 queen_tahshaar -> https://onlyfans.com/queen_tahshaar
+zara_sky -> https://onlyfans.com/zara_sky
 bishoujomom -> https://onlyfans.com/bishoujomom
 bustyebonyslxt -> https://onlyfans.com/bustyebonyslxt
 chocolatebutterfly22 -> https://onlyfans.com/chocolatebutterfly22
@@ -121,10 +122,9 @@ bubblebratz -> https://onlyfans.com/bubblebratz
 squishubunny -> https://onlyfans.com/squishubunny
 bonn1e7hebunny -> https://onlyfans.com/bonn1e7hebunny
 shiftymine -> https://onlyfans.com/shiftymine
-zara_sky: UNRESOLVED (handle-mismatch)
 lunaray_x: UNRESOLVED (handle-mismatch)
 pixel_vixen: UNRESOLVED (handle-mismatch)
 eboniespublicness: UNRESOLVED (handle-mismatch)
 ruri: UNRESOLVED (handle-mismatch)
 
-resolved 123, unresolved 5, errors 0 -> services/creator-links.json
+resolved 124, unresolved 4, errors 0 -> services/creator-links.json

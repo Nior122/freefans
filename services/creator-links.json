@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-14T21:01:04.100Z",
+  "generatedAt": "2026-12-21T11:56:15.145Z",
   "diagnostics": {
     "errorKinds": {},
-    "resolvedCount": 123,
-    "unresolvedCount": 5,
+    "resolvedCount": 124,
+    "unresolvedCount": 4,
     "note": "All searches completed and were parsed."
   },
   "source": "https://coomer.st/api/v1",
@@ -50,6 +50,11 @@
       "url": "https://onlyfans.com/queen_tahshaar",
       "service": "onlyfans",
       "handle": "queen_tahshaar"
+    },
+    "zara_sky": {
+      "url": "https://onlyfans.com/zara_sky",
+      "service": "onlyfans",
+      "handle": "zara_sky"
     },
     "bishoujomom": {
       "url": "https://onlyfans.com/bishoujomom",
@@ -645,11 +650,6 @@
   },
   "unresolved": [
     {
-      "id": "zara_sky",
-      "reason": "handle-mismatch",
-      "candidates": []
-    },
-    {
       "id": "lunaray_x",
       "reason": "handle-mismatch",
       "candidates": []
@@ -672,10 +672,10 @@
   ],
   "errors": [],
   "manual": [
+    "calistamelissa",
     "cutie-lily",
     "demon-mika",
     "dolliebear",
-    "calistamelissa",
     "kassiopeia1",
     "sexyflowerwater",
     "sooyensu",
