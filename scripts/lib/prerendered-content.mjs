@@ -19,7 +19,7 @@
  * Class names are limited to utilities the app's CSS already ships or that are
  * harmless if absent - this markup is replaced on mount, it is not styled anew.
  */
-import { cleanCopy, escapeHtml } from './site.mjs';
+import { cleanCopy, escapeHtml, selectGalleryImages } from './site.mjs';
 // One Telegram account for the whole site. Plain .ts, no build step: Node 22
 // strips the types when this module is loaded by the prerender script, and Vite
 // resolves it normally for the React bundle.
@@ -214,14 +214,14 @@ export function homeContent({ profiles, siteName, totalProfiles }) {
  * profile with 280 items must not turn into a 280-image document on every crawl.
  */
 function gallerySection(images, name, siteName, limit = 24) {
-  const visible = (images || [])
-    .filter((image) => image && image.isVisible !== false && (image.thumbnailUrl || image.url))
-    .slice(0, limit);
+  // Real image thumbnails only: a video contributes its poster, never the
+  // video file as an <img>; no poster means no gallery item.
+  const visible = selectGalleryImages(images, limit);
   if (!visible.length) return '';
 
   const items = visible
     .map((image, index) => {
-      const src = image.thumbnailUrl || image.url;
+      const src = image.thumbnailUrl;
       const caption = cleanCopy(image.caption, 120);
       // The caption is the useful alt text; fall back to a factual description
       // rather than a bare filename.
@@ -250,12 +250,10 @@ function gallerySection(images, name, siteName, limit = 24) {
  */
 export function galleryImageObjects(profile, siteName, limit = 24) {
   const name = displayName(profile);
-  return (profile.images || [])
-    .filter((image) => image && image.isVisible !== false && (image.thumbnailUrl || image.url))
-    .slice(0, limit)
+  return selectGalleryImages(profile.images, limit)
     .map((image) => ({
       '@type': 'ImageObject',
-      contentUrl: image.thumbnailUrl || image.url,
+      contentUrl: image.thumbnailUrl,
       name: cleanCopy(image.caption, 120) || `${name} gallery preview`,
       description: cleanCopy(image.caption, 200) || `Gallery preview from ${name} on ${siteName}.`,
       width: image.width || undefined,

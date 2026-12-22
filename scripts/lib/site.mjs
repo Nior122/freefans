@@ -225,6 +225,58 @@ function stringField(block, key) {
   return match ? unquote(match[1] ?? match[2] ?? '') : '';
 }
 
+const VIDEO_EXTENSION = /\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i;
+
+export function isVideoUrl(value) {
+  return VIDEO_EXTENSION.test(String(value || '').trim());
+}
+
+function safeGalleryUrl(value) {
+  const url = String(value || '').trim();
+  if (!url || isVideoUrl(url)) return '';
+  if (/^https?:\/\/[^\s"'<>]+$/i.test(url)) return url;
+  if (/^\/(?![/\\])[^\s"'<>]*$/.test(url)) return url;
+  return '';
+}
+
+/**
+ * The real image thumbnail for one gallery item, or '' when it has none.
+ *
+ * A video item may contribute its poster/thumbnail image; the video file
+ * itself must never be emitted as an <img>, an ImageObject or a sitemap
+ * <image:loc>. Records that put the .mp4 in thumbnailUrl (or declare no
+ * thumbnail at all) therefore yield '', not the video URL. For a non-video
+ * item whose thumbnail slot holds a video file, its image url is the
+ * fallback.
+ */
+export function galleryThumbnailUrl(image) {
+  if (!image || image.isVisible === false) return '';
+  const thumbnail = safeGalleryUrl(image.thumbnailUrl);
+  if (thumbnail) return thumbnail;
+  if (image.mediaType === 'video') return '';
+  return safeGalleryUrl(image.url);
+}
+
+/**
+ * The gallery items that reach the prerendered page, its ImageObject
+ * JSON-LD and the image sitemap: visible items with a real image
+ * thumbnail, de-duplicated by thumbnail URL, capped (24 by default).
+ * Filtering happens before the cap, so a video-heavy gallery still fills
+ * the cap with later real thumbnails instead of emitting video files.
+ */
+export function selectGalleryImages(images, limit = 24) {
+  const selected = [];
+  const seen = new Set();
+  for (const image of Array.isArray(images) ? images : []) {
+    const thumbnailUrl = galleryThumbnailUrl(image);
+    if (!thumbnailUrl || seen.has(thumbnailUrl)) continue;
+    seen.add(thumbnailUrl);
+    selected.push({ ...image, thumbnailUrl });
+    if (selected.length >= limit) break;
+  }
+  return selected;
+}
+
 /**
  * One gallery item, normalised to the shape the prerender/sitemap consume.
  * Accepts the full Image object, the compact `{ i, t, u, dt }` records some
@@ -233,19 +285,29 @@ function stringField(block, key) {
 function normalizeImage(item) {
   if (!item) return null;
   if (typeof item === 'string') {
-    return { url: item, thumbnailUrl: item, caption: '', isVisible: true };
+    const mediaType = isVideoUrl(item) ? 'video' : 'image';
+    return {
+      url: item,
+      // A bare video URL has no known poster; do not pretend it is one.
+      thumbnailUrl: mediaType === 'video' ? '' : item,
+      caption: '',
+      isVisible: true,
+      mediaType,
+    };
   }
-  const thumbnailUrl = item.thumbnailUrl || item.url || item.u || '';
-  if (!thumbnailUrl) return null;
+  const url = item.url || item.u || '';
+  const mediaType = item.mediaType || (isVideoUrl(url) ? 'video' : 'image');
+  const thumbnailUrl = item.thumbnailUrl || (mediaType === 'video' ? '' : url);
+  if (!url && !thumbnailUrl) return null;
   return {
     id: item.id || item.i || '',
-    url: item.url || item.u || thumbnailUrl,
+    url: url || thumbnailUrl,
     thumbnailUrl,
     caption: item.caption || item.t || '',
     width: item.width || undefined,
     height: item.height || undefined,
     isVisible: item.isVisible !== false,
-    mediaType: item.mediaType || 'image',
+    mediaType,
     createdAt: item.createdAt || item.dt || '',
   };
 }
@@ -272,6 +334,45 @@ function parseObjectLiteral(text, templateVars = {}) {
   if (width) object.width = Number(width[1]);
   if (height) object.height = Number(height[1]);
   return object;
+}
+
+/**
+ * Recover a thumbnail declared inside a `.map(...)` callback.
+ *
+ * Most callbacks only reshape items, but a video gallery can declare its
+ * real poster there, e.g.
+ *   const thumbnailUrl = isVideo ? `/thumbnails/x-${String(index + 1).padStart(3, '0')}.jpg` : url;
+ *   thumbnailUrl: isVideo ? 'https://…/poster.jpg' : url,
+ * Dropping the callback (as the resolver otherwise does) loses that poster
+ * and leaves the bare .mp4 as the only URL, which is how video files ended
+ * up in image sitemap entries. Only these two declared shapes are read;
+ * nothing is evaluated.
+ */
+function applyMapThumbnail(items, callbackText) {
+  const conditional =
+    callbackText.match(/thumbnailUrl\s*[:=]\s*isVideo\s*\?\s*`([^`]+)`\s*:/) ||
+    callbackText.match(/thumbnailUrl\s*[:=]\s*isVideo\s*\?\s*'([^']+)'\s*:/) ||
+    callbackText.match(/thumbnailUrl\s*[:=]\s*isVideo\s*\?\s*"([^"]+)"\s*:/);
+  const unconditional = conditional
+    ? null
+    : callbackText.match(/thumbnailUrl\s*:\s*`([^`]*\$\{[^`]+)`/);
+  const template = (conditional || unconditional)?.[1];
+  if (!template || isVideoUrl(template)) return items;
+  const resolveTemplate = (index) =>
+    template
+      .replace(/\$\{\s*String\(\s*index\s*\+\s*1\s*\)\.padStart\(\s*(\d+)\s*,\s*'0'\s*\)\s*\}/g,
+        (_, width) => String(index + 1).padStart(Number(width), '0'))
+      .replace(/\$\{\s*String\(\s*index\s*\)\.padStart\(\s*(\d+)\s*,\s*'0'\s*\)\s*\}/g,
+        (_, width) => String(index).padStart(Number(width), '0'))
+      .replace(/\$\{\s*index\s*\+\s*1\s*\}/g, String(index + 1))
+      .replace(/\$\{\s*index\s*\}/g, String(index));
+  return items.map((image, index) => {
+    const isVideo = image.mediaType === 'video' || isVideoUrl(image.url);
+    if (conditional && !isVideo) return image;
+    const thumbnailUrl = resolveTemplate(index);
+    if (thumbnailUrl.includes('${') || !safeGalleryUrl(thumbnailUrl)) return image;
+    return { ...image, thumbnailUrl, mediaType: isVideo ? 'video' : image.mediaType };
+  });
 }
 
 export function readProfiles() {
@@ -328,20 +429,23 @@ export function readProfiles() {
     if (!expression || expression === '[]') return [];
 
     // EXPR.slice(a, b) optionally followed by .map(...)
-    const sliceMatch = expression.match(/^([\s\S]+)\.slice\(\s*(\d+)?\s*(?:,\s*(\d+)\s*)?\)(?:\.map\([\s\S]*\))?$/);
+    const sliceMatch = expression.match(/^([\s\S]+)\.slice\(\s*(\d+)?\s*(?:,\s*(\d+)\s*)?\)(\.map\([\s\S]*\))?$/);
     if (sliceMatch && !expression.startsWith('[')) {
       const base = resolveExpression(sliceMatch[1], scope, templateVars);
-      return base.slice(
+      const sliced = base.slice(
         sliceMatch[2] ? Number(sliceMatch[2]) : undefined,
         sliceMatch[3] ? Number(sliceMatch[3]) : undefined,
       );
+      return sliceMatch[4] ? applyMapThumbnail(sliced, sliceMatch[4]) : sliced;
     }
 
-    // EXPR.map(...) - the callback only reshapes items (mediaType casts, or
-    // compact records to Image objects); normalisation below does the same.
+    // EXPR.map(...) - the callback mostly reshapes items (mediaType casts, or
+    // compact records to Image objects), which normalisation already does;
+    // a thumbnail declared in the callback is recovered explicitly.
     const mapMatch = expression.match(/^([\s\S]+)\.map\([\s\S]*\)$/);
     if (mapMatch && !expression.startsWith('[')) {
-      return resolveExpression(mapMatch[1], scope, templateVars);
+      const base = resolveExpression(mapMatch[1], scope, templateVars);
+      return applyMapThumbnail(base, expression.slice(mapMatch[1].length));
     }
 
     // Inline array literal: objects, strings, and spreads of other expressions.

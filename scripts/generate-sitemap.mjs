@@ -28,6 +28,7 @@ import {
   escapeXml,
   readProfiles,
   resolveSiteUrl,
+  selectGalleryImages,
 } from './lib/site.mjs';
 
 const SITEMAP_FILE = path.join(PUBLIC_DIR, 'sitemap.xml');
@@ -45,9 +46,10 @@ const ROBOTS_FILE = path.join(PUBLIC_DIR, 'robots.txt');
  * page, is how an image sitemap gets ignored.
  */
 function imageEntries(profile, siteUrl, limit = 24) {
-  const images = (profile.images || [])
-    .filter((image) => image && image.isVisible !== false && image.thumbnailUrl)
-    .slice(0, limit);
+  // Real image thumbnails only: a video item contributes its poster, never
+  // the video file; a video with no poster contributes no entry. Filtering
+  // precedes the cap and duplicates are dropped (selectGalleryImages).
+  const images = selectGalleryImages(profile.images, limit);
   if (!images.length) return '';
   const name = profile.name || profile.id;
   const blocks = images
@@ -56,8 +58,12 @@ function imageEntries(profile, siteUrl, limit = 24) {
       // Caption plus creator name: captions repeat across creators, so the
       // name is what makes the image attributable to this profile.
       const title = caption ? `${caption} — ${name}` : `${name} gallery preview`;
+      // Same-origin posters (/thumbnails/…) must be absolute in a sitemap.
+      const loc = image.thumbnailUrl.startsWith('/')
+        ? `${siteUrl}${image.thumbnailUrl}`
+        : image.thumbnailUrl;
       return `    <image:image>
-      <image:loc>${escapeXml(image.thumbnailUrl)}</image:loc>
+      <image:loc>${escapeXml(loc)}</image:loc>
       <image:title>${escapeXml(title)}</image:title>
     </image:image>`;
     })

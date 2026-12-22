@@ -64,25 +64,44 @@ export function safeMediaUrl(value: unknown): string {
   return '';
 }
 
+/**
+ * The real image thumbnail for one gallery item, or '' when it has none.
+ * A video item may contribute its poster image; the video file itself must
+ * never be emitted as an <img>, an ImageObject or a sitemap <image:loc>.
+ * Mirrors galleryThumbnailUrl() in scripts/lib/site.mjs.
+ */
+function cmsThumbnailUrl(image: Image): string {
+  if (!image || image.isVisible === false) return '';
+  const thumbnail = safeMediaUrl(image.thumbnailUrl);
+  if (thumbnail && !VIDEO_EXTENSION.test(thumbnail)) return thumbnail;
+  if (image.mediaType === 'video') return '';
+  const url = safeMediaUrl(image.url);
+  return url && !VIDEO_EXTENSION.test(url) ? url : '';
+}
+
 function isImageMedia(image: Image): boolean {
-  if (!image || image.isVisible === false) return false;
-  if (image.mediaType === 'video') return false;
-  // Records predating mediaType, or with a video file in an image slot,
-  // must not put an .mp4 in an <img> or an image sitemap entry.
-  const candidate = safeMediaUrl(image.thumbnailUrl) || safeMediaUrl(image.url);
-  if (!candidate || VIDEO_EXTENSION.test(candidate)) return false;
-  return image.mediaType === 'image' || !image.mediaType;
+  return Boolean(cmsThumbnailUrl(image));
 }
 
 /**
- * The gallery items that reach the rendered page and the sitemap: the
- * first 24 visible image-type items, in record order. The same selection
- * feeds the <img> markup, the ImageObject JSON-LD and the sitemap image
- * entries so all three agree.
+ * The gallery items that reach the rendered page and the sitemap: visible
+ * items with a real image thumbnail (a video's poster counts, the video
+ * file never does), de-duplicated by thumbnail URL, capped at 24, in
+ * record order. The same selection feeds the <img> markup, the
+ * ImageObject JSON-LD and the sitemap image entries so all three agree.
  */
 export function cmsGalleryImages(profile: Profile, limit = CMS_GALLERY_LIMIT): Image[] {
   const images = Array.isArray(profile?.images) ? profile.images : [];
-  return images.filter(isImageMedia).slice(0, limit);
+  const selected: Image[] = [];
+  const seen = new Set<string>();
+  for (const image of images) {
+    const thumbnailUrl = cmsThumbnailUrl(image);
+    if (!thumbnailUrl || seen.has(thumbnailUrl)) continue;
+    seen.add(thumbnailUrl);
+    selected.push({ ...image, thumbnailUrl });
+    if (selected.length >= limit) break;
+  }
+  return selected;
 }
 
 /** Visible media of any type, for the gallery count fact. */
@@ -121,11 +140,9 @@ export function cmsGalleryImageObjects(profile: Profile, limit = CMS_GALLERY_LIM
 }
 
 /**
- * Sitemap <image:image> entries for a CMS profile: up to 24 visible
- * image-type thumbnails (never an .mp4 thumbnail URL), caption as title,
- * mirroring imageEntries() in scripts/generate-sitemap.mjs. A thumbnail is
- * required here, as in the repo sitemap; the page gallery may fall back to
- * the full image URL, the sitemap does not.
+ * Sitemap <image:image> entries for a CMS profile: up to 24 real image
+ * thumbnails (a video's poster counts, never a video file), caption as
+ * title, mirroring imageEntries() in scripts/generate-sitemap.mjs.
  */
 export function cmsSitemapImageEntries(profile: Profile, limit = CMS_GALLERY_LIMIT): string {
   const name = cmsDisplayName(profile);
