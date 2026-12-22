@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { cleanCopy, sanitizeText, readProfiles } from '../scripts/lib/site.mjs';
+import { cleanCopy, sanitizeText, readProfiles, selectGalleryImages } from '../scripts/lib/site.mjs';
 import { displayName, galleryImageObjects, profileContent } from '../scripts/lib/prerendered-content.mjs';
 
 /**
@@ -544,5 +544,72 @@ test('hub pages link every profile, not a first-N sample', async () => {
     const href = `/profile/${encodeURIComponent(profile.id)}/`;
     assert.ok(home.includes(`href="${href}"`), `homepage does not link ${profile.id}`);
     assert.ok(hashtags.includes(`href="${href}"`), `hashtags page does not link ${profile.id}`);
+  }
+});
+
+/**
+ * A video file is not an image. eboniespublicness shipped 24 .mp4 sitemap
+ * <image:loc> entries (and .mp4 <img>/ImageObject URLs) because its real
+ * poster thumbnails are declared inside a .map callback the parser dropped,
+ * leaving the bare video URL as its own "thumbnail". Video galleries must
+ * emit the real poster or no image entry at all.
+ */
+test('gallery selection emits real posters, never video files', () => {
+  const images = [
+    { url: 'https://example.com/a.mp4', thumbnailUrl: 'https://example.com/a.mp4', mediaType: 'video', isVisible: true },
+    { url: 'https://example.com/b.mp4', thumbnailUrl: '/thumbnails/b.jpg', mediaType: 'video', isVisible: true },
+    { url: 'https://example.com/c.mp4?tag=21', thumbnailUrl: '', mediaType: 'video', isVisible: true },
+    { url: 'https://example.com/d.jpg', thumbnailUrl: 'https://example.com/d.mp4', mediaType: 'image', isVisible: true },
+    { url: 'https://example.com/e.jpg', thumbnailUrl: 'https://example.com/e.jpg', mediaType: 'image', isVisible: false },
+    { url: 'https://example.com/f.jpg', thumbnailUrl: '/thumbnails/b.jpg', mediaType: 'image', isVisible: true },
+    ...Array.from({ length: 30 }, (_, i) => ({
+      url: `https://example.com/g${i}.jpg`,
+      thumbnailUrl: `https://example.com/g${i}.jpg`,
+      mediaType: 'image',
+      isVisible: true,
+    })),
+  ];
+  const selected = selectGalleryImages(images);
+  assert.equal(selected.length, 24, 'cap applies after filtering');
+  assert.deepEqual(
+    selected.slice(0, 2).map((image) => image.thumbnailUrl),
+    ['/thumbnails/b.jpg', 'https://example.com/d.jpg'],
+    'video poster kept, video files and hidden/duplicate thumbnails dropped',
+  );
+  assert.ok(selected.every((image) => !/\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i.test(image.thumbnailUrl)));
+});
+
+test('eboniespublicness posters are recovered from its map callback', () => {
+  const profile = readProfiles().find((p) => p.id === 'eboniespublicness');
+  assert.ok(profile, 'eboniespublicness missing');
+  const selected = selectGalleryImages(profile.images);
+  assert.equal(selected.length, 24);
+  assert.equal(selected[0].thumbnailUrl, '/thumbnails/ebonies-001.jpg');
+  assert.ok(selected.every((image) => image.thumbnailUrl.endsWith('.jpg')));
+  // The prerendered gallery and its JSON-LD use the same selection.
+  const html = profileContent({
+    profile,
+    siteName: 'FA',
+    subscribeUrl: 'https://example.com/x',
+    subscribeIsCreator: true,
+    related: [],
+    totalImages: profile.images.length,
+  });
+  assert.doesNotMatch(html, /\.mp4/);
+  assert.match(html, /\/thumbnails\/ebonies-001\.jpg/);
+  const objects = galleryImageObjects(profile, 'FA');
+  assert.equal(objects.length, 24);
+  assert.ok(objects.every((object) => !/\.mp4/.test(object.contentUrl)));
+});
+
+test('no profile gallery selection contains a video file', () => {
+  for (const profile of readProfiles().filter((p) => p.isVisible)) {
+    for (const image of selectGalleryImages(profile.images)) {
+      assert.doesNotMatch(
+        image.thumbnailUrl,
+        /\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i,
+        `${profile.id} would emit a video file as an image`,
+      );
+    }
   }
 });

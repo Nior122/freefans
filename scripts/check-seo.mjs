@@ -162,6 +162,20 @@ if (!sitemap) {
   } else {
     notes.push('sitemap.xml: every profile with media carries image entries');
   }
+  // A video file is not an image: eboniespublicness once shipped 24 .mp4
+  // <image:loc> entries because its poster thumbnails were declared in a
+  // .map callback the parser dropped. Fail the build if that regresses.
+  const videoImageLocs = [...sitemap.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)]
+    .map((m) => m[1])
+    .filter((loc) => /\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i.test(loc));
+  if (videoImageLocs.length) {
+    failures.push(
+      `sitemap.xml: ${videoImageLocs.length} image entr${videoImageLocs.length === 1 ? 'y is' : 'ies are'} ` +
+        `video files (e.g. ${videoImageLocs[0]}). Emit the real poster thumbnail or no entry.`,
+    );
+  } else {
+    notes.push('sitemap.xml: no video files in image entries');
+  }
 
   const missingPages = [];
   const badCanonicals = [];

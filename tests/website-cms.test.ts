@@ -1360,3 +1360,32 @@ test('sitemap adds CMS image entries, caps at 24, skips video/hidden media and n
   assert.equal((secondXml.match(/<loc>http:\/\/127\.0\.0\.1:8788\/profile\/cmscreator\/<\/loc>/g) || []).length, 1);
   assert.equal((secondXml.match(/<image:image>/g) || []).length, 24);
 });
+
+test('CMS gallery emits a video poster, never the video file, and de-duplicates', async () => {
+  const { cmsGalleryImages, cmsSitemapImageEntries } = await import('../functions/_lib/cmsProfileSeo');
+  const creator = profile('postercreator', {
+    name: 'Poster Creator',
+    images: [
+      media('poster-video', {
+        mediaType: 'video',
+        url: 'https://example.com/clip.mp4',
+        thumbnailUrl: 'https://example.com/clip-poster.jpg',
+      }),
+      media('poster-video-no-poster', {
+        mediaType: 'video',
+        url: 'https://example.com/raw.mp4',
+        thumbnailUrl: 'https://example.com/raw.mp4',
+      }),
+      media('poster-duplicate', { thumbnailUrl: 'https://example.com/clip-poster.jpg' }),
+      media('poster-hidden', { isVisible: false }),
+    ],
+  });
+  assert.deepEqual(
+    cmsGalleryImages(creator).map(image => image.thumbnailUrl),
+    ['https://example.com/clip-poster.jpg'],
+  );
+  const entries = cmsSitemapImageEntries(creator);
+  assert.equal((entries.match(/<image:image>/g) || []).length, 1);
+  assert.match(entries, /clip-poster\.jpg/);
+  assert.doesNotMatch(entries, /\.mp4/);
+});
